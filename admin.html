@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795893488">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795893488">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795894251">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795894251">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -233,46 +233,82 @@
 
 
 
-    <header class="cms-topbar">
+    <aside class="cms-sidebar" aria-label="Navegación principal">
+    <a href="#catalogo" class="cms-sb-brand" onclick="cmsSwitchPage('catalogo', event)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>GATO <b>CMS</b></span>
+    </a>
+
+    <div class="cms-sb-group">Contenido</div>
+    <button type="button" class="cms-sb-item active" data-page="catalogo" onclick="cmsSwitchPage('catalogo')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Catálogo</span>
+    </button>
+    <button type="button" class="cms-sb-item" data-page="agregar" onclick="cmsSwitchPage('agregar')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Agregar / Editor</span>
+    </button>
+    <button type="button" class="cms-sb-item" onclick="openMultiServerModal()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+        <span>Servers</span>
+    </button>
+
+    <div class="cms-sb-group">App y Control</div>
+    <button type="button" class="cms-sb-item" data-page="actualizaciones" onclick="cmsSwitchPage('actualizaciones')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Actualizaciones APK</span>
+    </button>
+    <button type="button" class="cms-sb-item" onclick="openCmsNotifModal()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Notificaciones</span>
+        <span id="cmsNotifBadgeSb" class="cms-badge" style="display:none;margin-left:auto;">0</span>
+    </button>
+    <a href="dashboard.html" class="cms-sb-item">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Estadísticas</span>
+    </a>
+
+    <div class="cms-sb-group">Ajustes</div>
+    <button type="button" class="cms-sb-item" onclick="openMonModal()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Monetización</span>
+    </button>
+    <button type="button" class="cms-sb-item" onclick="openExtractorsModal()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Extractores</span>
+    </button>
+    <button type="button" class="cms-sb-item" onclick="openApiKeysModal()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span>Claves API</span>
+    </button>
+    <button type="button" class="cms-sb-item cms-dd-danger" style="margin-top:auto;" onclick="logoutGatoCms()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Cerrar sesión</span>
+    </button>
+</aside>
+
+<header class="cms-topbar">
     <div class="cms-topbar-inner">
-        <a href="admin.html" class="cms-brand" onclick="cmsGoCatalog(event)">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <a href="#catalogo" class="cms-brand" onclick="cmsSwitchPage('catalogo', event)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             <span>GATO <b>CMS</b></span>
         </a>
-
-        <!-- Acceso Rápido (Escritorio / Tablet) -->
-        <nav class="cms-desktop-nav" aria-label="Acceso rápido">
-            <button type="button" class="cms-nav-btn active" data-nav="catalog" onclick="cmsGoCatalog()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <span>Catálogo</span>
-            </button>
-            <button type="button" class="cms-nav-btn" data-nav="servers" onclick="openMultiServerModal()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
-                <span>Servers</span>
-            </button>
-            <button type="button" id="btnCmsNotif" class="cms-nav-btn" data-nav="notifs" onclick="openCmsNotifModal()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                <span>Notificaciones</span>
-                <span id="cmsNotifBadge" class="cms-badge" style="display:none;">0</span>
-            </button>
-            <a href="dashboard.html" class="cms-nav-btn" data-nav="stats">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                <span>Estadísticas</span>
-            </a>
-        </nav>
-
-        <!-- Acciones derecha: Tema + Menú Ajustes -->
+        <div id="cmsPageTitle" class="cms-page-title">Catálogo</div>
         <div class="cms-topbar-actions">
-            <button type="button" id="cmsThemeBtn" class="cms-icon-btn" onclick="cmsToggleTheme()" title="Cambiar tema">
+            <button type="button" id="btnCmsNotif" class="cms-icon-btn" onclick="openCmsNotifModal()" title="Notificaciones">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span id="cmsNotifBadge" class="cms-badge cms-badge-top" style="display:none;">0</span>
+            </button>
+            <button type="button" id="cmsThemeBtn" class="cms-icon-btn" onclick="window.gatoToggleTheme && window.gatoToggleTheme()" title="Cambiar tema">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
             </button>
-            <button type="button" id="cmsMenuToggle" class="cms-icon-btn" onclick="cmsToggleMenu(event)" title="Más opciones" aria-expanded="false">
+            <button type="button" id="cmsMenuToggle" class="cms-icon-btn cms-mobile-only" onclick="cmsToggleMenu(event)" title="Más opciones" aria-expanded="false">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
         </div>
     </div>
 
-    <!-- Menú Desplegable Ordenado por Secciones -->
+    <!-- Menú Desplegable Móvil (Herramientas secundarias y Sistema) -->
     <div id="cmsDropdownMenu" class="cms-dropdown" role="menu">
         <div class="cms-dd-section">Herramientas</div>
         <button type="button" class="cms-dd-item" onclick="cmsCloseMenu(); openMonModal();">
@@ -285,7 +321,7 @@
         </button>
         <button type="button" class="cms-dd-item" onclick="cmsCloseMenu(); openHeroSettingsModal();">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-            <span>Portada / APK</span>
+            <span>Portada / Hero</span>
         </button>
 
         <div class="cms-dd-divider"></div>
@@ -309,40 +345,41 @@
     </div>
 </header>
 
-<!-- Barra Inferior de Acceso Rápido (Móvil) -->
+<!-- Barra Inferior Móvil (5 accesos directos) -->
 <nav class="cms-bottom-dock" aria-label="Navegación móvil">
-    <button type="button" class="cms-dock-item active" data-nav="catalog" onclick="cmsGoCatalog()">
+    <button type="button" class="cms-dock-item active" data-page="catalogo" onclick="cmsSwitchPage('catalogo')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Catálogo</span>
+    </button>
+    <button type="button" class="cms-dock-item" data-page="agregar" onclick="cmsSwitchPage('agregar')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
         <span>Agregar</span>
     </button>
-    <button type="button" class="cms-dock-item" data-nav="servers" onclick="openMultiServerModal()">
+    <button type="button" class="cms-dock-item" onclick="openMultiServerModal()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
         <span>Servers</span>
     </button>
-    <button type="button" class="cms-dock-item" data-nav="notifs" onclick="openCmsNotifModal()">
-        <span class="cms-dock-ico-wrap">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span id="cmsNotifBadgeMobile" class="cms-badge cms-badge-dock" style="display:none;">0</span>
-        </span>
-        <span>Alertas</span>
+    <button type="button" class="cms-dock-item" data-page="actualizaciones" onclick="cmsSwitchPage('actualizaciones')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Updates</span>
     </button>
-    <a href="dashboard.html" class="cms-dock-item" data-nav="stats">
+    <a href="dashboard.html" class="cms-dock-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        <span>Estadísticas</span>
+        <span>Stats</span>
     </a>
 </nav>
+
+<!-- Barra Inferior de Acceso Rápido (Móvil) -->
+
 
     <div class="admin-container">
 
         
-            <button type="button" id="btnManageKeys" class="btn-surface" style="padding:6px 12px; font-size:11.5px;" onclick="openApiKeysModal()">
-                <svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                <span id="btnManageKeysLabel">Editar Claves</span>
-            </button>
+            
         </div>
 
         <!-- 1. BUSCADOR EN VIVO TMDB (PRIORIDAD #1 PARA AGREGAR RÁPIDO) -->
-        <div class="admin-card">
+        <section id="page-agregar" class="cms-page"><div class="admin-card">
             <div class="admin-card-header">
                 <div class="admin-card-title">
                     <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -516,7 +553,8 @@
         </div>
 
         <!-- 3. CONTENIDO GUARDADO EN TU NUBE (CON BUSCADOR PROPIO EN VIVO) -->
-        <div class="admin-card">
+        </section>
+<section id="page-catalogo" class="cms-page active"><div class="admin-card">
             <div class="admin-card-header">
                 <div class="admin-card-title">
                     <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -537,7 +575,48 @@
     <!-- ==================================================================== -->
     <!-- MODAL 1: GESTIÓN DE CLAVES API (GITHUB TOKEN + TMDB KEY)             -->
     <!-- ==================================================================== -->
-    <div id="apiKeysModal" class="admin-modal-backdrop hidden" onclick="closeApiKeysModal()">
+    </section>
+
+<section id="page-actualizaciones" class="cms-page">
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div class="admin-card-title">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Actualizaciones de la App (APK)</span>
+            </div>
+            <button type="button" class="btn-surface" style="padding:6px 12px;font-size:12px;" onclick="cmsLoadApkVersion()">↻ Recargar</button>
+        </div>
+        <p style="font-size:12.5px;color:#94A3B8;margin:0 0 14px;">Controla la versión publicada en <code>version.json</code> para que el modal de actualización de Gato Play avise a los usuarios.</p>
+        <div id="updStatusMsg" style="font-size:12px;margin-bottom:12px;color:#38BDF8;"></div>
+        <div class="cms-upd-grid">
+            <div>
+                <label class="cms-field-lbl">Versión (ej. 1.0.5)</label>
+                <input type="text" id="updVersion" class="admin-input" placeholder="1.0.5">
+            </div>
+            <div>
+                <label class="cms-field-lbl">Código de versión (versionCode)</label>
+                <input type="number" id="updVersionCode" class="admin-input" placeholder="5">
+            </div>
+        </div>
+        <div style="margin-top:12px;">
+            <label class="cms-field-lbl">Enlace directo del APK</label>
+            <input type="url" id="updApkUrl" class="admin-input" placeholder="https://...">
+        </div>
+        <div style="margin-top:12px;">
+            <label class="cms-field-lbl">Novedades de esta versión</label>
+            <textarea id="updNotes" class="admin-input" rows="3" placeholder="Mejoras en subtítulos, reproducción rápida..."></textarea>
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="updForce" style="width:18px;height:18px;accent-color:#14748E;">
+            <span>Forzar actualización obligatoria al abrir la app</span>
+        </label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-cyan" style="flex:1;padding:12px;" onclick="cmsSaveApkVersion()">Guardar y Publicar Actualización</button>
+            <button type="button" class="btn-surface" style="padding:12px 16px;" onclick="openHeroSettingsModal()">Ajustes de Portada / Hero</button>
+        </div>
+    </div>
+</section>
+<div id="apiKeysModal" class="admin-modal-backdrop hidden" onclick="closeApiKeysModal()">
         <div class="admin-modal-box" onclick="event.stopPropagation()">
             <div class="admin-card-header">
                 <div class="admin-card-title">
@@ -699,7 +778,7 @@
 
 
 
-<button type="button" id="gatoThemeFab" onclick="gatoToggleTheme()" title="Cambiar Modo Claro / Oscuro"></button>
+
 <div id="gatoMultiServerModal">
   <div class="ms-header">
     <div class="ms-brand">
@@ -788,8 +867,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795893488"></script>
-<script src="js/cms-servers.js?v=1795893488"></script>
+<script src="js/cms-core.js?v=1795894251"></script>
+<script src="js/cms-servers.js?v=1795894251"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -916,7 +995,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795893488"></script>
+  <script src="js/cms-audit.js?v=1795894251"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1018,18 +1097,26 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795893488"></script>
+<script src="js/cms-monetization.js?v=1795894251"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795893488"></script>
+<script src="js/cms-extractors.js?v=1795894251"></script>
+
 <script id="cmsNavController">
 (function() {
+    var PAGE_TITLES = {
+        catalogo: "Catálogo",
+        agregar: "Agregar / Editor",
+        actualizaciones: "Actualizaciones APK"
+    };
+
     window.cmsCloseMenu = function() {
         var dd = document.getElementById("cmsDropdownMenu");
         var btn = document.getElementById("cmsMenuToggle");
         if (dd) dd.classList.remove("open");
         if (btn) btn.setAttribute("aria-expanded", "false");
     };
+
     window.cmsToggleMenu = function(ev) {
         if (ev) ev.stopPropagation();
         var dd = document.getElementById("cmsDropdownMenu");
@@ -1038,41 +1125,112 @@ if ("serviceWorker" in navigator) {
         var open = dd.classList.toggle("open");
         if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
     };
-    window.cmsGoCatalog = function(ev) {
+
+    window.cmsSwitchPage = function(pageId, ev) {
         if (ev) ev.preventDefault();
         cmsCloseMenu();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        var q = document.getElementById("tmdbQuery");
-        if (q) setTimeout(function(){ q.focus(); }, 220);
+        if (!PAGE_TITLES[pageId]) pageId = "catalogo";
+        document.querySelectorAll(".cms-page").forEach(function(el) {
+            el.classList.toggle("active", el.id === "page-" + pageId);
+        });
+        document.querySelectorAll("[data-page]").forEach(function(btn) {
+            btn.classList.toggle("active", btn.getAttribute("data-page") === pageId);
+        });
+        var tEl = document.getElementById("cmsPageTitle");
+        if (tEl) tEl.textContent = PAGE_TITLES[pageId];
+        if (location.hash !== "#" + pageId) history.replaceState(null, "", "#" + pageId);
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (pageId === "actualizaciones") cmsLoadApkVersion();
     };
-    window.cmsToggleTheme = function() {
-        var cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-        var next = cur === "light" ? "dark" : "light";
-        if (typeof applyTheme === "function") {
-            applyTheme(next);
-        } else {
-            document.documentElement.setAttribute("data-theme", next);
-            localStorage.setItem("gato_cms_theme", next);
-        }
-    };
+
+    // Si el usuario abre Editar desde Catálogo o + Manual, cambiar automáticamente a la página Editor
     document.addEventListener("click", function(e) {
         var dd = document.getElementById("cmsDropdownMenu");
         var btn = document.getElementById("cmsMenuToggle");
         if (dd && dd.classList.contains("open") && !dd.contains(e.target) && (!btn || !btn.contains(e.target))) {
             cmsCloseMenu();
         }
+        var editTrigger = e.target.closest("[onclick*='editCatalogItem'], [onclick*='fillFromTmdb'], [onclick*='openEmptyManualForm']");
+        if (editTrigger) cmsSwitchPage("agregar");
     });
-    // Sincronizar badge de notificaciones entre barra escritorio y dock móvil
-    var deskBadge = document.getElementById("cmsNotifBadge");
-    var mobBadge = document.getElementById("cmsNotifBadgeMobile");
-    if (deskBadge && mobBadge && typeof MutationObserver !== "undefined") {
-        var sync = function() {
-            mobBadge.textContent = deskBadge.textContent;
-            mobBadge.style.display = deskBadge.style.display;
+
+    // Gestión limpia de version.json (alfajossems-prog/GatoPlay)
+    var _verSha = null;
+    window.cmsLoadApkVersion = async function() {
+        var msg = document.getElementById("updStatusMsg");
+        if (msg) msg.textContent = "Cargando version.json...";
+        try {
+            var r = await fetch("https://api.github.com/repos/alfajossems-prog/GatoPlay/contents/version.json?t=" + Date.now(), {
+                headers: { "Accept": "application/vnd.github+json" }
+            });
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            var meta = await r.json();
+            _verSha = meta.sha;
+            var data = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, "")))));
+            document.getElementById("updVersion").value = data.version || data.latestVersion || "";
+            document.getElementById("updVersionCode").value = data.versionCode || "";
+            document.getElementById("updApkUrl").value = data.apkUrl || data.url || "";
+            document.getElementById("updNotes").value = data.notes || data.changelog || "";
+            document.getElementById("updForce").checked = !!data.forceUpdate;
+            if (msg) msg.textContent = "✓ Sincronizado con GitHub (version.json)";
+        } catch (err) {
+            if (msg) msg.textContent = "⚠️ No se pudo leer version.json: " + err.message;
+        }
+    };
+
+    window.cmsSaveApkVersion = async function() {
+        var msg = document.getElementById("updStatusMsg");
+        var token = (localStorage.getItem("gh_token") || "").trim();
+        if (!token) {
+            if (msg) msg.textContent = "⚠️ Configura tu Token de GitHub en Claves API primero.";
+            return;
+        }
+        var payload = {
+            version: (document.getElementById("updVersion").value || "").trim(),
+            versionCode: parseInt(document.getElementById("updVersionCode").value || "1", 10) || 1,
+            apkUrl: (document.getElementById("updApkUrl").value || "").trim(),
+            notes: (document.getElementById("updNotes").value || "").trim(),
+            forceUpdate: !!document.getElementById("updForce").checked,
+            updatedAt: new Date().toISOString()
         };
-        new MutationObserver(sync).observe(deskBadge, { attributes: true, childList: true, characterData: true, subtree: true });
+        if (msg) msg.textContent = "Publicando actualización...";
+        try {
+            var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+            var body = { message: "Update version.json -> " + payload.version, content: b64 };
+            if (_verSha) body.sha = _verSha;
+            var r = await fetch("https://api.github.com/repos/alfajossems-prog/GatoPlay/contents/version.json", {
+                method: "PUT",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Accept": "application/vnd.github+json",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            var res = await r.json();
+            _verSha = res.content && res.content.sha ? res.content.sha : _verSha;
+            if (msg) msg.textContent = "✅ Actualización v" + payload.version + " publicada.";
+        } catch (err) {
+            if (msg) msg.textContent = "❌ Error al guardar: " + err.message;
+        }
+    };
+
+    // Sincronizar badge de notificaciones al sidebar
+    var topBadge = document.getElementById("cmsNotifBadge");
+    var sbBadge = document.getElementById("cmsNotifBadgeSb");
+    if (topBadge && sbBadge && typeof MutationObserver !== "undefined") {
+        var sync = function() {
+            sbBadge.textContent = topBadge.textContent;
+            sbBadge.style.display = topBadge.style.display;
+        };
+        new MutationObserver(sync).observe(topBadge, { attributes: true, childList: true, characterData: true, subtree: true });
         sync();
     }
+
+    // Arrancar en la ruta actual (#catalogo por defecto)
+    var initHash = (location.hash || "#catalogo").replace("#", "");
+    cmsSwitchPage(PAGE_TITLES[initHash] ? initHash : "catalogo");
 })();
 </script>
 </body>

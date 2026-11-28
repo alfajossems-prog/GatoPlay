@@ -148,12 +148,15 @@ function getFileUploaderBadge(title) {
   function applyTheme(mode) {
     const isLight = mode === "light";
     document.body.classList.toggle("gato-light", isLight);
+    document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
     const icon = isLight ? SVG_MOON : SVG_SUN;
     const fab = document.getElementById("gatoThemeFab");
-    const btn = document.getElementById("msThemeBtn");
-    if (fab) fab.innerHTML = icon;
-    if (btn) btn.innerHTML = icon;
-  }
+    if (fab) fab.remove();
+    const topBtn = document.getElementById("cmsThemeBtn");
+    if (topBtn) topBtn.innerHTML = icon;
+    const msBtn = document.getElementById("msThemeBtn");
+    if (msBtn) msBtn.innerHTML = icon;
+}
 
   window.gatoToggleTheme = function() {
     const next = document.body.classList.contains("gato-light") ? "dark" : "light";
