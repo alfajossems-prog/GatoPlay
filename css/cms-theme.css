@@ -610,3 +610,12 @@ body.gato-light .cms-tile-left b { color: #0F172A; }
     display: none !important;
 }
 /* === END GATO CMS INLINE ACCORDION TILES === */
+
+/* === GATO CMS AJUSTES MARGIN === */
+#page-configuracion {
+    padding: 14px 14px 20px !important;
+    max-width: 960px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+/* === END GATO CMS AJUSTES MARGIN === */

@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795898633">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795898633">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795898908">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795898908">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -871,8 +871,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795898633"></script>
-<script src="js/cms-servers.js?v=1795898633"></script>
+<script src="js/cms-core.js?v=1795898908"></script>
+<script src="js/cms-servers.js?v=1795898908"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -977,33 +977,40 @@
     function mountModalInline(modalSelectors, targetId, openFn) {
         var target = document.getElementById(targetId);
         if (!target) return;
+        var beforeCount = document.body.children.length;
         if (typeof openFn === "function") openFn();
         setTimeout(function() {
             var m = null;
             for (var i = 0; i < modalSelectors.length; i++) {
-                m = document.querySelector(modalSelectors[i]);
-                if (m) break;
+                var el = document.querySelector(modalSelectors[i]);
+                if (el) { m = el; break; }
+            }
+            // Fallback: si openFn() inyectó un overlay nuevo al final del body
+            if (!m && document.body.children.length > beforeCount) {
+                m = document.body.lastElementChild;
             }
             if (m && !target.contains(m)) {
                 m.classList.add("cms-inline-modal");
-                m.style.position = "static";
-                m.style.inset = "auto";
-                m.style.background = "transparent";
-                m.style.padding = "0";
-                m.style.display = "block";
+                m.classList.remove("hidden");
+                m.style.cssText = "position:static !important; inset:auto !important; background:transparent !important; backdrop-filter:none !important; padding:0 !important; display:block !important; width:100% !important; height:auto !important; z-index:auto !important;";
+                // Ocultar botón X de cierre si existe dentro del modal montado
+                m.querySelectorAll("button").forEach(function(b) {
+                    var t = (b.textContent || "").trim();
+                    if (t === "×" || t === "✕" || t === "X") b.style.display = "none";
+                });
                 target.innerHTML = "";
                 target.appendChild(m);
             }
-        }, 60);
+        }, 80);
     }
 
     var accMon = document.getElementById("accMon");
     if (accMon) accMon.addEventListener("toggle", function() {
-        if (accMon.open) mountModalInline(["#monModal", "#monetizationModal", "[id*='monModal']"], "accMonBody", window.openMonModal);
+        if (accMon.open) mountModalInline(['#monModal', '#monetizationModal'], "accMonBody", window.openMonModal);
     });
     var accExt = document.getElementById("accExt");
     if (accExt) accExt.addEventListener("toggle", function() {
-        if (accExt.open) mountModalInline(["#extractorsModal", "#extModal", "[id*='extractor'][id*='Modal']"], "accExtBody", window.openExtractorsModal);
+        if (accExt.open) mountModalInline(['#extractors-modal', '#extractorsModal', '#extModal'], "accExtBody", window.openExtractorsModal);
     });
     var accHero = document.getElementById("accHero");
     if (accHero) accHero.addEventListener("toggle", function() {
@@ -1022,7 +1029,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795898633"></script>
+  <script src="js/cms-audit.js?v=1795898908"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1124,10 +1131,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795898633"></script>
+<script src="js/cms-monetization.js?v=1795898908"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795898633"></script>
+<script src="js/cms-extractors.js?v=1795898908"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
