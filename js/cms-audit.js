@@ -76,33 +76,7 @@
   };
 
   // Insertar botón "Panel Pro" dentro del menú desplegable (debajo de Notificaciones)
-  function injectMenuButton() {
-    if (document.getElementById("menuBtnPanelPro")) return;
-    const candidates = Array.from(document.querySelectorAll("button, a, div[onclick]"));
-    const notifBtn = candidates.find(
-      (el) => el.textContent && el.textContent.trim() === "Notificaciones"
-    );
-    if (!notifBtn || !notifBtn.parentElement) return;
-
-    const btn = document.createElement("button");
-    btn.id = "menuBtnPanelPro";
-    btn.type = "button";
-    btn.className = notifBtn.className;
-    btn.style.cssText = notifBtn.style.cssText;
-    btn.innerHTML = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-        <line x1="18" y1="20" x2="18" y2="10"></line>
-        <line x1="12" y1="20" x2="12" y2="4"></line>
-        <line x1="6" y1="20" x2="6" y2="14"></line>
-      </svg>
-      <span>Panel Pro</span>
-    `;
-    btn.onclick = () => {
-      window.location.href = "dashboard.html";
-    };
-
-    notifBtn.insertAdjacentElement("afterend", btn);
-  }
+  function injectMenuButton() { /* Navegación gestionada nativamente en admin.html */ }
 
   window.addEventListener("DOMContentLoaded", () => {
     injectMenuButton();
