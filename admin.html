@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795896675">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795896675">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795896840">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795896840">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -306,11 +306,7 @@
     <div class="admin-container">
 
         
-            <button type="button" id="btnManageKeys" class="btn-surface" style="padding:6px 12px; font-size:11.5px;" onclick="openApiKeysModal()">
-                <svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                <span id="btnManageKeysLabel">Editar Claves</span>
-            </button>
-        </div>
+            
 
         <!-- 1. BUSCADOR EN VIVO TMDB (PRIORIDAD #1 PARA AGREGAR RÁPIDO) -->
         <section id="page-agregar" class="cms-page"><div class="admin-card">
@@ -529,9 +525,9 @@
                 <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
                 <div><b>Portada / Hero</b><small>Carrusel principal de la app</small></div>
             </button>
-            <button type="button" class="cms-cfg-tile" onclick="openApiKeysModal()">
+            <button type="button" class="cms-cfg-tile" id="btnManageKeys" onclick="openApiKeysModal()">
                 <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
-                <div><b>Claves API</b><small>GitHub Token y TMDB</small></div>
+                <div><b id="btnManageKeysLabel">Claves API</b><small>GitHub Token y TMDB</small></div>
             </button>
         </div>
     </div>
@@ -837,8 +833,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795896675"></script>
-<script src="js/cms-servers.js?v=1795896675"></script>
+<script src="js/cms-core.js?v=1795896840"></script>
+<script src="js/cms-servers.js?v=1795896840"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -947,7 +943,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795896675"></script>
+  <script src="js/cms-audit.js?v=1795896840"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1049,10 +1045,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795896675"></script>
+<script src="js/cms-monetization.js?v=1795896840"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795896675"></script>
+<script src="js/cms-extractors.js?v=1795896840"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
