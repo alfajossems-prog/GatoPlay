@@ -468,3 +468,22 @@ body.gato-light .cms-brand, body.gato-light .cms-sb-brand, body.gato-light .cms-
 body.gato-light .cms-icon-btn, body.gato-light .cms-cfg-tile { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
 body.gato-light .cms-sb-item { color: #334155; }
 /* === END GATO CMS APP SHELL === */
+
+/* === GATO CMS FLAT CATALOG === */
+#page-catalogo > .admin-card,
+body.gato-light #page-catalogo > .admin-card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+}
+#page-catalogo .admin-card-header {
+    margin-bottom: 12px;
+    padding: 4px 2px 0;
+}
+#page-catalogo #savedCatalogSearch {
+    margin-bottom: 4px;
+}
+/* === END GATO CMS FLAT CATALOG === */
