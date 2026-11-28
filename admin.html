@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795895781">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795895781">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795896076">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795896076">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -538,6 +538,11 @@
 
     <div id="msTrayList" class="ms-tray-list"></div>
 
+    <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="ms-btn" style="padding:3px 8px; font-size:11px;" onclick="event.stopPropagation(); msClearDoneTasks()">Limpiar</button>
+          <span id="msTrayArrow">▾</span>
+        </div>
+
     <div class="admin-card">
         <div class="admin-card-header">
             <div class="admin-card-title"><span>Sistema y Sesión</span></div>
@@ -794,17 +799,14 @@
     <div style="max-width:960px; margin:0 auto;">
       <div class="ms-tray-head" onclick="msToggleTray()">
         <span id="msTrayTitle">Transferencias en curso (0)</span>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" class="ms-btn" style="padding:3px 8px; font-size:11px;" onclick="event.stopPropagation(); msClearDoneTasks()">Limpiar</button>
-          <span id="msTrayArrow">▾</span>
-        </div>
+        
       </div>
       
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795895781"></script>
-<script src="js/cms-servers.js?v=1795895781"></script>
+<script src="js/cms-core.js?v=1795896076"></script>
+<script src="js/cms-servers.js?v=1795896076"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -931,7 +933,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795895781"></script>
+  <script src="js/cms-audit.js?v=1795896076"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1033,10 +1035,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795895781"></script>
+<script src="js/cms-monetization.js?v=1795896076"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795895781"></script>
+<script src="js/cms-extractors.js?v=1795896076"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
