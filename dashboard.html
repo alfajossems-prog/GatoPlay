@@ -442,7 +442,7 @@
       try {
         const res = await api("/admin/whoami");
         localStorage.setItem("gato_admin_pass", adminPass);
-        $("adminBadge").textContent = "Admin: " + res.admin;
+        if ($("adminBadge")) $("adminBadge").textContent = "Admin: " + res.admin;
         $("loginOverlay").classList.add("hidden");
         await loadStats();
         return true;
@@ -456,7 +456,7 @@
     async function loadStats() {
       try {
         const d = await api("/admin/stats?range=" + encodeURIComponent(currentRange));
-        $("adminBadge").textContent = "Admin: " + d.admin;
+        if ($("adminBadge")) $("adminBadge").textContent = "Admin: " + d.admin;
         $("lastUpdate").textContent = "Actualizado: " + new Date().toLocaleTimeString();
 
         // KPIs
@@ -681,7 +681,7 @@
     $("btnLogin").onclick = () => tryLogin($("passInput").value);
     $("passInput").addEventListener("keydown", e => { if (e.key === "Enter") tryLogin($("passInput").value); });
     $("btnRefresh").onclick = loadStats;
-    $("btnLogout").onclick = () => {
+    if ($("btnLogout")) $("btnLogout").onclick = () => {
       localStorage.removeItem("gato_admin_pass");
       adminPass = "";
       $("loginOverlay").classList.remove("hidden");
