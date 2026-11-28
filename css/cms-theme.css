@@ -487,3 +487,71 @@ body.gato-light #page-catalogo > .admin-card {
     margin-bottom: 4px;
 }
 /* === END GATO CMS FLAT CATALOG === */
+
+/* === GATO CMS ACCORDION AJUSTES === */
+/* Ocultar bandeja flotante de Limpiar si está vacía o fuera de Servers */
+#msTray:empty, #page-configuracion #msTray { display: none !important; }
+
+.cms-acc {
+    background: #121418;
+    border: 1px solid #232730;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+.cms-acc-head {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    cursor: pointer;
+    user-select: none;
+    color: #F1F5F9;
+    font-size: 14.5px;
+    font-weight: 700;
+}
+.cms-acc-head::-webkit-details-marker { display: none; }
+.cms-acc-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.cms-acc-chev {
+    color: #94A3B8;
+    transition: transform 0.2s ease;
+}
+.cms-acc[open] .cms-acc-chev {
+    transform: rotate(180deg);
+    color: #38BDF8;
+}
+.cms-acc-body {
+    padding: 0 14px 14px;
+    border-top: 1px solid rgba(35, 39, 48, 0.7);
+    padding-top: 12px;
+}
+.cms-acc-flat > div,
+.cms-acc-flat > section {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+.cms-key-pill {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    font-size: 10.5px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #38BDF8;
+}
+body.gato-light .cms-acc {
+    background: #FFFFFF;
+    border-color: #E2E8F0;
+}
+body.gato-light .cms-acc-head { color: #0F172A; }
+body.gato-light .cms-acc-body { border-top-color: #E2E8F0; }
+/* === END GATO CMS ACCORDION AJUSTES === */

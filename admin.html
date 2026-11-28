@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795897832">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795897832">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795898390">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795898390">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -508,40 +508,48 @@
     </section>
 
 <section id="page-configuracion" class="cms-page">
-    <div class="admin-card">
-        <div class="admin-card-header">
-            <div class="admin-card-title"><span>Herramientas de la App</span></div>
+    <details class="cms-acc" open>
+        <summary class="cms-acc-head">
+            <div class="cms-acc-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Herramientas de la App</span>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body">
+            <div class="cms-cfg-grid">
+                <button type="button" class="cms-cfg-tile" onclick="openMonModal()">
+                    <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                    <div><b>Monetización y Premium</b><small>Anuncios Start.io y licencias</small></div>
+                </button>
+                <button type="button" class="cms-cfg-tile" onclick="openExtractorsModal()">
+                    <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                    <div><b>Extractores Activos</b><small>Streamtape, Dood, Vimeos, Filemoon</small></div>
+                </button>
+                <button type="button" class="cms-cfg-tile" onclick="openHeroSettingsModal()">
+                    <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+                    <div><b>Portada / Hero</b><small>Carrusel principal de la app</small></div>
+                </button>
+                <button type="button" id="btnManageKeys" class="cms-cfg-tile" onclick="openApiKeysModal()">
+                    <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+                    <div><b>Claves API <span id="btnManageKeysLabel" class="cms-key-pill">Editar</span></b><small>GitHub Token y TMDB</small></div>
+                </button>
+            </div>
         </div>
-        <div class="cms-cfg-grid">
-            <button type="button" class="cms-cfg-tile" onclick="openMonModal()">
-                <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-                <div><b>Monetización y Premium</b><small>Anuncios Start.io y licencias</small></div>
-            </button>
-            <button type="button" class="cms-cfg-tile" onclick="openExtractorsModal()">
-                <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-                <div><b>Extractores Activos</b><small>Streamtape, Dood, Vimeos, Filemoon</small></div>
-            </button>
-            <button type="button" class="cms-cfg-tile" onclick="openHeroSettingsModal()">
-                <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
-                <div><b>Portada / Hero</b><small>Carrusel principal de la app</small></div>
-            </button>
-            <button type="button" class="cms-cfg-tile" id="btnManageKeys" onclick="openApiKeysModal()">
-                <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
-                <div><b id="btnManageKeysLabel">Claves API</b><small>GitHub Token y TMDB</small></div>
-            </button>
-        </div>
-    </div>
+    </details>
 
-    <div id="msTrayList" class="ms-tray-list"></div>
-
-    <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" class="ms-btn" style="padding:3px 8px; font-size:11px;" onclick="event.stopPropagation(); msClearDoneTasks()">Limpiar</button>
-          <span id="msTrayArrow">▾</span>
-        </div>
-
-    <section id="gatoUpdaterPanel" style="max-width:960px;margin:24px auto;padding:20px;background:#121418;border:1px solid #232730;border-radius:14px;color:#F1F5F9;font-family:system-ui,-apple-system,sans-serif;">
+    <details class="cms-acc">
+        <summary class="cms-acc-head">
+            <div class="cms-acc-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Lanzar Actualización de App</span>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body cms-acc-flat">
+            <section id="gatoUpdaterPanel" style="max-width:960px;margin:24px auto;padding:20px;background:#121418;border:1px solid #232730;border-radius:14px;color:#F1F5F9;font-family:system-ui,-apple-system,sans-serif;">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-    <h2 style="margin:0;font-size:18px;color:#FFFFFF;">🚀 Lanzar Actualización de App (Gato Play)</h2>
+    
     <span id="guCurrentBadge" style="font-size:12px;padding:4px 10px;border-radius:999px;background:#0E5A6F;color:#E0F2FE;">Cargando versión...</span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px;">
@@ -570,19 +578,27 @@
     <span id="guStatus" style="font-size:13px;color:#94A3B8;"></span>
   </div>
 </section>
+        </div>
+    </details>
 
-    <div class="admin-card">
-        <div class="admin-card-header">
-            <div class="admin-card-title"><span>Sistema y Sesión</span></div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-            <div class="cms-dd-status-pills">
-                <span class="status-indicator"><span id="ghDot" class="status-dot"></span><span id="ghStatusText">GitHub Cloud</span></span>
-                <span class="status-indicator"><span id="tmdbDot" class="status-dot"></span><span id="tmdbStatusText">TMDB API</span></span>
+    <details class="cms-acc">
+        <summary class="cms-acc-head">
+            <div class="cms-acc-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Sistema y Sesión</span>
             </div>
-            <button type="button" id="btnCmsLogout" class="btn-danger" style="padding:9px 16px;" onclick="logoutGatoCms()">Cerrar sesión</button>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <div class="cms-dd-status-pills">
+                    <span class="status-indicator"><span id="ghDot" class="status-dot"></span><span id="ghStatusText">GitHub Cloud</span></span>
+                    <span class="status-indicator"><span id="tmdbDot" class="status-dot"></span><span id="tmdbStatusText">TMDB API</span></span>
+                </div>
+                <button type="button" id="btnCmsLogout" class="btn-danger" style="padding:9px 16px;" onclick="logoutGatoCms()">Cerrar sesión</button>
+            </div>
         </div>
-    </div>
+    </details>
 </section>
 
 <div id="apiKeysModal" class="admin-modal-backdrop hidden" onclick="closeApiKeysModal()">
@@ -833,8 +849,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795897832"></script>
-<script src="js/cms-servers.js?v=1795897832"></script>
+<script src="js/cms-core.js?v=1795898390"></script>
+<script src="js/cms-servers.js?v=1795898390"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -943,7 +959,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795897832"></script>
+  <script src="js/cms-audit.js?v=1795898390"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1045,10 +1061,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795897832"></script>
+<script src="js/cms-monetization.js?v=1795898390"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795897832"></script>
+<script src="js/cms-extractors.js?v=1795898390"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
