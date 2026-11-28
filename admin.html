@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795896422">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795896422">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795896675">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795896675">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -837,8 +837,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795896422"></script>
-<script src="js/cms-servers.js?v=1795896422"></script>
+<script src="js/cms-core.js?v=1795896675"></script>
+<script src="js/cms-servers.js?v=1795896675"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -926,6 +926,18 @@
   });
 
   loadCurrentVersion();
+
+    window.addEventListener("load", function() {
+        setTimeout(function() {
+            var cnt = document.getElementById("catalogCount");
+            var list = document.getElementById("adminCatalogList");
+            if (cnt && cnt.textContent.trim() === "0" && list && !list.children.length && typeof window.loadCatalogAdmin === "function") {
+                Promise.resolve(window.loadCatalogAdmin()).catch(function(err) {
+                    list.innerHTML = '<div style="padding:14px;color:#f87171;font-size:13px;">Error al cargar catálogo: ' + (err && err.message ? err.message : err) + '</div>';
+                });
+            }
+        }, 600);
+    });
 })();
 </script>
 <!-- === FIN MÓDULO AUTO-ACTUALIZACIÓN === -->
@@ -935,7 +947,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795896422"></script>
+  <script src="js/cms-audit.js?v=1795896675"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1037,10 +1049,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795896422"></script>
+<script src="js/cms-monetization.js?v=1795896675"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795896422"></script>
+<script src="js/cms-extractors.js?v=1795896675"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
