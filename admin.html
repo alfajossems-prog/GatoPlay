@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795451804">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795451804">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795895781">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795895781">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -233,42 +233,79 @@
 
 
 
-    <header class="top-header">
-        <div class="header-main">
-            <a href="index.html" class="brand-logo">
-                <svg class="ico" style="width:22px;height:22px;stroke:var(--brand-accent);" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                <span>GATO <b>CMS</b></span>
-            </a>
-            <div style="display:flex; gap:8px; align-items:center;">
-                <button class="btn-top-link" onclick="openHeroSettingsModal()" title="Ajustes de Portada y APK">
-                    <svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    <span>Portada / APK</span>
-                </button>
-                <a href="index.html" class="btn-top-link">
-                    <svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                    <span>Ver Catálogo</span>
-                </a>
-            </div>
+    <aside class="cms-sidebar" aria-label="Navegación principal">
+    <a href="#catalogo" class="cms-sb-brand" onclick="cmsSwitchPage('catalogo', event)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>GATO <b>CMS</b></span>
+    </a>
+    <div class="cms-sb-group">Panel Principal</div>
+    <button type="button" class="cms-sb-item active" data-page="catalogo" onclick="cmsSwitchPage('catalogo')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Catálogo</span>
+    </button>
+    <button type="button" class="cms-sb-item" data-page="agregar" onclick="cmsSwitchPage('agregar')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Agregar / Editor</span>
+    </button>
+    <button type="button" class="cms-sb-item" data-page="servers" onclick="cmsOpenServersTab()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+        <span>Servers</span>
+    </button>
+    <a href="dashboard.html" class="cms-sb-item" data-page="stats">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Estadísticas</span>
+    </a>
+    <button type="button" class="cms-sb-item" data-page="configuracion" onclick="cmsSwitchPage('configuracion')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+    </button>
+</aside>
+
+<header class="cms-topbar">
+    <div class="cms-topbar-inner">
+        <a href="#catalogo" class="cms-brand" onclick="cmsSwitchPage('catalogo', event)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>GATO <b>CMS</b></span>
+        </a>
+        <div id="cmsPageTitle" class="cms-page-title">Catálogo</div>
+        <div class="cms-topbar-actions">
+            <button type="button" id="btnCmsNotif" class="cms-icon-btn" onclick="openCmsNotifModal()" title="Notificaciones">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span id="cmsNotifBadge" class="cms-badge cms-badge-top" style="display:none;">0</span>
+            </button>
+            <button type="button" id="cmsThemeBtn" class="cms-icon-btn" onclick="window.gatoToggleTheme && window.gatoToggleTheme()" title="Cambiar tema">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
         </div>
-        <button type="button" id="btnCmsNotif" onclick="openCmsNotifModal()" title="Reportes de usuarios" style="position:relative; background:#121418; color:#E2E8F0; border:1px solid #232730; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; margin-left:6px;">&#128276; <span id="cmsNotifBadge" style="display:none; background:#EF4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:10px; margin-left:3px;">0</span></button>
-        <button type="button" id="btnCmsLogout" onclick="logoutGatoCms()" title="Cerrar Sesión" style="background:#1c1417; color:#f87171; border:1px solid rgba(248,113,113,0.35); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; margin-left:6px;">Salir</button>
+    </div>
 </header>
+
+<nav class="cms-bottom-dock" aria-label="Menú rápido">
+    <button type="button" class="cms-dock-item active" data-page="catalogo" onclick="cmsSwitchPage('catalogo')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Catálogo</span>
+    </button>
+    <button type="button" class="cms-dock-item" data-page="agregar" onclick="cmsSwitchPage('agregar')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Agregar</span>
+    </button>
+    <button type="button" class="cms-dock-item" data-page="servers" onclick="cmsOpenServersTab()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+        <span>Servers</span>
+    </button>
+    <a href="dashboard.html" class="cms-dock-item" data-page="stats">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Stats</span>
+    </a>
+    <button type="button" class="cms-dock-item" data-page="configuracion" onclick="cmsSwitchPage('configuracion')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+    </button>
+</nav>
 
     <div class="admin-container">
 
-        <!-- BARRA DE ESTADO DE CLAVES API (GITHUB + TMDB) CON BOTÓN EDITAR -->
-        <div class="api-status-strip">
-            <div class="status-pills-wrap">
-                <div class="status-indicator">
-                    <span id="ghDot" class="status-dot"></span>
-                    <span id="ghStatusText">GitHub Cloud</span>
-                </div>
-                <span style="color:rgba(255,255,255,0.18);">|</span>
-                <div class="status-indicator">
-                    <span id="tmdbDot" class="status-dot"></span>
-                    <span id="tmdbStatusText">TMDB API</span>
-                </div>
-            </div>
+        
             <button type="button" id="btnManageKeys" class="btn-surface" style="padding:6px 12px; font-size:11.5px;" onclick="openApiKeysModal()">
                 <svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 <span id="btnManageKeysLabel">Editar Claves</span>
@@ -276,7 +313,7 @@
         </div>
 
         <!-- 1. BUSCADOR EN VIVO TMDB (PRIORIDAD #1 PARA AGREGAR RÁPIDO) -->
-        <div class="admin-card">
+        <section id="page-agregar" class="cms-page"><div class="admin-card">
             <div class="admin-card-header">
                 <div class="admin-card-title">
                     <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -450,7 +487,8 @@
         </div>
 
         <!-- 3. CONTENIDO GUARDADO EN TU NUBE (CON BUSCADOR PROPIO EN VIVO) -->
-        <div class="admin-card">
+        </section>
+<section id="page-catalogo" class="cms-page active"><div class="admin-card">
             <div class="admin-card-header">
                 <div class="admin-card-title">
                     <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -471,7 +509,50 @@
     <!-- ==================================================================== -->
     <!-- MODAL 1: GESTIÓN DE CLAVES API (GITHUB TOKEN + TMDB KEY)             -->
     <!-- ==================================================================== -->
-    <div id="apiKeysModal" class="admin-modal-backdrop hidden" onclick="closeApiKeysModal()">
+    </section>
+
+<section id="page-configuracion" class="cms-page">
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div class="admin-card-title"><span>Herramientas de la App</span></div>
+        </div>
+        <div class="cms-cfg-grid">
+            <button type="button" class="cms-cfg-tile" onclick="openMonModal()">
+                <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                <div><b>Monetización y Premium</b><small>Anuncios Start.io y licencias</small></div>
+            </button>
+            <button type="button" class="cms-cfg-tile" onclick="openExtractorsModal()">
+                <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                <div><b>Extractores Activos</b><small>Streamtape, Dood, Vimeos, Filemoon</small></div>
+            </button>
+            <button type="button" class="cms-cfg-tile" onclick="openHeroSettingsModal()">
+                <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+                <div><b>Portada / Hero</b><small>Carrusel principal de la app</small></div>
+            </button>
+            <button type="button" class="cms-cfg-tile" onclick="openApiKeysModal()">
+                <div class="cms-cfg-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+                <div><b>Claves API</b><small>GitHub Token y TMDB</small></div>
+            </button>
+        </div>
+    </div>
+
+    <div id="msTrayList" class="ms-tray-list"></div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div class="admin-card-title"><span>Sistema y Sesión</span></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div class="cms-dd-status-pills">
+                <span class="status-indicator"><span id="ghDot" class="status-dot"></span><span id="ghStatusText">GitHub Cloud</span></span>
+                <span class="status-indicator"><span id="tmdbDot" class="status-dot"></span><span id="tmdbStatusText">TMDB API</span></span>
+            </div>
+            <button type="button" id="btnCmsLogout" class="btn-danger" style="padding:9px 16px;" onclick="logoutGatoCms()">Cerrar sesión</button>
+        </div>
+    </div>
+</section>
+
+<div id="apiKeysModal" class="admin-modal-backdrop hidden" onclick="closeApiKeysModal()">
         <div class="admin-modal-box" onclick="event.stopPropagation()">
             <div class="admin-card-header">
                 <div class="admin-card-title">
@@ -633,7 +714,7 @@
 
 
 
-<button type="button" id="gatoThemeFab" onclick="gatoToggleTheme()" title="Cambiar Modo Claro / Oscuro"></button>
+
 <div id="gatoMultiServerModal">
   <div class="ms-header">
     <div class="ms-brand">
@@ -718,12 +799,12 @@
           <span id="msTrayArrow">▾</span>
         </div>
       </div>
-      <div id="msTrayList" class="ms-tray-list"></div>
+      
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795637484"></script>
-<script src="js/cms-servers.js?v=1795728197"></script>
+<script src="js/cms-core.js?v=1795895781"></script>
+<script src="js/cms-servers.js?v=1795895781"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -850,11 +931,9 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795635802"></script>
+  <script src="js/cms-audit.js?v=1795895781"></script>
 <!-- GATO_MONETIZATION_START -->
-<button id="btnOpenMonetization" type="button" onclick="openMonModal()" style="position:fixed;right:18px;bottom:18px;z-index:9990;background:#0E5A6F;color:#fff;border:1px solid #14748E;border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);">
-  💰 Monetización
-</button>
+
 
 <div id="monModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);overflow-y:auto;padding:18px;">
   <div style="max-width:680px;margin:20px auto;background:#121418;border:1px solid #232730;border-radius:14px;padding:20px;color:#e9ecef;font-family:system-ui,-apple-system,sans-serif;">
@@ -954,9 +1033,71 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795780840"></script>
+<script src="js/cms-monetization.js?v=1795895781"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795781988"></script>
+<script src="js/cms-extractors.js?v=1795895781"></script>
+<script id="cmsNavController">
+(function() {
+    var PAGE_TITLES = {
+        catalogo: "Catálogo",
+        agregar: "Agregar / Editor",
+        servers: "Servers",
+        configuracion: "Ajustes"
+    };
+
+    function closeServersIfOpen() {
+        if (typeof window.msCloseModal === "function") {
+            window.msCloseModal();
+            return;
+        }
+        var m = document.getElementById("gatoMultiServerModal");
+        if (m) {
+            m.style.display = "none";
+            m.classList.remove("open", "active");
+        }
+    }
+
+    window.cmsSetActiveTab = function(tabId) {
+        document.querySelectorAll("[data-page]").forEach(function(btn) {
+            btn.classList.toggle("active", btn.getAttribute("data-page") === tabId);
+        });
+        var tEl = document.getElementById("cmsPageTitle");
+        if (tEl && PAGE_TITLES[tabId]) tEl.textContent = PAGE_TITLES[tabId];
+    };
+
+    window.cmsSwitchPage = function(pageId, ev) {
+        if (ev) ev.preventDefault();
+        closeServersIfOpen();
+        if (!PAGE_TITLES[pageId] || pageId === "servers") pageId = "catalogo";
+        document.querySelectorAll(".cms-page").forEach(function(el) {
+            el.classList.toggle("active", el.id === "page-" + pageId);
+        });
+        cmsSetActiveTab(pageId);
+        if (location.hash !== "#" + pageId) history.replaceState(null, "", "#" + pageId);
+        window.scrollTo({ top: 0, behavior: "instant" });
+    };
+
+    window.cmsOpenServersTab = function() {
+        cmsSetActiveTab("servers");
+        if (typeof window.openMultiServerModal === "function") {
+            window.openMultiServerModal();
+        }
+    };
+
+    document.addEventListener("click", function(e) {
+        var editTrigger = e.target.closest("[onclick*='editCatalogItem'], [onclick*='fillFromTmdb'], [onclick*='openEmptyManualForm']");
+        if (editTrigger) cmsSwitchPage("agregar");
+    });
+
+    var initHash = (location.hash || "#catalogo").replace("#", "");
+    if (initHash === "servers") {
+        cmsSwitchPage("catalogo");
+        setTimeout(function() { cmsOpenServersTab(); }, 200);
+    } else {
+        cmsSwitchPage(PAGE_TITLES[initHash] ? initHash : "catalogo");
+    }
+})();
+</script>
 </body>
 </html>

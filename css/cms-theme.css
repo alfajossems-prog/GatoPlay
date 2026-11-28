@@ -364,3 +364,107 @@ body.gato-light .ms-tab.active,
 body.gato-light .ms-chip.active {
   color: #FFFFFF !important;
 }
+
+/* === GATO CMS APP SHELL === */
+#gatoThemeFab { display: none !important; }
+.cms-page { display: none; }
+.cms-page.active { display: block; }
+.cms-sidebar { display: none; }
+
+.cms-topbar {
+    position: sticky; top: 0; z-index: 10060 !important;
+    background: rgba(10, 11, 14, 0.94); backdrop-filter: blur(12px);
+    border-bottom: 1px solid #232730;
+}
+.cms-topbar-inner {
+    height: 58px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.cms-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #F1F5F9; font-size: 15.5px; font-weight: 800; }
+.cms-brand b { color: #38BDF8; }
+.cms-page-title { font-size: 14px; font-weight: 700; color: #94A3B8; }
+.cms-topbar-actions { display: flex; align-items: center; gap: 8px; }
+.cms-icon-btn {
+    position: relative; width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid #232730; background: #121418; color: #E2E8F0;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cms-badge {
+    background: #EF4444; color: #FFFFFF; font-size: 10px; font-weight: 800;
+    min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.cms-badge-top { position: absolute; top: -5px; right: -5px; }
+
+.cms-bottom-dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10070 !important; height: 64px;
+    background: rgba(10, 11, 14, 0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid #232730; display: grid; grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.cms-dock-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; border: none; background: transparent; color: #94A3B8;
+    font-size: 10.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.cms-dock-item.active { color: #38BDF8; }
+
+/* Encajar Servers entre la barra superior GATO CMS y el menú rápido inferior */
+#gatoMultiServerModal {
+    top: 58px !important; bottom: 64px !important; height: auto !important;
+    z-index: 9500 !important; padding: 0 !important;
+}
+#gatoMultiServerModal > div {
+    max-height: 100% !important; height: 100% !important; border-radius: 0 !important; border: none !important;
+}
+#gatoMultiServerModal .ms-header, #gatoMultiServerModal .ms-topbar, #gatoMultiServerModal #msThemeBtn {
+    display: none !important;
+}
+
+.cms-cfg-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .cms-cfg-grid { grid-template-columns: 1fr 1fr; } }
+.cms-cfg-tile {
+    display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px;
+    border: 1px solid #232730; background: #0A0B0E; color: #F1F5F9; text-align: left; cursor: pointer;
+}
+.cms-cfg-tile:hover { border-color: #14748E; background: #141923; }
+.cms-cfg-tile b { display: block; font-size: 14px; margin-bottom: 2px; }
+.cms-cfg-tile small { display: block; font-size: 12px; color: #94A3B8; }
+.cms-cfg-ico {
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+    background: rgba(20, 116, 142, 0.16); display: flex; align-items: center; justify-content: center;
+}
+.cms-dd-status-pills { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: #CBD5E1; }
+body { padding-bottom: 84px !important; }
+
+@media (min-width: 900px) {
+    .cms-sidebar {
+        display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; width: 240px;
+        background: #0D1016; border-right: 1px solid #232730; padding: 16px 12px; z-index: 10070 !important; overflow-y: auto;
+    }
+    .cms-sb-brand {
+        display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px;
+        text-decoration: none; color: #F1F5F9; font-size: 17px; font-weight: 800;
+        border-bottom: 1px solid #232730; margin-bottom: 12px;
+    }
+    .cms-sb-brand b { color: #38BDF8; }
+    .cms-sb-group { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: #64748B; padding: 12px 10px 5px; }
+    .cms-sb-item {
+        width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+        border: 1px solid transparent; border-radius: 10px; background: transparent;
+        color: #CBD5E1; font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; margin-bottom: 2px;
+    }
+    .cms-sb-item:hover { background: #141923; color: #FFFFFF; }
+    .cms-sb-item.active { background: rgba(20, 116, 142, 0.18); border-color: rgba(56, 189, 248, 0.35); color: #38BDF8; }
+    .cms-topbar, .admin-container { margin-left: 240px !important; }
+    .cms-topbar .cms-brand, .cms-bottom-dock { display: none !important; }
+    #gatoMultiServerModal { left: 240px !important; bottom: 0 !important; }
+    body { padding-bottom: 28px !important; }
+}
+
+body.gato-light .cms-topbar, body.gato-light .cms-bottom-dock, body.gato-light .cms-sidebar {
+    background: #FFFFFF; border-color: #E2E8F0;
+}
+body.gato-light .cms-brand, body.gato-light .cms-sb-brand, body.gato-light .cms-page-title { color: #0F172A; }
+body.gato-light .cms-icon-btn, body.gato-light .cms-cfg-tile { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+body.gato-light .cms-sb-item { color: #334155; }
+/* === END GATO CMS APP SHELL === */

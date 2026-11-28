@@ -144,26 +144,7 @@
     if (modal) modal.style.display = "none";
   }
 
-  function injectExtractorsMenuButton() {
-    if (document.getElementById("menuBtnExtractores")) return;
-    const anchor =
-      document.getElementById("menuBtnPanelPro") ||
-      Array.from(document.querySelectorAll("button, a, div[onclick]")).find(
-        (el) => el.textContent && el.textContent.trim() === "Notificaciones"
-      );
-    if (!anchor || !anchor.parentElement) return;
-
-    const btn = document.createElement("button");
-    btn.id = "menuBtnExtractores";
-    btn.type = "button";
-    btn.className = anchor.className;
-    btn.innerHTML = `${SVG_ZAP}<span>Extractores</span>`;
-    btn.onclick = () => {
-      document.body.click();
-      openExtractorsModal();
-    };
-    anchor.insertAdjacentElement("afterend", btn);
-  }
+  function injectExtractorsMenuButton() { /* Navegación nativa en admin.html */ }
 
   const observer = new MutationObserver(() => injectExtractorsMenuButton());
   observer.observe(document.documentElement, { childList: true, subtree: true });

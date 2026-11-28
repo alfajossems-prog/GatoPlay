@@ -705,5 +705,38 @@
     // Auto-inicio si ya hay sesión
     if (adminPass) tryLogin(adminPass);
   </script>
+<!-- GATO_DASH_NAV_START -->
+<style>
+.dash-dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10070; height: 64px;
+    background: rgba(10, 11, 14, 0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid #232730; display: grid; grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.dash-dock a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; color: #94A3B8; font-size: 10.5px; font-weight: 600; text-decoration: none;
+}
+.dash-dock a.active { color: #38BDF8; }
+body { padding-bottom: 84px !important; }
+@media (min-width: 900px) {
+    .dash-dock {
+        top: 0; bottom: 0; right: auto; width: 240px; height: auto;
+        display: flex; flex-direction: column; padding: 20px 12px; gap: 6px;
+        border-top: none; border-right: 1px solid #232730;
+    }
+    .dash-dock a { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 11px 14px; border-radius: 10px; font-size: 13.5px; }
+    .dash-dock a.active { background: rgba(20, 116, 142, 0.18); border: 1px solid rgba(56, 189, 248, 0.35); }
+    body { padding-left: 240px !important; padding-bottom: 24px !important; }
+}
+</style>
+<nav class="dash-dock" aria-label="Menú rápido">
+    <a href="admin.html#catalogo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Catálogo</span></a>
+    <a href="admin.html#agregar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Agregar</span></a>
+    <a href="admin.html#servers"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg><span>Servers</span></a>
+    <a href="dashboard.html" class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Stats</span></a>
+    <a href="admin.html#configuracion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ajustes</span></a>
+</nav>
+<!-- GATO_DASH_NAV_END -->
 </body>
 </html>
