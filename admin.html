@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795896076">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795896076">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795896222">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795896222">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -543,6 +543,38 @@
           <span id="msTrayArrow">▾</span>
         </div>
 
+    <section id="gatoUpdaterPanel" style="max-width:960px;margin:24px auto;padding:20px;background:#121418;border:1px solid #232730;border-radius:14px;color:#F1F5F9;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+    <h2 style="margin:0;font-size:18px;color:#FFFFFF;">🚀 Lanzar Actualización de App (Gato Play)</h2>
+    <span id="guCurrentBadge" style="font-size:12px;padding:4px 10px;border-radius:999px;background:#0E5A6F;color:#E0F2FE;">Cargando versión...</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px;">
+    <div>
+      <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">versionCode (número entero)</label>
+      <input id="guVersionCode" type="number" min="1" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
+    </div>
+    <div>
+      <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">versionName (ej. 1.0.2)</label>
+      <input id="guVersionName" type="text" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
+    </div>
+  </div>
+  <div style="margin-bottom:12px;">
+    <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">URL del APK (GitHub Releases)</label>
+    <input id="guApkUrl" type="url" value="https://github.com/alfajossems-prog/GatoPlay/releases/latest/download/GatoPlay_Hibrido.apk" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
+  </div>
+  <div style="margin-bottom:12px;">
+    <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">Novedades (Changelog que verán los usuarios)</label>
+    <textarea id="guChangelog" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" placeholder="Ej. Mejoras en el buscador y corrección de errores."></textarea>
+  </div>
+  <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#CBD5E1;margin-bottom:16px;cursor:pointer;">
+    <input id="guForce" type="checkbox" /> Actualización obligatoria (bloquea el botón "Más tarde")
+  </label>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <button id="guPublishBtn" type="button" style="padding:11px 22px;border:none;border-radius:10px;background:#14748E;color:#fff;font-weight:700;cursor:pointer;">Lanzar Actualización</button>
+    <span id="guStatus" style="font-size:13px;color:#94A3B8;"></span>
+  </div>
+</section>
+
     <div class="admin-card">
         <div class="admin-card-header">
             <div class="admin-card-title"><span>Sistema y Sesión</span></div>
@@ -805,42 +837,12 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795896076"></script>
-<script src="js/cms-servers.js?v=1795896076"></script>
+<script src="js/cms-core.js?v=1795896222"></script>
+<script src="js/cms-servers.js?v=1795896222"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
-<section id="gatoUpdaterPanel" style="max-width:960px;margin:24px auto;padding:20px;background:#121418;border:1px solid #232730;border-radius:14px;color:#F1F5F9;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-    <h2 style="margin:0;font-size:18px;color:#FFFFFF;">🚀 Lanzar Actualización de App (Gato Play)</h2>
-    <span id="guCurrentBadge" style="font-size:12px;padding:4px 10px;border-radius:999px;background:#0E5A6F;color:#E0F2FE;">Cargando versión...</span>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px;">
-    <div>
-      <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">versionCode (número entero)</label>
-      <input id="guVersionCode" type="number" min="1" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
-    </div>
-    <div>
-      <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">versionName (ej. 1.0.2)</label>
-      <input id="guVersionName" type="text" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
-    </div>
-  </div>
-  <div style="margin-bottom:12px;">
-    <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">URL del APK (GitHub Releases)</label>
-    <input id="guApkUrl" type="url" value="https://github.com/alfajossems-prog/GatoPlay/releases/latest/download/GatoPlay_Hibrido.apk" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
-  </div>
-  <div style="margin-bottom:12px;">
-    <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">Novedades (Changelog que verán los usuarios)</label>
-    <textarea id="guChangelog" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" placeholder="Ej. Mejoras en el buscador y corrección de errores."></textarea>
-  </div>
-  <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#CBD5E1;margin-bottom:16px;cursor:pointer;">
-    <input id="guForce" type="checkbox" /> Actualización obligatoria (bloquea el botón "Más tarde")
-  </label>
-  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-    <button id="guPublishBtn" type="button" style="padding:11px 22px;border:none;border-radius:10px;background:#14748E;color:#fff;font-weight:700;cursor:pointer;">Lanzar Actualización</button>
-    <span id="guStatus" style="font-size:13px;color:#94A3B8;"></span>
-  </div>
-</section>
+
 <script>
 (function(){
   const REPO = "alfajossems-prog/GatoPlay";
@@ -933,7 +935,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795896076"></script>
+  <script src="js/cms-audit.js?v=1795896222"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1035,10 +1037,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795896076"></script>
+<script src="js/cms-monetization.js?v=1795896222"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795896076"></script>
+<script src="js/cms-extractors.js?v=1795896222"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
