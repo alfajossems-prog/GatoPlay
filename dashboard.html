@@ -195,24 +195,27 @@
   </div>
 
   <!-- TOPBAR -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <h1>Gato Play — Panel Pro</h1>
-      <span id="adminBadge" class="badge">Conectando...</span>
+  <header class="cms-topbar">
+    <div class="cms-topbar-inner">
+        <a href="admin.html#catalogo" class="cms-brand">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>GATO <b>CMS</b></span>
+        </a>
+        <div class="cms-page-title">Estadísticas</div>
+        <div class="cms-topbar-actions">
+            <a href="admin.html#catalogo" class="cms-icon-btn" title="Notificaciones" style="text-decoration:none;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </a>
+        </div>
     </div>
-    <div class="top-actions">
-      <a href="admin.html" class="btn">← Volver a Gato CMS</a>
-      <button id="btnRefresh" class="btn btn-primary">↻ Actualizar</button>
-      <button id="btnLogout" class="btn btn-danger">Salir</button>
-    </div>
-  </header>
+</header>
 
   <main class="container">
     <!-- SELECTOR DE RANGO -->
     <div class="range-bar">
       <div>
         <div style="font-size:14px;font-weight:700;">Resumen en tiempo real</div>
+<div style="margin:8px 0 4px;"><button id="btnRefresh" class="btn btn-primary btn-sm" style="padding:7px 13px;font-size:12.5px;border-radius:10px;white-space:nowrap;">↻ Actualizar</button></div>
         <div id="lastUpdate" class="muted">Cargando métricas desde Cloudflare D1...</div>
       </div>
       <div class="pills" id="rangePills">
@@ -707,6 +710,28 @@
   </script>
 <!-- GATO_DASH_NAV_START -->
 <style>
+
+.cms-topbar {
+    position: sticky; top: 0; z-index: 10060;
+    background: rgba(10, 11, 14, 0.94); backdrop-filter: blur(12px);
+    border-bottom: 1px solid #232730;
+}
+.cms-topbar-inner {
+    height: 58px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.cms-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #F1F5F9; font-size: 15.5px; font-weight: 800; }
+.cms-brand b { color: #38BDF8; }
+.cms-page-title { font-size: 14px; font-weight: 700; color: #94A3B8; }
+.cms-topbar-actions { display: flex; align-items: center; gap: 8px; }
+.cms-icon-btn {
+    width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid #232730; background: #121418; color: #E2E8F0;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+@media (min-width: 900px) {
+    .cms-topbar .cms-brand { display: none; }
+}
+
 .dash-dock {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10070; height: 64px;
     background: rgba(10, 11, 14, 0.96); backdrop-filter: blur(12px);
