@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795898390">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795898390">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795898633">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795898633">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -508,33 +508,140 @@
     </section>
 
 <section id="page-configuracion" class="cms-page">
-    <details class="cms-acc" open>
-        <summary class="cms-acc-head">
-            <div class="cms-acc-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                <span>Herramientas de la App</span>
+    <details id="accMon" class="cms-acc cms-acc-tile">
+        <summary class="cms-acc-head cms-tile-head">
+            <div class="cms-tile-left">
+                <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                <div><b>Monetización y Premium</b><small>Anuncios Start.io y licencias</small></div>
             </div>
             <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </summary>
-        <div class="cms-acc-body">
-            <div class="cms-cfg-grid">
-                <button type="button" class="cms-cfg-tile" onclick="openMonModal()">
-                    <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-                    <div><b>Monetización y Premium</b><small>Anuncios Start.io y licencias</small></div>
-                </button>
-                <button type="button" class="cms-cfg-tile" onclick="openExtractorsModal()">
-                    <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-                    <div><b>Extractores Activos</b><small>Streamtape, Dood, Vimeos, Filemoon</small></div>
-                </button>
-                <button type="button" class="cms-cfg-tile" onclick="openHeroSettingsModal()">
-                    <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
-                    <div><b>Portada / Hero</b><small>Carrusel principal de la app</small></div>
-                </button>
-                <button type="button" id="btnManageKeys" class="cms-cfg-tile" onclick="openApiKeysModal()">
-                    <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
-                    <div><b>Claves API <span id="btnManageKeysLabel" class="cms-key-pill">Editar</span></b><small>GitHub Token y TMDB</small></div>
+        <div id="accMonBody" class="cms-acc-body cms-acc-flat">
+            <div style="font-size:12.5px;color:#94A3B8;padding:4px 0;">Cargando Monetización...</div>
+        </div>
+    </details>
+
+    <details id="accExt" class="cms-acc cms-acc-tile">
+        <summary class="cms-acc-head cms-tile-head">
+            <div class="cms-tile-left">
+                <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                <div><b>Extractores Activos</b><small>Streamtape, Dood, Vimeos, Filemoon</small></div>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div id="accExtBody" class="cms-acc-body cms-acc-flat">
+            <div style="font-size:12.5px;color:#94A3B8;padding:4px 0;">Cargando Extractores...</div>
+        </div>
+    </details>
+
+    <details id="accHero" class="cms-acc cms-acc-tile">
+        <summary class="cms-acc-head cms-tile-head">
+            <div class="cms-tile-left">
+                <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+                <div><b>Portada / Hero</b><small>Carrusel principal de la app</small></div>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body cms-acc-flat">
+            <div id="heroSettingsModal" class="cms-inline-modal">
+        <div class="admin-modal-box" onclick="event.stopPropagation()">
+            <div class="admin-card-header">
+                <div class="admin-card-title">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+                    <span>Portada y Conexión APK</span>
+                </div>
+                <button type="button" class="btn-icon-sq" onclick="closeHeroSettingsModal()">
+                    <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
+
+            <div style="margin-bottom:16px;">
+                <span class="field-label">URL API en Vivo para tu APK Gato Play</span>
+                <input type="text" id="liveApkUrlField" class="admin-input" readonly style="margin-bottom:8px; color:var(--brand-accent);">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-cyan" style="flex:1;" onclick="copyLiveApiUrl()">Copiar URL APK</button>
+                    <button type="button" class="btn-surface" onclick="copyRawJsonForApk()">Copiar JSON</button>
+                    <button type="button" class="btn-surface" onclick="downloadJsonFile()">Descargar</button>
+                </div>
+                <p id="copyFeedback" style="font-size:11.5px; color:var(--match-green); margin-top:6px;"></p>
+            </div>
+
+            <div style="padding-top:14px; border-top:1px solid var(--border-glass);">
+                <span class="field-label" style="margin-bottom:8px;">Configuración del Carrusel de Portada</span>
+                <div class="form-grid">
+                    <div>
+                        <span class="field-label">Orden de Portada</span>
+                        <select id="cfgHeroMode" class="admin-input">
+                            <option value="recent">Recién Agregadas</option>
+                            <option value="premiere">Películas de Estreno</option>
+                            <option value="featured">Destacadas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <span class="field-label">Cantidad</span>
+                        <select id="cfgHeroCount" class="admin-input">
+                            <option value="1">1 Portada</option>
+                            <option value="3">3 Portadas</option>
+                            <option value="5" selected>5 Portadas</option>
+                            <option value="7">7 Portadas</option>
+                            <option value="10">10 Portadas</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" class="btn-cyan" style="width:100%;" onclick="saveHeroConfig()">Guardar Configuración de Portada</button>
+            </div>
+        </div>
+    </div>
+        </div>
+    </details>
+
+    <details id="accKeys" class="cms-acc cms-acc-tile">
+        <summary id="btnManageKeys" class="cms-acc-head cms-tile-head">
+            <div class="cms-tile-left">
+                <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+                <div><b>Claves API <span id="btnManageKeysLabel" class="cms-key-pill">Editar</span></b><small>GitHub Token y TMDB</small></div>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body cms-acc-flat">
+            <div id="apiKeysModal" class="cms-inline-modal">
+        <div class="admin-modal-box" onclick="event.stopPropagation()">
+            <div class="admin-card-header">
+                <div class="admin-card-title">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                    <span>Configurar Claves API (Cloud & TMDB)</span>
+                </div>
+                <button type="button" class="btn-icon-sq" onclick="closeApiKeysModal()">
+                    <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                    <span class="field-label">Clave API de TMDB (v3)</span>
+                    <input type="text" id="modalTmdbKey" class="admin-input" placeholder="Ej: a62e8cfd975bb03190263788e2ba9a89">
+                </div>
+                <div>
+                    <span class="field-label">GitHub Personal Access Token (ghp_...)</span>
+                    <input type="password" id="modalGhToken" class="admin-input" placeholder="Pega tu Token de GitHub para publicar en la nube">
+                </div>
+                <div class="form-grid" style="margin-bottom:0;">
+                    <div>
+                        <span class="field-label">Usuario GitHub</span>
+                        <input type="text" id="modalGhOwner" class="admin-input" placeholder="alfajossems-prog">
+                    </div>
+                    <div>
+                        <span class="field-label">Repositorio GitHub</span>
+                        <input type="text" id="modalGhRepo" class="admin-input" placeholder="GatoPlay">
+                    </div>
+                </div>
+                <button type="button" class="btn-cyan" style="width:100%; padding:12px;" onclick="saveAllApiKeys()">
+                    <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Guardar Claves y Conectar</span>
+                </button>
+            </div>
+        </div>
+    </div>
         </div>
     </details>
 
@@ -601,97 +708,12 @@
     </details>
 </section>
 
-<div id="apiKeysModal" class="admin-modal-backdrop hidden" onclick="closeApiKeysModal()">
-        <div class="admin-modal-box" onclick="event.stopPropagation()">
-            <div class="admin-card-header">
-                <div class="admin-card-title">
-                    <svg class="ico" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-                    <span>Configurar Claves API (Cloud & TMDB)</span>
-                </div>
-                <button type="button" class="btn-icon-sq" onclick="closeApiKeysModal()">
-                    <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
 
-            <div style="display:flex; flex-direction:column; gap:12px;">
-                <div>
-                    <span class="field-label">Clave API de TMDB (v3)</span>
-                    <input type="text" id="modalTmdbKey" class="admin-input" placeholder="Ej: a62e8cfd975bb03190263788e2ba9a89">
-                </div>
-                <div>
-                    <span class="field-label">GitHub Personal Access Token (ghp_...)</span>
-                    <input type="password" id="modalGhToken" class="admin-input" placeholder="Pega tu Token de GitHub para publicar en la nube">
-                </div>
-                <div class="form-grid" style="margin-bottom:0;">
-                    <div>
-                        <span class="field-label">Usuario GitHub</span>
-                        <input type="text" id="modalGhOwner" class="admin-input" placeholder="alfajossems-prog">
-                    </div>
-                    <div>
-                        <span class="field-label">Repositorio GitHub</span>
-                        <input type="text" id="modalGhRepo" class="admin-input" placeholder="GatoPlay">
-                    </div>
-                </div>
-                <button type="button" class="btn-cyan" style="width:100%; padding:12px;" onclick="saveAllApiKeys()">
-                    <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span>Guardar Claves y Conectar</span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- ==================================================================== -->
     <!-- MODAL 2: CONFIGURACIÓN DE PORTADA Y ENLACE PARA APK                  -->
     <!-- ==================================================================== -->
-    <div id="heroSettingsModal" class="admin-modal-backdrop hidden" onclick="closeHeroSettingsModal()">
-        <div class="admin-modal-box" onclick="event.stopPropagation()">
-            <div class="admin-card-header">
-                <div class="admin-card-title">
-                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
-                    <span>Portada y Conexión APK</span>
-                </div>
-                <button type="button" class="btn-icon-sq" onclick="closeHeroSettingsModal()">
-                    <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            </div>
-
-            <div style="margin-bottom:16px;">
-                <span class="field-label">URL API en Vivo para tu APK Gato Play</span>
-                <input type="text" id="liveApkUrlField" class="admin-input" readonly style="margin-bottom:8px; color:var(--brand-accent);">
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn-cyan" style="flex:1;" onclick="copyLiveApiUrl()">Copiar URL APK</button>
-                    <button type="button" class="btn-surface" onclick="copyRawJsonForApk()">Copiar JSON</button>
-                    <button type="button" class="btn-surface" onclick="downloadJsonFile()">Descargar</button>
-                </div>
-                <p id="copyFeedback" style="font-size:11.5px; color:var(--match-green); margin-top:6px;"></p>
-            </div>
-
-            <div style="padding-top:14px; border-top:1px solid var(--border-glass);">
-                <span class="field-label" style="margin-bottom:8px;">Configuración del Carrusel de Portada</span>
-                <div class="form-grid">
-                    <div>
-                        <span class="field-label">Orden de Portada</span>
-                        <select id="cfgHeroMode" class="admin-input">
-                            <option value="recent">Recién Agregadas</option>
-                            <option value="premiere">Películas de Estreno</option>
-                            <option value="featured">Destacadas</option>
-                        </select>
-                    </div>
-                    <div>
-                        <span class="field-label">Cantidad</span>
-                        <select id="cfgHeroCount" class="admin-input">
-                            <option value="1">1 Portada</option>
-                            <option value="3">3 Portadas</option>
-                            <option value="5" selected>5 Portadas</option>
-                            <option value="7">7 Portadas</option>
-                            <option value="10">10 Portadas</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="button" class="btn-cyan" style="width:100%;" onclick="saveHeroConfig()">Guardar Configuración de Portada</button>
-            </div>
-        </div>
-    </div>
+    
 
     
 
@@ -849,8 +871,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795898390"></script>
-<script src="js/cms-servers.js?v=1795898390"></script>
+<script src="js/cms-core.js?v=1795898633"></script>
+<script src="js/cms-servers.js?v=1795898633"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -950,6 +972,47 @@
             }
         }, 600);
     });
+
+    // Montar contenido inline al abrir cada acordeón de Ajustes
+    function mountModalInline(modalSelectors, targetId, openFn) {
+        var target = document.getElementById(targetId);
+        if (!target) return;
+        if (typeof openFn === "function") openFn();
+        setTimeout(function() {
+            var m = null;
+            for (var i = 0; i < modalSelectors.length; i++) {
+                m = document.querySelector(modalSelectors[i]);
+                if (m) break;
+            }
+            if (m && !target.contains(m)) {
+                m.classList.add("cms-inline-modal");
+                m.style.position = "static";
+                m.style.inset = "auto";
+                m.style.background = "transparent";
+                m.style.padding = "0";
+                m.style.display = "block";
+                target.innerHTML = "";
+                target.appendChild(m);
+            }
+        }, 60);
+    }
+
+    var accMon = document.getElementById("accMon");
+    if (accMon) accMon.addEventListener("toggle", function() {
+        if (accMon.open) mountModalInline(["#monModal", "#monetizationModal", "[id*='monModal']"], "accMonBody", window.openMonModal);
+    });
+    var accExt = document.getElementById("accExt");
+    if (accExt) accExt.addEventListener("toggle", function() {
+        if (accExt.open) mountModalInline(["#extractorsModal", "#extModal", "[id*='extractor'][id*='Modal']"], "accExtBody", window.openExtractorsModal);
+    });
+    var accHero = document.getElementById("accHero");
+    if (accHero) accHero.addEventListener("toggle", function() {
+        if (accHero.open && typeof window.openHeroSettingsModal === "function") window.openHeroSettingsModal();
+    });
+    var accKeys = document.getElementById("accKeys");
+    if (accKeys) accKeys.addEventListener("toggle", function() {
+        if (accKeys.open && typeof window.openApiKeysModal === "function") window.openApiKeysModal();
+    });
 })();
 </script>
 <!-- === FIN MÓDULO AUTO-ACTUALIZACIÓN === -->
@@ -959,7 +1022,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795898390"></script>
+  <script src="js/cms-audit.js?v=1795898633"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1061,10 +1124,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795898390"></script>
+<script src="js/cms-monetization.js?v=1795898633"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795898390"></script>
+<script src="js/cms-extractors.js?v=1795898633"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {

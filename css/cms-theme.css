@@ -555,3 +555,58 @@ body.gato-light .cms-acc {
 body.gato-light .cms-acc-head { color: #0F172A; }
 body.gato-light .cms-acc-body { border-top-color: #E2E8F0; }
 /* === END GATO CMS ACCORDION AJUSTES === */
+
+/* === GATO CMS INLINE ACCORDION TILES === */
+.cms-tile-head {
+    padding: 14px !important;
+}
+.cms-tile-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+}
+.cms-tile-left b {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #F1F5F9;
+    margin-bottom: 2px;
+}
+.cms-tile-left small {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: #94A3B8;
+}
+body.gato-light .cms-tile-left b { color: #0F172A; }
+
+/* Convertir modales montados dentro de los acordeones en bloques inline limpios */
+.cms-inline-modal {
+    position: static !important;
+    inset: auto !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+    z-index: auto !important;
+}
+.cms-inline-modal > div {
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+.cms-inline-modal .modal-close-btn,
+.cms-inline-modal [onclick*="closeApiKeysModal"],
+.cms-inline-modal [onclick*="closeHeroSettingsModal"],
+.cms-inline-modal [onclick*="closeMonModal"],
+.cms-inline-modal [onclick*="closeExtractorsModal"] {
+    display: none !important;
+}
+/* === END GATO CMS INLINE ACCORDION TILES === */
