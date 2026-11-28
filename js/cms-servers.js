@@ -148,15 +148,12 @@ function getFileUploaderBadge(title) {
   function applyTheme(mode) {
     const isLight = mode === "light";
     document.body.classList.toggle("gato-light", isLight);
-    document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
     const icon = isLight ? SVG_MOON : SVG_SUN;
     const fab = document.getElementById("gatoThemeFab");
-    if (fab) fab.remove();
-    const topBtn = document.getElementById("cmsThemeBtn");
-    if (topBtn) topBtn.innerHTML = icon;
-    const msBtn = document.getElementById("msThemeBtn");
-    if (msBtn) msBtn.innerHTML = icon;
-}
+    const btn = document.getElementById("msThemeBtn");
+    if (fab) fab.innerHTML = icon;
+    if (btn) btn.innerHTML = icon;
+  }
 
   window.gatoToggleTheme = function() {
     const next = document.body.classList.contains("gato-light") ? "dark" : "light";
@@ -164,7 +161,77 @@ function getFileUploaderBadge(title) {
     applyTheme(next);
   };
 
-  function initHeaderMenu() { /* Navegación gestionada nativamente en admin.html */ }
+  function initHeaderMenu() {
+    const header = document.querySelector("header") || document.querySelector("nav");
+    if (!header || document.getElementById("gatoMenuToggleBtn")) return;
+    header.classList.add("gh-topbar");
+
+    const dd = document.createElement("div");
+    dd.id = "gatoHeaderDropdown";
+    const closeMenu = () => { dd.classList.remove("open"); toggleBtn.innerHTML = SVG_MENU; };
+
+    const srvBtn = document.createElement("button");
+    srvBtn.type = "button";
+    srvBtn.className = "gh-menu-item accent";
+    srvBtn.innerHTML = SVG_SRV + "<span>Servers</span>";
+    srvBtn.onclick = () => { closeMenu(); window.msOpenModal(); };
+    dd.appendChild(srvBtn);
+
+    let exitEl = null;
+    Array.from(header.querySelectorAll("button, a")).forEach(el => {
+      if (el.id === "gatoMenuToggleBtn") return;
+      const txt = (el.textContent || "").trim();
+      const up = txt.toUpperCase();
+      if (up.includes("GATO CMS")) return;
+      if (up.includes("CATÁLOGO") || up.includes("CATALOGO") || (el.getAttribute("href") || "").includes("index.html")) {
+        el.style.display = "none";
+        return;
+      }
+      el.className = "gh-menu-item";
+      el.removeAttribute("style");
+      if (up.includes("PORTADA") || up.includes("APK")) el.innerHTML = SVG_APK + "<span>Portada / APK</span>";
+      else if (up.includes("SALIR")) { el.classList.add("danger"); el.innerHTML = SVG_OUT + "<span>Cerrar sesión</span>"; exitEl = el; }
+      else if (txt === "" || txt.includes("🔔") || el.innerHTML.includes("🔔")) el.innerHTML = SVG_BELL + "<span>Notificaciones</span>";
+      el.addEventListener("click", closeMenu);
+      if (el !== exitEl) dd.appendChild(el);
+    });
+
+    const statusBar = Array.from(document.querySelectorAll("div, section")).find(el => {
+      if (el.closest("#gatoMultiServerModal") || el.closest("#gatoHeaderDropdown")) return false;
+      const t = el.textContent || "";
+      return t.includes("Cloud Activo") && t.includes("TMDB") && el.children.length <= 6 && el.offsetHeight < 120;
+    });
+    if (statusBar) {
+      const div1 = document.createElement("div"); div1.className = "gh-dd-divider"; dd.appendChild(div1);
+      const stWrap = document.createElement("div"); stWrap.className = "gh-dd-status"; stWrap.appendChild(statusBar); dd.appendChild(stWrap);
+    }
+
+    if (exitEl) {
+      const div2 = document.createElement("div"); div2.className = "gh-dd-divider"; dd.appendChild(div2);
+      dd.appendChild(exitEl);
+    }
+
+    Array.from(header.children).forEach(ch => {
+      if (!ch.textContent.trim() && ch.querySelectorAll("svg, img").length === 0) ch.style.display = "none";
+    });
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = "gatoMenuToggleBtn";
+    toggleBtn.title = "Menú";
+    toggleBtn.innerHTML = SVG_MENU;
+    toggleBtn.onclick = (e) => {
+      e.stopPropagation();
+      const isOpen = dd.classList.toggle("open");
+      toggleBtn.innerHTML = isOpen ? SVG_CLOSE : SVG_MENU;
+    };
+
+    header.appendChild(toggleBtn);
+    document.body.appendChild(dd);
+    document.addEventListener("click", (e) => {
+      if (dd.classList.contains("open") && !dd.contains(e.target) && !toggleBtn.contains(e.target)) closeMenu();
+    });
+  }
 
   function normTitle(str) {
     return String(str || "").toLowerCase().replace(/\.(mp4|mkv|avi|mov|webm)(\.mp4)?$/gi, "").replace(/[\._\-\+;]+/g, " ").replace(/\s+/g, " ").trim();
