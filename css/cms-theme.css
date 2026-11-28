@@ -637,3 +637,54 @@ body.gato-light .cms-sb-item { color: #334155; }
 body.gato-light .cms-dd-item:hover,
 body.gato-light .cms-sb-item:hover { background: #F1F5F9; color: #0F172A; }
 /* === END GATO CMS PRO NAV === */
+
+/* === GATO CMS UNIFIED SHELL FIX === */
+.cms-bottom-dock { z-index: 10050 !important; }
+.cms-sidebar { z-index: 10050 !important; }
+
+/* Mantener visible el menú rápido incluso con Servers abierto */
+#multiServerModal, #msModal {
+    bottom: 64px !important;
+    height: auto !important;
+}
+@media (min-width: 900px) {
+    #multiServerModal, #msModal {
+        left: 240px !important;
+        bottom: 0 !important;
+    }
+}
+
+.cms-cfg-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+@media (min-width: 640px) {
+    .cms-cfg-grid { grid-template-columns: 1fr 1fr; }
+}
+.cms-cfg-tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #232730;
+    background: #0A0B0E;
+    color: #F1F5F9;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease;
+}
+.cms-cfg-tile:hover { border-color: #14748E; background: #141923; }
+.cms-cfg-tile b { display: block; font-size: 14px; margin-bottom: 2px; }
+.cms-cfg-tile small { display: block; font-size: 12px; color: #94A3B8; }
+.cms-cfg-ico {
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+    background: rgba(20, 116, 142, 0.16);
+    display: flex; align-items: center; justify-content: center;
+}
+body.gato-light .cms-cfg-tile {
+    background: #F8FAFC; border-color: #CBD5E1; color: #0F172A;
+}
+body.gato-light .cms-cfg-tile:hover { background: #F1F5F9; border-color: #14748E; }
+/* === END GATO CMS UNIFIED SHELL FIX === */
