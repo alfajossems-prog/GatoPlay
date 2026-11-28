@@ -6,8 +6,8 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795894886">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795894886">
+  <link rel="stylesheet" href="css/cms-base.css?v=1795895269">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1795895269">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
@@ -543,7 +543,9 @@
         </div>
     </div>
 
-    <div class="ms-card-title">Subir video desde tu dispositivo</div>
+    
+
+    <div id="msTrayList" class="ms-tray-list"></div>
 
     <div class="admin-card">
         <div class="admin-card-header">
@@ -805,12 +807,12 @@
           <span id="msTrayArrow">▾</span>
         </div>
       </div>
-      <div id="msTrayList" class="ms-tray-list"></div>
+      
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1795894886"></script>
-<script src="js/cms-servers.js?v=1795894886"></script>
+<script src="js/cms-core.js?v=1795895269"></script>
+<script src="js/cms-servers.js?v=1795895269"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -937,7 +939,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795894886"></script>
+  <script src="js/cms-audit.js?v=1795895269"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1039,10 +1041,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795894886"></script>
+<script src="js/cms-monetization.js?v=1795895269"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1795894886"></script>
+<script src="js/cms-extractors.js?v=1795895269"></script>
 
 
 <script id="cmsNavController">
@@ -1055,9 +1057,13 @@ if ("serviceWorker" in navigator) {
     };
 
     function closeServersIfOpen() {
-        if (typeof closeMultiServerModal === "function") {
-            closeMultiServerModal();
+        if (typeof window.msCloseModal === "function") {
+            window.msCloseModal();
         } else {
+            var m = document.getElementById("gatoMultiServerModal");
+            if (m) { m.style.display = "none"; m.classList.remove("open", "active"); }
+        }
+    } else {
             var m = document.getElementById("multiServerModal") || document.getElementById("msModal");
             if (m) m.style.display = "none";
         }

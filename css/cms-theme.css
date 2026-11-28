@@ -688,3 +688,36 @@ body.gato-light .cms-cfg-tile {
 }
 body.gato-light .cms-cfg-tile:hover { background: #F1F5F9; border-color: #14748E; }
 /* === END GATO CMS UNIFIED SHELL FIX === */
+
+/* === GATO CMS SERVERS UNIFIED === */
+.cms-topbar { z-index: 10060 !important; }
+.cms-bottom-dock, .cms-sidebar { z-index: 10070 !important; }
+
+/* Encajar Servers entre la barra superior GATO CMS y el menú rápido inferior */
+#gatoMultiServerModal {
+    top: 58px !important;
+    bottom: 64px !important;
+    height: auto !important;
+    z-index: 9500 !important;
+    padding: 0 !important;
+}
+#gatoMultiServerModal > div {
+    max-height: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+}
+/* Ocultar el encabezado propio de Servers para usar el encabezado unificado GATO CMS */
+#gatoMultiServerModal .ms-header,
+#gatoMultiServerModal .ms-topbar,
+#gatoMultiServerModal #msThemeBtn {
+    display: none !important;
+}
+
+@media (min-width: 900px) {
+    #gatoMultiServerModal {
+        left: 240px !important;
+        bottom: 0 !important;
+    }
+}
+/* === END GATO CMS SERVERS UNIFIED === */
