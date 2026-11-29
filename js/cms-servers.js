@@ -265,7 +265,7 @@ function getFileUploaderBadge(title) {
 
   window.msRenderFiles = function() {
     const groups = groupFiles(allFilesRaw);
-    const activeSrvs = SRV_ORDER.filter(k => activeServersMap[k]);
+    const activeSrvs = SRV_ORDER.filter(k => k === "vk" || activeServersMap[k]);
     const catSet = getCatalogEmbedSet();
     const q = (document.getElementById("msSearchInput")?.value || "").toLowerCase().trim();
     const isIncomplete = (g) => activeSrvs.some(s => s !== "pixeldrain" && s !== "vk" && !g.servers[s]);
