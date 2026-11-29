@@ -893,3 +893,114 @@ window.msStartUpload = async function() {
     }
   });
 })();
+
+/* GATO_TMDB_SERVER_POSTERS */
+(function initTmdbServerCards() {
+  const CACHE_KEY = "gato_tmdb_srv_cache_v1";
+  let cache = {};
+  try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch (_) {}
+
+  function getTmdbKey() {
+    if (typeof _getCmsTmdbKey === "function") return _getCmsTmdbKey();
+    return (localStorage.getItem("tmdb_api_key") || (typeof DEFAULT_TMDB_KEY !== "undefined" ? DEFAULT_TMDB_KEY : "")).trim();
+  }
+
+  async function fetchTmdbMeta(type, id) {
+    const k = type + "_" + id;
+    if (cache[k]) return cache[k];
+    const apiKey = getTmdbKey();
+    if (!apiKey) return null;
+    try {
+      const r = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${encodeURIComponent(apiKey)}&language=es-MX`);
+      if (!r.ok) return null;
+      const d = await r.json();
+      const meta = {
+        title: d.title || d.name || "",
+        year: (d.release_date || d.first_air_date || "").slice(0, 4),
+        poster: d.poster_path ? `https://image.tmdb.org/t/p/w185${d.poster_path}` : ""
+      };
+      if (meta.title) {
+        cache[k] = meta;
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (_) {}
+      }
+      return meta;
+    } catch (_) { return null; }
+  }
+
+  function enhanceCards() {
+    const listEl = document.getElementById("msFilesList");
+    if (!listEl) return;
+
+    Array.from(listEl.children).forEach(card => {
+      if (card.dataset.gatoLayoutDone) return;
+      card.dataset.gatoLayoutDone = "1";
+
+      // 1. Encontrar la fila inferior (donde está "Insertar Todos") y mover allí los botones de lápiz y play
+      const allBtns = Array.from(card.querySelectorAll("button"));
+      const insertBtn = allBtns.find(b => /insertar todos/i.test(b.textContent || ""));
+      const footerRow = insertBtn ? insertBtn.parentElement : null;
+
+      // Buscar el contenedor de los botones de icono (lápiz / play) en la parte superior
+      const iconBtns = allBtns.filter(b => b !== insertBtn && !b.textContent.trim() && b.querySelector("svg"));
+      const actionBox = iconBtns.length ? iconBtns[0].parentElement : null;
+
+      if (actionBox && footerRow && actionBox !== footerRow) {
+        footerRow.style.display = "flex";
+        footerRow.style.alignItems = "center";
+        footerRow.style.justifyContent = "space-between";
+        footerRow.style.gap = "8px";
+        actionBox.style.display = "flex";
+        actionBox.style.alignItems = "center";
+        actionBox.style.gap = "6px";
+        footerRow.insertBefore(actionBox, footerRow.firstChild);
+      }
+
+      // 2. Detectar tmdb_ID o tv_ID para mostrar la tarjeta con póster en el costado derecho
+      const txt = card.textContent || "";
+      const mMovie = txt.match(/\btmdb[_-]?(\d+)\b/i);
+      const mTv = !mMovie ? txt.match(/\btv[_-]?(\d+)\b/i) : null;
+      if (!mMovie && !mTv) return;
+
+      const type = mMovie ? "movie" : "tv";
+      const id = mMovie ? mMovie[1] : mTv[1];
+
+      fetchTmdbMeta(type, id).then(meta => {
+        if (!meta || !meta.title || card.querySelector(".gato-tmdb-sidecard")) return;
+
+        // Agrupar el contenido superior (todo menos el footer) a la izquierda y el póster a la derecha
+        const topWrap = document.createElement("div");
+        topWrap.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;";
+
+        const leftCol = document.createElement("div");
+        leftCol.style.cssText = "flex:1;min-width:0;";
+
+        Array.from(card.children).forEach(child => {
+          if (child !== footerRow) leftCol.appendChild(child);
+        });
+
+        const posterCard = document.createElement("div");
+        posterCard.className = "gato-tmdb-sidecard";
+        posterCard.style.cssText = "width:92px;flex-shrink:0;background:#161920;border:1px solid rgba(255,255,255,0.1);border-radius:10px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.35);";
+        posterCard.innerHTML = `
+          ${meta.poster ? `<img src="${meta.poster}" alt="" style="width:100%;height:122px;object-fit:cover;display:block;">` : ""}
+          <div style="padding:6px 7px;">
+            <div style="font-weight:700;font-size:11px;line-height:1.2;color:#f1f5f9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${meta.title}</div>
+            <div style="font-size:9.5px;color:#94a3b8;margin-top:3px;">${type === "tv" ? "Serie" : "Película"}${meta.year ? " • " + meta.year : ""}</div>
+          </div>
+        `;
+
+        topWrap.appendChild(leftCol);
+        topWrap.appendChild(posterCard);
+        card.insertBefore(topWrap, footerRow || null);
+      });
+    });
+  }
+
+  const obs = new MutationObserver(enhanceCards);
+  document.addEventListener("DOMContentLoaded", () => {
+    const listEl = document.getElementById("msFilesList");
+    if (listEl) obs.observe(listEl, { childList: true });
+    enhanceCards();
+  });
+  setInterval(enhanceCards, 2000);
+})();
