@@ -284,8 +284,21 @@ function getFileUploaderBadge(title) {
     });
     document.getElementById("msFilterBar").innerHTML = chips;
 
-    const filtered = groups.filter(g => {
-      if (q && !g.displayTitle.toLowerCase().includes(q)) return false;
+    let _tmdbSearchCache = {};
+  try { _tmdbSearchCache = JSON.parse(localStorage.getItem("gato_tmdb_srv_cache_v1") || "{}"); } catch (_) {}
+  const filtered = groups.filter(g => {
+      if (q) {
+      const normTxt = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const qNorm = normTxt(q);
+      let searchable = g.displayTitle || "";
+      const mId = searchable.match(/(?:tmdb|movie|tv)[_-](\d+)/i);
+      if (mId) {
+        const isTv = /^tv[_-]/i.test(mId[0]);
+        const meta = _tmdbSearchCache[(isTv ? "tv_" : "movie_") + mId[1]] || _tmdbSearchCache["movie_" + mId[1]] || _tmdbSearchCache["tv_" + mId[1]];
+        if (meta) searchable += " " + (meta.title || "") + " " + (meta.year || "");
+      }
+      if (!normTxt(searchable).includes(qNorm)) return false;
+    }
       if (currentFilter === "incomplete") return isIncomplete(g);
       if (currentFilter === "unpublished") return !isPublished(g);
       if (SRV_ORDER.includes(currentFilter)) return Boolean(g.servers[currentFilter]);
