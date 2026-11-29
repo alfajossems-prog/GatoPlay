@@ -89,10 +89,10 @@ function getFileUploaderBadge(title) {
   const SVG_PLUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
 
   const WORKER_BASE = "https://gato-uploader.josseanm.workers.dev";
-  const SRV_ORDER = ["pixeldrain", "voe", "streamtape", "mixdrop", "doodstream"];
-  const SRV_LABELS = { pixeldrain: "Pixeldrain", voe: "VOE", streamtape: "Streamtape", mixdrop: "Mixdrop", doodstream: "Dood" };
-  const SRV_SHORT = { pixeldrain: "P", voe: "V", streamtape: "S", mixdrop: "M", doodstream: "D" };
-  const SRV_COLORS = { pixeldrain: "#8b5cf6", voe: "#0284c7", streamtape: "#10b981", mixdrop: "#f59e0b", doodstream: "#ef4444" };
+  const SRV_ORDER = ["vk", "pixeldrain", "voe", "streamtape", "mixdrop", "doodstream"];
+  const SRV_LABELS = { vk: "VK Video", pixeldrain: "Pixeldrain", voe: "VOE", streamtape: "Streamtape", mixdrop: "Mixdrop", doodstream: "Dood" };
+  const SRV_SHORT = { vk: "VK", pixeldrain: "P", voe: "V", streamtape: "S", mixdrop: "M", doodstream: "D" };
+  const SRV_COLORS = { vk: "#0077ff", pixeldrain: "#8b5cf6", voe: "#0284c7", streamtape: "#10b981", mixdrop: "#f59e0b", doodstream: "#ef4444" };
 
   let activeServersMap = {};
   let allFilesRaw = [];
@@ -229,7 +229,7 @@ function getFileUploaderBadge(title) {
       st.textContent = activeNames.length ? activeNames.join(" · ") : "Sin servidores activos";
       const remBox = document.getElementById("msRemoteTargets");
       const upSel = document.getElementById("msUploadServer");
-      const actives = SRV_ORDER.filter(k => activeServersMap[k]);
+      const actives = SRV_ORDER.filter(k => k === "vk" || activeServersMap[k]);
       if (remBox) remBox.innerHTML = actives.filter(k => k !== "pixeldrain").map(k => `<label class="ms-chip"><input type="checkbox" class="ms-rem-chk" value="${k}" checked style="accent-color:#14748E;"><span class="ms-badge-mini" style="background:${SRV_COLORS[k]};color:${k==='mixdrop'?'#111':'#fff'};">${SRV_SHORT[k]}</span>${SRV_LABELS[k]}</label>`).join("");
       if (upSel) upSel.innerHTML = actives.filter(k => k !== "pixeldrain").map(k => `<option value="${k}">${SRV_LABELS[k]}${k==='mixdrop'?' (máx. 100 MB)':''}</option>`).join("");
       msLoadFiles();
@@ -243,6 +243,18 @@ function getFileUploaderBadge(title) {
     try {
       const r = await fetch(WORKER_BASE + "/files", { headers: { "X-Panel-Pass": getPass() } });
       const d = await r.json();
+      // === VK_FILES_SYNC ===
+      try {
+        const vkRes = await fetch("vk_files.json?t=" + Date.now(), { cache: "no-store" });
+        if (vkRes.ok) {
+          const vkArr = await vkRes.json();
+          if (Array.isArray(vkArr) && vkArr.length) {
+            if (Array.isArray(d)) d = d.concat(vkArr);
+            else if (Array.isArray(d.files)) d.files = d.files.concat(vkArr);
+            else if (Array.isArray(d.items)) d.items = d.items.concat(vkArr);
+          }
+        }
+      } catch (_) {}
       allFilesRaw = Array.isArray(d.files) ? d.files : [];
       reconcileTasksWithFiles();
       msRenderFiles();
@@ -256,7 +268,7 @@ function getFileUploaderBadge(title) {
     const activeSrvs = SRV_ORDER.filter(k => activeServersMap[k]);
     const catSet = getCatalogEmbedSet();
     const q = (document.getElementById("msSearchInput")?.value || "").toLowerCase().trim();
-    const isIncomplete = (g) => activeSrvs.some(s => s !== "pixeldrain" && !g.servers[s]);
+    const isIncomplete = (g) => activeSrvs.some(s => s !== "pixeldrain" && s !== "vk" && !g.servers[s]);
     const isPublished = (g) => Object.values(g.servers).some(f => catSet.has(f.embed));
 
     const counts = { all: groups.length, incomplete: groups.filter(isIncomplete).length, unpublished: groups.filter(g => !isPublished(g)).length };
@@ -294,7 +306,7 @@ function getFileUploaderBadge(title) {
           const pctTxt = qTask.pct > 0 ? ` (${qTask.pct}%)` : "";
           return `<button type="button" class="ms-srv-pill missing" disabled style="border-style:solid;border-color:#10b981;color:#10b981;opacity:0.95;">En cola${pctTxt}</button>`;
         }
-        if (s === "pixeldrain") return "";
+        if (s === "pixeldrain" || s === "vk") return "";
         const nonPixelAvail = Object.values(g.servers).find(x => x.server !== "pixeldrain");
         if (!nonPixelAvail) return "";
         const bestSrc = (s === "mixdrop" && g.servers.streamtape) ? g.servers.streamtape : nonPixelAvail;
