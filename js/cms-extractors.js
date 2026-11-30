@@ -53,6 +53,10 @@
             <span>Descargas VK Video <small style="color:#38BDF8;">(Pruebas / Premium)</small></span>
             <input id="ext-vk-download" type="checkbox" style="width:18px;height:18px;accent-color:#14748E;">
           </label>
+          <label style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:#0A0B0E;border:1px solid #14748E;border-radius:10px;cursor:pointer;">
+            <span>Enviar a TV <small style="color:#38BDF8;">(Cast / DLNA)</small></span>
+            <input id="ext-cast-enabled" type="checkbox" checked style="width:18px;height:18px;accent-color:#14748E;">
+          </label>
         </div>
         <button type="button" id="ext-save-btn" style="width:100%;padding:12px;border:none;border-radius:10px;background:#0E5A6F;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">GUARDAR EXTRACTORES EN LA NUBE</button>
       </div>
@@ -91,6 +95,7 @@
       document.getElementById("ext-vimeos").checked = ex.vimeos !== false;
       document.getElementById("ext-filemoon").checked = ex.filemoon !== false;
       document.getElementById("ext-vk-download").checked = ex.vk_download === true;
+      document.getElementById("ext-cast-enabled").checked = ex.cast_enabled !== false;
 
       setStatus("✓ Sincronizado con la nube.", false);
     } catch (e) {
@@ -111,7 +116,8 @@
         doodstream: document.getElementById("ext-doodstream").checked,
         vimeos: document.getElementById("ext-vimeos").checked,
         filemoon: document.getElementById("ext-filemoon").checked,
-        vk_download: document.getElementById("ext-vk-download").checked
+        vk_download: document.getElementById("ext-vk-download").checked,
+        cast_enabled: document.getElementById("ext-cast-enabled").checked
       };
       const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentCfg, null, 2))));
       const res = await fetch(API_URL, {
