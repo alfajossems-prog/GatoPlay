@@ -232,6 +232,8 @@ const STORAGE_KEY = "gatoplay_catalog_db";
             if (currentDb.site_config) {
                 document.getElementById("cfgHeroMode").value = currentDb.site_config.hero_mode || "recent";
                 document.getElementById("cfgHeroCount").value = String(currentDb.site_config.hero_count || 5);
+        const yrEl = document.getElementById("cfgHeroYear");
+        if (yrEl) yrEl.value = String(currentDb.site_config.hero_year || "current");
             }
             document.getElementById("heroSettingsModal").classList.remove("hidden");
         }
@@ -983,12 +985,26 @@ async function _pushDatabaseToCloudAndServerImpl() {
             if (currentQ.length >= 2) searchTmdb(currentQ);
 
         async function saveHeroConfig() {
-            const hero_mode = document.getElementById("cfgHeroMode").value;
-            const hero_count = Number(document.getElementById("cfgHeroCount").value || 5);
-            currentDb.site_config = Object.assign(currentDb.site_config || {}, { hero_mode, hero_count });
-            await pushDatabaseToCloudAndServer();
-            closeHeroSettingsModal();
-        }
+  const btn = document.getElementById("btnSaveHeroCfg");
+  const fb = document.getElementById("heroSaveFeedback");
+  const hero_mode = document.getElementById("cfgHeroMode").value;
+  const hero_count = Number(document.getElementById("cfgHeroCount").value || 5);
+  const yrEl = document.getElementById("cfgHeroYear");
+  const hero_year = yrEl ? yrEl.value : "current";
+
+  if (btn) btn.disabled = true;
+  if (fb) { fb.style.color = "#38BDF8"; fb.textContent = "Guardando configuración en la nube..."; }
+
+  currentDb.site_config = Object.assign(currentDb.site_config || {}, { hero_mode, hero_count, hero_year });
+  const ok = await pushDatabaseToCloudAndServer();
+
+  if (btn) btn.disabled = false;
+  if (ok) {
+    if (fb) { fb.style.color = "#34D399"; fb.textContent = "✅ Configuración de portada guardada en la nube."; }
+  } else {
+    if (fb) { fb.style.color = "#F87171"; fb.textContent = "❌ No se pudo guardar. Intenta de nuevo."; }
+  }
+}
 
         function copyLiveApiUrl() {
             const url = document.getElementById("liveApkUrlField").value;
