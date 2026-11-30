@@ -105,12 +105,25 @@
 
   async function saveExtractorsConfig() {
     const token = getToken();
-    if (!token || !currentCfg || !currentSha) {
-      setStatus("⚠️ Primero espera a que cargue la configuración.", true);
+    if (!token) {
+      setStatus("⚠️ Inicia sesión primero para guardar.", true);
       return;
     }
-    setStatus("Guardando cambios en la nube...", false);
+    setStatus("Sincronizando y guardando en la nube...", false);
     try {
+      const freshRes = await fetch(API_URL + "?t=" + Date.now(), {
+        cache: "no-store",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json"
+        }
+      });
+      if (!freshRes.ok) throw new Error("GET HTTP " + freshRes.status);
+      const freshData = await freshRes.json();
+      currentSha = freshData.sha;
+      const decoded = decodeURIComponent(escape(atob(freshData.content.replace(/\s+/g, ""))));
+      currentCfg = JSON.parse(decoded);
+
       currentCfg.extractors = {
         streamtape: document.getElementById("ext-streamtape").checked,
         doodstream: document.getElementById("ext-doodstream").checked,
@@ -119,6 +132,7 @@
         vk_download: document.getElementById("ext-vk-download").checked,
         cast_enabled: document.getElementById("ext-cast-enabled").checked
       };
+
       const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentCfg, null, 2))));
       const res = await fetch(API_URL, {
         method: "PUT",
@@ -134,9 +148,11 @@
         })
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const updated = await res.json();
-      currentSha = updated.content.sha;
-      setStatus("✓ Guardado. Las apps aplicarán los cambios al abrir.", false);
+      const saved = await res.json();
+      if (saved && saved.content && saved.content.sha) {
+        currentSha = saved.content.sha;
+      }
+      setStatus("✅ Guardado correctamente en la nube.", false);
     } catch (e) {
       setStatus("❌ Error al guardar: " + e.message, true);
     }
