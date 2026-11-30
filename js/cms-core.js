@@ -302,18 +302,15 @@ async function _pushDatabaseToCloudAndServerImpl() {
                 const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/catalogo.json`;
             const contentBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentDb, null, 2))));
 
-            let forcedSha = undefined;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        let sha = forcedSha;
-        if (!sha) {
-          const getRes = await fetch(`${apiUrl}?ref=main&t=${Date.now()}`, {
-            headers: { "Authorization": `token ${ghToken}`, "Accept": "application/vnd.github.v3+json" },
-            cache: "no-store"
-          });
-          if (getRes.ok) {
-            const existingFile = await getRes.json();
-            sha = existingFile.sha;
-          }
+            for (let attempt = 0; attempt < 4; attempt++) {
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=main&t=${Date.now()}`, {
+          headers: { "Authorization": `token ${ghToken}`, "Accept": "application/vnd.github.v3+json" },
+          cache: "no-store"
+        });
+        if (getRes.ok) {
+          const existingFile = await getRes.json();
+          sha = existingFile.sha;
         }
 
         const putRes = await fetch(apiUrl, {
@@ -332,10 +329,8 @@ async function _pushDatabaseToCloudAndServerImpl() {
 
         if (putRes.ok) return true;
         const errTxt = await putRes.text().catch(() => "");
-        if (putRes.status === 409 && attempt < 2) {
-          const m = errTxt.match(/is at\s+([0-9a-f]{40})/i);
-          forcedSha = m ? m[1] : undefined;
-          await new Promise(r => setTimeout(r, 400));
+        if (putRes.status === 409 && attempt < 3) {
+          await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
           continue;
         }
         alert("Error guardando en GitHub (HTTP " + putRes.status + "): " + errTxt.slice(0, 140));
