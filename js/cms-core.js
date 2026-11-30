@@ -247,6 +247,18 @@ const STORAGE_KEY = "gatoplay_catalog_db";
 
         // SINCRONIZACIÓN DIRECTA CON GITHUB API (SI TIENE TOKEN) + SERVIDOR NODE LOCAL
         async function pushDatabaseToCloudAndServer() {
+  const prev = window.__gatoPushQueue || Promise.resolve();
+  let release;
+  window.__gatoPushQueue = new Promise(r => { release = r; });
+  await prev;
+  try {
+    return await _pushDatabaseToCloudAndServerImpl();
+  } finally {
+    release();
+  }
+}
+
+async function _pushDatabaseToCloudAndServerImpl() {
     try {
       const adm = getGatoAdminName();
       const nowIso = new Date().toISOString();
@@ -321,7 +333,7 @@ const STORAGE_KEY = "gatoplay_catalog_db";
         if (putRes.ok) return true;
         const errTxt = await putRes.text().catch(() => "");
         if (putRes.status === 409 && attempt < 2) {
-          const m = errTxt.match(/expected\s+([0-9a-f]{40})/i);
+          const m = errTxt.match(/is at\s+([0-9a-f]{40})/i);
           forcedSha = m ? m[1] : undefined;
           await new Promise(r => setTimeout(r, 400));
           continue;
