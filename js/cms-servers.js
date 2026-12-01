@@ -238,6 +238,27 @@ function getFileUploaderBadge(title) {
 
   window.msLoadFiles = async function() {
     loadTasksFromCloud();
+    const getFileTsMs = (f) => {
+      if (!f) return 0;
+      const raw = f.created_at ?? f.created ?? f.uploaded_at ?? f.uploaded ?? f.date_upload ?? f.date ?? f.added ?? f.timestamp ?? f.ts ?? f.mtime ?? f.updated_at ?? 0;
+      if (typeof raw === "number" && Number.isFinite(raw)) return raw < 1e12 ? raw * 1000 : raw;
+      const s = String(raw || "").trim();
+      if (!s) return 0;
+      if (/^\d+(\.\d+)?$/.test(s)) {
+        const n = Number(s);
+        return n < 1e12 ? n * 1000 : n;
+      }
+      const parsed = Date.parse(s.includes("T") ? s : s.replace(" ", "T"));
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+    const getGroupTsMs = (g) => {
+      if (SRV_ORDER.includes(currentFilter) && g.servers[currentFilter]) {
+        return getFileTsMs(g.servers[currentFilter]);
+      }
+      return Math.max(0, ...Object.values(g.servers).map(getFileTsMs));
+    };
+    filtered.sort((a, b) => getGroupTsMs(b) - getGroupTsMs(a));
+
     const listEl = document.getElementById("msFilesList");
     listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--gt-muted);grid-column:1/-1;">Cargando archivos...</div>';
     try {
