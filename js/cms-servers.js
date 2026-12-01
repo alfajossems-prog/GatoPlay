@@ -238,48 +238,82 @@ function getFileUploaderBadge(title) {
 
   window.msLoadFiles = async function() {
     loadTasksFromCloud();
-    const getFileTsMs = (f) => {
-      if (!f) return 0;
-      const raw = f.created_at ?? f.created ?? f.uploaded_at ?? f.uploaded ?? f.date_upload ?? f.date ?? f.added ?? f.timestamp ?? f.ts ?? f.mtime ?? f.updated_at ?? 0;
-      if (typeof raw === "number" && Number.isFinite(raw)) return raw < 1e12 ? raw * 1000 : raw;
-      const s = String(raw || "").trim();
-      if (!s) return 0;
-      if (/^\d+(\.\d+)?$/.test(s)) {
-        const n = Number(s);
-        return n < 1e12 ? n * 1000 : n;
-      }
-      const parsed = Date.parse(s.includes("T") ? s : s.replace(" ", "T"));
-      return Number.isFinite(parsed) ? parsed : 0;
-    };
-    const getGroupTsMs = (g) => {
-      if (SRV_ORDER.includes(currentFilter) && g.servers[currentFilter]) {
-        return getFileTsMs(g.servers[currentFilter]);
-      }
-      return Math.max(0, ...Object.values(g.servers).map(getFileTsMs));
-    };
-    filtered.sort((a, b) => getGroupTsMs(b) - getGroupTsMs(a));
-
     const listEl = document.getElementById("msFilesList");
-    listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--gt-muted);grid-column:1/-1;">Cargando archivos...</div>';
-    try {
-      const r = await fetch(WORKER_BASE + "/files", { headers: { "X-Panel-Pass": getPass() } });
-      const d = await r.json();
-      // === VK_FILES_SYNC ===
+    const st = document.getElementById("msConnStatus");
+    const CACHE_KEY = "gato_ms_files_cache_v1";
+
+    // 1. Carga instantánea desde caché local sin vaciar la pantalla
+    if (!allFilesRaw.length) {
       try {
-        const vkRes = await fetch("vk_files.json?t=" + Date.now(), { cache: "no-store" });
-        if (vkRes.ok) {
-          const vkArr = await vkRes.json();
-          if (Array.isArray(vkArr) && vkArr.length) {
-            if (Array.isArray(d)) d = d.concat(vkArr);
-            else if (Array.isArray(d.files)) d.files = d.files.concat(vkArr);
-            else if (Array.isArray(d.items)) d.items = d.items.concat(vkArr);
-          }
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+        if (Array.isArray(cached) && cached.length) {
+          allFilesRaw = cached;
+          reconcileTasksWithFiles();
+          msRenderFiles();
         }
       } catch (_) {}
-      allFilesRaw = Array.isArray(d.files) ? d.files : [];
+    }
+
+    if (!allFilesRaw.length && listEl) {
+      listEl.innerHTML = '<div style="padding:22px;text-align:center;color:var(--gt-muted);grid-column:1/-1;">Cargando archivos de servidores...</div>';
+    }
+    const prevStatus = st ? st.textContent : "";
+    if (st) st.textContent = "Actualizando...";
+
+    try {
+      const [r, vkRes] = await Promise.all([
+        fetch(WORKER_BASE + "/files", { headers: { "X-Panel-Pass": getPass() } }),
+        fetch("vk_files.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
+      ]);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Error al consultar servidores");
+
+      const incoming = Array.isArray(d.files) ? d.files : (Array.isArray(d) ? d : []);
+      let vkIncoming = [];
+      if (vkRes && vkRes.ok) {
+        try {
+          const vkArr = await vkRes.json();
+          if (Array.isArray(vkArr)) vkIncoming = vkArr;
+        } catch (_) {}
+      }
+
+      // 2. Fusión segura por servidor: agrega nuevos sin borrar los de un servidor que falló temporalmente
+      const byServer = new Map();
+      for (const f of allFilesRaw) {
+        if (!f || !f.server) continue;
+        if (!byServer.has(f.server)) byServer.set(f.server, []);
+        byServer.get(f.server).push(f);
+      }
+
+      const freshByServer = new Map();
+      for (const f of incoming) {
+        if (!f || !f.server) continue;
+        if (!freshByServer.has(f.server)) freshByServer.set(f.server, []);
+        freshByServer.get(f.server).push(f);
+      }
+
+      for (const [srv, list] of freshByServer.entries()) {
+        if (list.length > 0) byServer.set(srv, list);
+      }
+      if (vkIncoming.length > 0) {
+        byServer.set("vk", vkIncoming);
+      }
+
+      const merged = [];
+      for (const list of byServer.values()) merged.push(...list);
+
+      allFilesRaw = merged;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(allFilesRaw)); } catch (_) {}
+
       reconcileTasksWithFiles();
       msRenderFiles();
-    } catch (e) { listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#ef4444;grid-column:1/-1;">Error: ' + e.message + '</div>'; }
+    } catch (e) {
+      if (!allFilesRaw.length && listEl) {
+        listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#ef4444;grid-column:1/-1;">Error: ' + e.message + '</div>';
+      }
+    } finally {
+      if (st && st.textContent === "Actualizando...") st.textContent = prevStatus || "Conectado";
+    }
   };
 
   window.msSetFilter = (f) => { currentFilter = f; msRenderFiles(); };
@@ -325,6 +359,27 @@ function getFileUploaderBadge(title) {
       if (SRV_ORDER.includes(currentFilter)) return Boolean(g.servers[currentFilter]);
       return true;
     });
+
+    const getFileTsMs = (f) => {
+      if (!f) return 0;
+      const raw = f.created_at ?? f.created ?? f.uploaded_at ?? f.uploaded ?? f.date_upload ?? f.date ?? f.added ?? f.timestamp ?? f.ts ?? f.mtime ?? f.updated_at ?? 0;
+      if (typeof raw === "number" && Number.isFinite(raw)) return raw < 1e12 ? raw * 1000 : raw;
+      const s = String(raw || "").trim();
+      if (!s) return 0;
+      if (/^\d+(\.\d+)?$/.test(s)) {
+        const n = Number(s);
+        return n < 1e12 ? n * 1000 : n;
+      }
+      const parsed = Date.parse(s.includes("T") ? s : s.replace(" ", "T"));
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+    const getGroupTsMs = (g) => {
+      if (SRV_ORDER.includes(currentFilter) && g.servers[currentFilter]) {
+        return getFileTsMs(g.servers[currentFilter]);
+      }
+      return Math.max(0, ...Object.values(g.servers).map(getFileTsMs));
+    };
+    filtered.sort((a, b) => getGroupTsMs(b) - getGroupTsMs(a));
 
     const listEl = document.getElementById("msFilesList");
     if (!filtered.length) { listEl.innerHTML = '<div style="padding:22px;text-align:center;color:var(--gt-muted);grid-column:1/-1;">No hay archivos en este filtro.</div>'; return; }
