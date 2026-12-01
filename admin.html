@@ -6,12 +6,12 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1795898908">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1795898908">
+  <link rel="stylesheet" href="css/cms-base.css?v=1796137924">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1796137924">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1795521762">
-  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1795521762">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796137924">
+  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796137924">
 
   <style id="gato-ui-ux-v2">
     .saved-item-row {
@@ -328,7 +328,8 @@
                         <option value="series">Serie TV</option>
                     </select>
                     <div style="position:relative; flex:1;">
-                        <input type="text" id="tmdbQuery" class="admin-input" placeholder="Escribe para buscar en vivo (Ej: Minions, Moana...)" oninput="onLiveTmdbInput(this.value)">
+                        <input type="search" id="tmdbQuery" name="tmdb_live_search" class="admin-input" style="padding-right:34px;" placeholder="Nombre o ID (Ej: Minions, tmdb_385687, 385687)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" oninput="onLiveTmdbInput(this.value)">
+                        <button type="button" id="tmdbClearBtn" onclick="clearTmdbSearch()" class="hidden" aria-label="Limpiar búsqueda" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-dim); font-size:18px; line-height:1; cursor:pointer; padding:2px 6px;">&times;</button>
                     </div>
                 </div>
             </div>
@@ -885,8 +886,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796056307"></script>
-<script src="js/cms-servers.js?v=1796089576"></script>
+<script src="js/cms-core.js?v=1796137924"></script>
+<script src="js/cms-servers.js?v=1796137924"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -1043,7 +1044,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1795898908"></script>
+  <script src="js/cms-audit.js?v=1796137924"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1145,10 +1146,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1795898908"></script>
+<script src="js/cms-monetization.js?v=1796137924"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1796039105"></script>
+<script src="js/cms-extractors.js?v=1796137924"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
