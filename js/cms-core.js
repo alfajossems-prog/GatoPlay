@@ -1284,6 +1284,7 @@ function confirmDeleteCurrentTitle() {
 }
 
 function updateEditingStickyBar() {
+    if (typeof syncImagePickerButtons === "function") syncImagePickerButtons();
     const bar = document.getElementById("editingStickyBar");
     const titleInput = document.getElementById("fTitle");
     const posterInput = document.getElementById("fPoster");
@@ -1754,5 +1755,144 @@ async function autoFillFormByTmdbId(numId) {
         if (typeof checkIfIdExists === "function") checkIfIdExists("tmdb_" + d.id);
         if (typeof updateEditingStickyBar === "function") updateEditingStickyBar();
     } catch (_) {}
+}
+
+// --- SELECTOR VISUAL DE PÓSTER Y BACKDROP TMDB ---
+let _activeImagePickerMode = "poster";
+
+function syncImagePickerButtons() {
+    const pUrl = (document.getElementById("fPoster")?.value || "").trim();
+    const bUrl = (document.getElementById("fBackdrop")?.value || "").trim();
+
+    const pThumb = document.getElementById("thumbPickPoster");
+    const pLbl = document.getElementById("lblPickPoster");
+    if (pThumb && pLbl) {
+        if (pUrl) {
+            pThumb.src = pUrl;
+            pThumb.style.display = "block";
+            pLbl.textContent = "Seleccionado • Cambiar";
+        } else {
+            pThumb.style.display = "none";
+            pLbl.textContent = "Elegir póster";
+        }
+    }
+
+    const bThumb = document.getElementById("thumbPickBackdrop");
+    const bLbl = document.getElementById("lblPickBackdrop");
+    if (bThumb && bLbl) {
+        if (bUrl) {
+            bThumb.src = bUrl;
+            bThumb.style.display = "block";
+            bLbl.textContent = "Seleccionado • Cambiar";
+        } else {
+            bThumb.style.display = "none";
+            bLbl.textContent = "Elegir fondo";
+        }
+    }
+}
+
+function closeTmdbImagePicker() {
+    const modal = document.getElementById("tmdbImagePickerModal");
+    if (modal) modal.style.display = "none";
+}
+
+function selectTmdbPickedImage(url) {
+    const targetId = _activeImagePickerMode === "poster" ? "fPoster" : "fBackdrop";
+    const inp = document.getElementById(targetId);
+    if (inp) {
+        inp.value = url;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    syncImagePickerButtons();
+    if (typeof updateEditingStickyBar === "function") updateEditingStickyBar();
+    closeTmdbImagePicker();
+}
+
+function applyManualPickedImage() {
+    const val = (document.getElementById("tmdbPickerManualUrl")?.value || "").trim();
+    if (!val) return;
+    selectTmdbPickedImage(val);
+}
+
+async function openTmdbImagePicker(mode) {
+    _activeImagePickerMode = mode === "backdrop" ? "backdrop" : "poster";
+    const modal = document.getElementById("tmdbImagePickerModal");
+    const titleEl = document.getElementById("tmdbPickerTitle");
+    const statusEl = document.getElementById("tmdbPickerStatus");
+    const gridEl = document.getElementById("tmdbPickerGrid");
+    const manualEl = document.getElementById("tmdbPickerManualUrl");
+    if (!modal || !gridEl) return;
+
+    const targetId = _activeImagePickerMode === "poster" ? "fPoster" : "fBackdrop";
+    const currentUrl = (document.getElementById(targetId)?.value || "").trim();
+    if (titleEl) titleEl.textContent = _activeImagePickerMode === "poster" ? "Elegir Póster Vertical" : "Elegir Fondo Horizontal (Backdrop)";
+    if (manualEl) manualEl.value = currentUrl;
+    gridEl.innerHTML = "";
+    gridEl.style.gridTemplateColumns = _activeImagePickerMode === "poster" ? "repeat(3, 1fr)" : "repeat(2, 1fr)";
+    if (statusEl) statusEl.textContent = "Buscando imágenes disponibles en TMDB...";
+    modal.style.display = "flex";
+
+    const apiKey = (localStorage.getItem("tmdb_api_key") || DEFAULT_TMDB_KEY || "").trim();
+    const rawId = (document.getElementById("fId")?.value || "").trim();
+    const rawTitle = (document.getElementById("fTitle")?.value || "").trim();
+    const isSeries = (document.getElementById("fType")?.value || "").toLowerCase() === "series";
+    const endpoint = isSeries ? "tv" : "movie";
+
+    try {
+        let tmdbId = null;
+        const m = rawId.match(/^(?:tmdb_)?(\d+)$/i);
+        if (m) tmdbId = m[1];
+
+        if (!tmdbId && rawTitle) {
+            const sRes = await fetch(`https://api.themoviedb.org/3/search/${endpoint}?api_key=${encodeURIComponent(apiKey)}&language=es-MX&query=${encodeURIComponent(rawTitle)}`);
+            const sData = await sRes.json();
+            if (sData.results && sData.results.length) tmdbId = sData.results[0].id;
+        }
+
+        if (!tmdbId) {
+            if (statusEl) statusEl.textContent = "Escribe primero el título o el ID de TMDB (ej. tmdb_9799) o pega una URL abajo.";
+            return;
+        }
+
+        const iRes = await fetch(`https://api.themoviedb.org/3/${endpoint}/${tmdbId}/images?api_key=${encodeURIComponent(apiKey)}&include_image_language=es,en,null`);
+        const iData = await iRes.json();
+        const list = _activeImagePickerMode === "poster" ? (iData.posters || []) : (iData.backdrops || []);
+
+        if (!list.length) {
+            if (statusEl) statusEl.textContent = "TMDB no tiene imágenes extra para este título. Puedes pegar una URL abajo.";
+            return;
+        }
+
+        list.sort((a, b) => {
+            const rank = (x) => {
+                if (_activeImagePickerMode === "poster") {
+                    return (x.iso_639_1 === "es" ? 300 : x.iso_639_1 === "en" ? 150 : 50) + Number(x.vote_average || 0) * 5;
+                }
+                return (!x.iso_639_1 ? 300 : x.iso_639_1 === "es" ? 200 : 100) + Number(x.vote_average || 0) * 5;
+            };
+            return rank(b) - rank(a);
+        });
+
+        const size = _activeImagePickerMode === "poster" ? "w500" : "w1280";
+        const thumbSize = _activeImagePickerMode === "poster" ? "w342" : "w780";
+        const aspect = _activeImagePickerMode === "poster" ? "2/3" : "16/9";
+
+        if (statusEl) statusEl.textContent = `${list.length} imágenes disponibles — toca una para seleccionarla`;
+
+        gridEl.innerHTML = list.slice(0, 30).map(img => {
+            const fullUrl = `https://image.tmdb.org/t/p/${size}${img.file_path}`;
+            const previewUrl = `https://image.tmdb.org/t/p/${thumbSize}${img.file_path}`;
+            const isSel = currentUrl === fullUrl || (currentUrl && currentUrl.endsWith(img.file_path));
+            const langTag = img.iso_639_1 ? img.iso_639_1.toUpperCase() : "SIN TEXTO";
+            return `
+                <button type="button" onclick="selectTmdbPickedImage('${fullUrl}')" style="position:relative; padding:0; border:2px solid ${isSel ? "#38BDF8" : "#232730"}; border-radius:10px; overflow:hidden; background:#121418; cursor:pointer; aspect-ratio:${aspect};">
+                    <img src="${previewUrl}" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
+                    <span style="position:absolute; bottom:5px; left:5px; background:rgba(10,11,14,0.82); color:#E2E8F0; font-size:9.5px; font-weight:700; padding:2px 6px; border-radius:4px;">${langTag}</span>
+                    ${isSel ? '<span style="position:absolute; top:5px; right:5px; background:#0E5A6F; color:#fff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:99px; border:1px solid #38BDF8;">✓ Activa</span>' : ''}
+                </button>`;
+        }).join("");
+    } catch (_) {
+        if (statusEl) statusEl.textContent = "Error al consultar TMDB. Revisa tu conexión.";
+    }
 }
 

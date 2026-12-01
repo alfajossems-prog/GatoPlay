@@ -6,12 +6,12 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1796138355">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1796138355">
+  <link rel="stylesheet" href="css/cms-base.css?v=1796148203">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1796148203">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796138355">
-  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796138355">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796148203">
+  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796148203">
 
   <style id="gato-ui-ux-v2">
     .saved-item-row {
@@ -389,14 +389,24 @@
                     <span class="field-label">Géneros (separados por coma)</span>
                     <input type="text" id="fGenres" class="admin-input" placeholder="Acción, Aventura, Estreno">
                 </div>
-                <div class="form-full">
-                    <span class="field-label">URL del Póster Vertical</span>
-                    <input type="text" id="fPoster" class="admin-input" placeholder="https://image.tmdb.org/t/p/w500/...">
-                </div>
-                <div class="form-full">
-                    <span class="field-label">URL del Fondo Horizontal (Backdrop)</span>
-                    <input type="text" id="fBackdrop" class="admin-input" placeholder="https://image.tmdb.org/t/p/w1280/...">
-                </div>
+                <input type="hidden" id="fPoster" value="">
+            <input type="hidden" id="fBackdrop" value="">
+            <div class="form-full" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 12px;">
+                <button type="button" id="btnPickPoster" onclick="openTmdbImagePicker('poster')" class="btn-surface" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
+                    <img id="thumbPickPoster" src="" alt="" style="width:30px; height:44px; object-fit:cover; border-radius:6px; background:#0A0B0E; border:1px solid #232730; flex-shrink:0; display:none;">
+                    <span style="display:flex; flex-direction:column; min-width:0;">
+                        <span style="font-size:12.5px; font-weight:700; color:#F1F5F9;">Póster Vertical</span>
+                        <span id="lblPickPoster" style="font-size:11px; color:#38BDF8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Elegir póster</span>
+                    </span>
+                </button>
+                <button type="button" id="btnPickBackdrop" onclick="openTmdbImagePicker('backdrop')" class="btn-surface" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
+                    <img id="thumbPickBackdrop" src="" alt="" style="width:48px; height:30px; object-fit:cover; border-radius:6px; background:#0A0B0E; border:1px solid #232730; flex-shrink:0; display:none;">
+                    <span style="display:flex; flex-direction:column; min-width:0;">
+                        <span style="font-size:12.5px; font-weight:700; color:#F1F5F9;">Fondo Horizontal</span>
+                        <span id="lblPickBackdrop" style="font-size:11px; color:#38BDF8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Elegir fondo</span>
+                    </span>
+                </button>
+            </div>
                 <div class="form-full">
                     <span class="field-label">Sinopsis</span>
                     <textarea id="fSynopsis" rows="3" class="admin-input" placeholder="Descripción de la trama..."></textarea>
@@ -886,8 +896,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796138355"></script>
-<script src="js/cms-servers.js?v=1796138355"></script>
+<script src="js/cms-core.js?v=1796148203"></script>
+<script src="js/cms-servers.js?v=1796148203"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -1044,7 +1054,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1796138355"></script>
+  <script src="js/cms-audit.js?v=1796148203"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1146,10 +1156,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1796138355"></script>
+<script src="js/cms-monetization.js?v=1796148203"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1796138355"></script>
+<script src="js/cms-extractors.js?v=1796148203"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
@@ -1212,5 +1222,21 @@ if ("serviceWorker" in navigator) {
     }
 })();
 </script>
+
+<div id="tmdbImagePickerModal" onclick="if(event.target===this) closeTmdbImagePicker()" style="display:none; position:fixed; inset:0; z-index:10050; background:rgba(0,0,0,0.82); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:14px;">
+    <div style="width:100%; max-width:640px; max-height:86vh; background:#0A0B0E; border:1px solid #232730; border-radius:14px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,0.75);">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#121418; border-bottom:1px solid #232730;">
+            <span id="tmdbPickerTitle" style="font-size:14.5px; font-weight:700; color:#F8FAFC;">Seleccionar imagen</span>
+            <button type="button" onclick="closeTmdbImagePicker()" style="background:transparent; border:none; color:#94A3B8; font-size:24px; line-height:1; cursor:pointer; padding:0 4px;">&times;</button>
+        </div>
+        <div id="tmdbPickerStatus" style="padding:10px 16px; font-size:12px; color:#94A3B8; border-bottom:1px solid #1B1F27;">Cargando imágenes de TMDB...</div>
+        <div id="tmdbPickerGrid" style="padding:14px; overflow-y:auto; display:grid; gap:10px; flex:1;"></div>
+        <div style="padding:10px 14px; background:#121418; border-top:1px solid #232730; display:flex; gap:8px;">
+            <input type="text" id="tmdbPickerManualUrl" class="admin-input" placeholder="O pega una URL manual aquí..." style="flex:1; margin:0; font-size:12px;">
+            <button type="button" onclick="applyManualPickedImage()" class="btn-cyan" style="padding:0 14px; font-size:12px; flex-shrink:0;">Usar URL</button>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
