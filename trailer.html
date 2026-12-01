@@ -6,20 +6,57 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
   html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
-  iframe { width:100%; height:100%; border:0; display:block; }
+  #playerWrap { position:fixed; inset:0; overflow:hidden; pointer-events:none; }
+  #ytPlayer { position:absolute; top:50%; left:50%; width:122%; height:122%; transform:translate(-50%,-50%); border:0; pointer-events:none; }
 </style>
 </head>
 <body>
+<div id="playerWrap"><div id="ytPlayer"></div></div>
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
   const v = new URLSearchParams(location.search).get("v") || "";
-  if (/^[a-zA-Z0-9_-]{6,20}$/.test(v)) {
-    const f = document.createElement("iframe");
-    f.src = "https://www.youtube.com/embed/" + encodeURIComponent(v) + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
-    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    f.setAttribute("allow", "autoplay; encrypted-media; fullscreen; picture-in-picture");
-    f.setAttribute("allowfullscreen", "");
-    document.body.appendChild(f);
-  }
+  let player = null;
+  let ready = false;
+
+  window.onYouTubeIframeAPIReady = function() {
+    if (!/^[a-zA-Z0-9_-]{6,20}$/.test(v)) return;
+    player = new YT.Player("ytPlayer", {
+      host: "https://www.youtube-nocookie.com",
+      videoId: v,
+      playerVars: {
+        autoplay: 1,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        iv_load_policy: 3,
+        modestbranding: 1,
+        playsinline: 1,
+        rel: 0,
+        loop: 1,
+        playlist: v
+      },
+      events: {
+        onReady: function(e) {
+          ready = true;
+          e.target.playVideo();
+          parent.postMessage({ gatoTrailer: "playing" }, "*");
+        },
+        onStateChange: function(e) {
+          if (e.data === YT.PlayerState.PLAYING) parent.postMessage({ gatoTrailer: "playing" }, "*");
+          if (e.data === YT.PlayerState.PAUSED) parent.postMessage({ gatoTrailer: "paused" }, "*");
+          if (e.data === YT.PlayerState.ENDED) parent.postMessage({ gatoTrailer: "ended" }, "*");
+        }
+      }
+    });
+  };
+
+  window.addEventListener("message", function(ev) {
+    if (!ready || !player) return;
+    const cmd = ev.data && ev.data.gatoTrailerCmd;
+    if (cmd === "play") player.playVideo();
+    else if (cmd === "pause") player.pauseVideo();
+    else if (cmd === "stop") player.stopVideo();
+  });
 </script>
 </body>
 </html>
