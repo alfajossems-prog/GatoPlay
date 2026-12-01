@@ -351,42 +351,61 @@ async function _pushDatabaseToCloudAndServerImpl() {
             if (q.length >= 2) searchTmdb(q);
         }
 
-        function onLiveTmdbInput(val) {
-            if (liveSearchTimer) clearTimeout(liveSearchTimer);
-            const q = val.trim();
-            if (q.length < 2) {
-                document.getElementById("tmdbResultsRow").classList.add("hidden");
-                document.getElementById("tmdbSearchStatus").classList.add("hidden");
-                return;
-            }
-            document.getElementById("tmdbSearchStatus").classList.remove("hidden");
-            liveSearchTimer = setTimeout(() => searchTmdb(q), 300);
+        function clearTmdbSearch() {
+    const inp = document.getElementById("tmdbQuery");
+    const btn = document.getElementById("tmdbClearBtn");
+    if (inp) {
+        inp.value = "";
+        inp.focus();
+    }
+    if (btn) btn.classList.add("hidden");
+    if (liveSearchTimer) clearTimeout(liveSearchTimer);
+    document.getElementById("tmdbResultsRow").classList.add("hidden");
+    document.getElementById("tmdbSearchStatus").classList.add("hidden");
+}
+
+function onLiveTmdbInput(val) {
+    const btn = document.getElementById("tmdbClearBtn");
+    if (btn) btn.classList.toggle("hidden", !val.length);
+
+    if (liveSearchTimer) clearTimeout(liveSearchTimer);
+    const q = val.trim();
+    if (q.length < 2) {
+        document.getElementById("tmdbResultsRow").classList.add("hidden");
+        document.getElementById("tmdbSearchStatus").classList.add("hidden");
+        return;
+    }
+    document.getElementById("tmdbSearchStatus").classList.remove("hidden");
+    liveSearchTimer = setTimeout(() => searchTmdb(q), 300);
+}
+
+async function searchTmdb(customQuery) {
+    const key = (localStorage.getItem("tmdb_api_key") || DEFAULT_TMDB_KEY).trim();
+    const query = (customQuery !== undefined ? customQuery : document.getElementById("tmdbQuery").value).trim();
+    const mode = document.getElementById("searchContentType").value;
+    if (!query) return;
+
+    const endpoint = mode === "series" ? "tv" : "movie";
+    const idMatch = query.match(/^(?:tmdb_)?(\d+)$/i);
+    const url = idMatch
+        ? `https://api.themoviedb.org/3/${endpoint}/${idMatch[1]}?api_key=${encodeURIComponent(key)}&language=es-MX`
+        : `https://api.themoviedb.org/3/search/${endpoint}?api_key=${encodeURIComponent(key)}&language=es-MX&query=${encodeURIComponent(query)}`;
+
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+        document.getElementById("tmdbSearchStatus").classList.add("hidden");
+
+        const results = idMatch ? (res.ok && data && data.id ? [data] : []) : (data.results || []);
+        const row = document.getElementById("tmdbResultsRow");
+        row.classList.remove("hidden");
+
+        if (!results.length) {
+            row.innerHTML = `<p style="font-size:12px; color:var(--text-dim);">Sin resultados para "${escapeAttr(query)}".</p>`;
+            return;
         }
 
-        async function searchTmdb(customQuery) {
-            const key = (localStorage.getItem("tmdb_api_key") || DEFAULT_TMDB_KEY).trim();
-            const query = (customQuery !== undefined ? customQuery : document.getElementById("tmdbQuery").value).trim();
-            const mode = document.getElementById("searchContentType").value;
-            if (!query) return;
-
-            const endpoint = mode === "series" ? "tv" : "movie";
-            const url = `https://api.themoviedb.org/3/search/${endpoint}?api_key=${encodeURIComponent(key)}&language=es-MX&query=${encodeURIComponent(query)}`;
-
-            try {
-                const res = await fetch(url);
-                const data = await res.json();
-                document.getElementById("tmdbSearchStatus").classList.add("hidden");
-
-                const results = data.results || [];
-                const row = document.getElementById("tmdbResultsRow");
-                row.classList.remove("hidden");
-
-                if (!results.length) {
-                    row.innerHTML = `<p style="font-size:12px; color:var(--text-dim);">Sin resultados para "${escapeAttr(query)}".</p>`;
-                    return;
-                }
-
-                // Mapa de IDs y Títulos ya agregados para mostrar la palomita verde
+        // Mapa de IDs y Títulos ya agregados para mostrar la palomita verde
                 const existingIds = new Set((currentDb.items || []).map(i => String(i.id)));
                 const existingTitles = new Set((currentDb.items || []).map(i => (i.title || "").toLowerCase().trim()));
 
