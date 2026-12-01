@@ -1681,3 +1681,78 @@ async function resolveCmsReport(repId) {
 document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => loadCmsReports(false), 1200);
 });
+
+// --- COPIAR ID ÚNICO Y AUTOCARGA DESDE TMDB ---
+let formIdTmdbTimer = null;
+
+function copyFormId() {
+    const inp = document.getElementById("fId");
+    const btn = document.getElementById("btnCopyFid");
+    const val = (inp?.value || "").trim();
+    if (!val) return;
+    const done = () => {
+        if (!btn) return;
+        const prev = btn.innerHTML;
+        btn.innerHTML = "✓";
+        setTimeout(() => { btn.innerHTML = prev; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(done).catch(() => {
+            inp.select(); document.execCommand("copy"); done();
+        });
+    } else {
+        inp.select(); document.execCommand("copy"); done();
+    }
+}
+
+function onFormIdInput(val) {
+    if (typeof checkIfIdExists === "function") checkIfIdExists(val);
+    if (formIdTmdbTimer) clearTimeout(formIdTmdbTimer);
+    const clean = (val || "").trim();
+    const m = clean.match(/^(?:tmdb_)?(\d+)$/i);
+    if (!m) return;
+    formIdTmdbTimer = setTimeout(() => autoFillFormByTmdbId(m[1]), 500);
+}
+
+async function autoFillFormByTmdbId(numId) {
+    const key = (localStorage.getItem("tmdb_api_key") || DEFAULT_TMDB_KEY).trim();
+    const typeEl = document.getElementById("fType");
+    const mode = (typeEl?.value || "movie").toLowerCase();
+    const endpoint = mode === "series" ? "tv" : "movie";
+    const url = `https://api.themoviedb.org/3/${endpoint}/${numId}?api_key=${encodeURIComponent(key)}&language=es-MX`;
+
+    try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const d = await res.json();
+        if (!d || !d.id) return;
+
+        const setFirst = (ids, value) => {
+            for (const id of ids) {
+                const el = document.getElementById(id);
+                if (el) { el.value = value; return; }
+            }
+        };
+
+        const title = d.title || d.name || "";
+        const year = (d.release_date || d.first_air_date || "").slice(0, 4);
+        const rating = d.vote_average ? Number(d.vote_average).toFixed(1) : "";
+        const genres = Array.isArray(d.genres) ? d.genres.map(g => g.name).filter(Boolean).join(", ") : "";
+        const poster = d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : "";
+        const backdrop = d.backdrop_path ? `https://image.tmdb.org/t/p/w1280${d.backdrop_path}` : "";
+        const overview = d.overview || "";
+
+        setFirst(["fId"], "tmdb_" + d.id);
+        if (title) setFirst(["fTitle"], title);
+        if (year) setFirst(["fYear"], year);
+        if (rating) setFirst(["fRating", "fScore", "fVote"], rating);
+        if (genres) setFirst(["fGenres", "fGenre"], genres);
+        if (poster) setFirst(["fPoster", "fPosterUrl"], poster);
+        if (backdrop) setFirst(["fBackdrop", "fBackdropUrl", "fBanner"], backdrop);
+        if (overview) setFirst(["fDesc", "fSynopsis", "fOverview", "fPlot", "fDescription"], overview);
+
+        if (typeof checkIfIdExists === "function") checkIfIdExists("tmdb_" + d.id);
+        if (typeof updateEditingStickyBar === "function") updateEditingStickyBar();
+    } catch (_) {}
+}
+

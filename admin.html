@@ -6,12 +6,12 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1796138008">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1796138008">
+  <link rel="stylesheet" href="css/cms-base.css?v=1796138355">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1796138355">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796138008">
-  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796138008">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796138355">
+  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796138355">
 
   <style id="gato-ui-ux-v2">
     .saved-item-row {
@@ -363,7 +363,7 @@
                 </div>
                 <div>
                     <span class="field-label">ID Único</span>
-                    <input type="text" id="fId" class="admin-input" placeholder="tmdb_550" oninput="checkIfIdExists(this.value)">
+                    <div style="display:flex; align-items:center; gap:6px;"><input type="text" id="fId" style="flex:1; min-width:0;" class="admin-input" placeholder="tmdb_550" oninput="onFormIdInput(this.value)"><button type="button" id="btnCopyFid" onclick="copyFormId()" title="Copiar ID" class="btn-surface" style="flex-shrink:0; height:38px; padding:0 10px; display:flex; align-items:center; justify-content:center; gap:4px; font-size:12px;"><svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
                 </div>
                 <div class="form-full">
                     <span class="field-label">Título en Español</span>
@@ -886,8 +886,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796138008"></script>
-<script src="js/cms-servers.js?v=1796138008"></script>
+<script src="js/cms-core.js?v=1796138355"></script>
+<script src="js/cms-servers.js?v=1796138355"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -1044,7 +1044,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1796138008"></script>
+  <script src="js/cms-audit.js?v=1796138355"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1146,10 +1146,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1796138008"></script>
+<script src="js/cms-monetization.js?v=1796138355"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1796138008"></script>
+<script src="js/cms-extractors.js?v=1796138355"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
