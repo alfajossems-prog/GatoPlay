@@ -6,12 +6,12 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1796173703">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1796173703">
+  <link rel="stylesheet" href="css/cms-base.css?v=1796174346">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1796174346">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796173703">
-  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796173703">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796174346">
+  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796174346">
 
   <style id="gato-ui-ux-v2">
     .saved-item-row {
@@ -206,14 +206,6 @@
     .gato-confirm-hide { background: #B45309; border-color: #D97706; color: #fff; }
     .gato-confirm-show { background: #047857; border-color: #10B981; color: #fff; }
   </style>
-
-<style id="gato-img-picker-fix">
-  .img-picker-row, [id*="Poster"] ~ [id*="Backdrop"] { min-width: 0; }
-  button[onclick*="openTmdbImagePicker"] { min-width: 0 !important; max-width: 100% !important; overflow: hidden !important; box-sizing: border-box !important; }
-  button[onclick*="openTmdbImagePicker"] > div { min-width: 0 !important; overflow: hidden !important; }
-  button[onclick*="openTmdbImagePicker"] span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-  #tmdbPickerGrid > button { min-width: 0 !important; overflow: hidden !important; }
-</style>
 </head>
 <body style="padding-top: 66px;">
 
@@ -398,15 +390,15 @@
                 </div>
                 <input type="hidden" id="fPoster" value="">
             <input type="hidden" id="fBackdrop" value="">
-            <div class="form-full" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 12px;">
-                <button type="button" id="btnPickPoster" onclick="openTmdbImagePicker('poster')" class="btn-surface" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
+            <div class="form-full" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin:8px 0 12px;">
+                <button type="button" id="btnPickPoster" onclick="openTmdbImagePicker('poster')" class="btn-surface" style="min-width:0; width:100%; overflow:hidden; display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
                     <img id="thumbPickPoster" src="" alt="" style="width:30px; height:44px; object-fit:cover; border-radius:6px; background:#0A0B0E; border:1px solid #232730; flex-shrink:0; display:none;">
                     <span style="display:flex; flex-direction:column; min-width:0;">
                         <span style="font-size:12.5px; font-weight:700; color:#F1F5F9;">Póster Vertical</span>
                         <span id="lblPickPoster" style="font-size:11px; color:#38BDF8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Elegir póster</span>
                     </span>
                 </button>
-                <button type="button" id="btnPickBackdrop" onclick="openTmdbImagePicker('backdrop')" class="btn-surface" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
+                <button type="button" id="btnPickBackdrop" onclick="openTmdbImagePicker('backdrop')" class="btn-surface" style="min-width:0; width:100%; overflow:hidden; display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
                     <img id="thumbPickBackdrop" src="" alt="" style="width:48px; height:30px; object-fit:cover; border-radius:6px; background:#0A0B0E; border:1px solid #232730; flex-shrink:0; display:none;">
                     <span style="display:flex; flex-direction:column; min-width:0;">
                         <span style="font-size:12.5px; font-weight:700; color:#F1F5F9;">Fondo Horizontal</span>
@@ -903,8 +895,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796173703"></script>
-<script src="js/cms-servers.js?v=1796173703"></script>
+<script src="js/cms-core.js?v=1796174346"></script>
+<script src="js/cms-servers.js?v=1796174346"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -1061,7 +1053,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1796173703"></script>
+  <script src="js/cms-audit.js?v=1796174346"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1299,15 +1291,15 @@ if ("serviceWorker" in navigator) {
                 </div>
                 <input type="hidden" id="fPoster" value="">
             <input type="hidden" id="fBackdrop" value="">
-            <div class="form-full" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 12px;">
-                <button type="button" id="btnPickPoster" onclick="openTmdbImagePicker('poster')" class="btn-surface" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
+            <div class="form-full" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin:8px 0 12px;">
+                <button type="button" id="btnPickPoster" onclick="openTmdbImagePicker('poster')" class="btn-surface" style="min-width:0; width:100%; overflow:hidden; display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
                     <img id="thumbPickPoster" src="" alt="" style="width:30px; height:44px; object-fit:cover; border-radius:6px; background:#0A0B0E; border:1px solid #232730; flex-shrink:0; display:none;">
                     <span style="display:flex; flex-direction:column; min-width:0;">
                         <span style="font-size:12.5px; font-weight:700; color:#F1F5F9;">Póster Vertical</span>
                         <span id="lblPickPoster" style="font-size:11px; color:#38BDF8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Elegir póster</span>
                     </span>
                 </button>
-                <button type="button" id="btnPickBackdrop" onclick="openTmdbImagePicker('backdrop')" class="btn-surface" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
+                <button type="button" id="btnPickBackdrop" onclick="openTmdbImagePicker('backdrop')" class="btn-surface" style="min-width:0; width:100%; overflow:hidden; display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
                     <img id="thumbPickBackdrop" src="" alt="" style="width:48px; height:30px; object-fit:cover; border-radius:6px; background:#0A0B0E; border:1px solid #232730; flex-shrink:0; display:none;">
                     <span style="display:flex; flex-direction:column; min-width:0;">
                         <span style="font-size:12.5px; font-weight:700; color:#F1F5F9;">Fondo Horizontal</span>
@@ -1804,8 +1796,8 @@ if ("serviceWorker" in navigator) {
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796173703"></script>
-<script src="js/cms-servers.js?v=1796173703"></script>
+<script src="js/cms-core.js?v=1796174346"></script>
+<script src="js/cms-servers.js?v=1796174346"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -1962,7 +1954,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1796173703"></script>
+  <script src="js/cms-audit.js?v=1796174346"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -2064,10 +2056,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1796173703"></script>
+<script src="js/cms-monetization.js?v=1796174346"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1796173703"></script>
+<script src="js/cms-extractors.js?v=1796174346"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {

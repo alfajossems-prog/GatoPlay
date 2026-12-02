@@ -1824,12 +1824,6 @@ async function openTmdbImagePicker(mode) {
     if (!modal || !gridEl) return;
 
     // Asegurar que el modal flote siempre encima de cualquier pestaña (Agregar/Editar/Ajustes)
-    if (modal.parentElement !== document.body) {
-        document.body.appendChild(modal);
-    }
-    modal.style.position = "fixed";
-    modal.style.inset = "0";
-    modal.style.zIndex = "99999";
     modal.style.display = "flex";
 
     const targetId = _activeImagePickerMode === "poster" ? "fPoster" : "fBackdrop";
