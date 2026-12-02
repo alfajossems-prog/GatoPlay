@@ -27,7 +27,7 @@
     ];
 
     let genresCfgCache = {};
-    let genresCfgSha = null;
+    let genresCfgSha = "";
     let lastDisabledList = [];
 
     function normGenre(v) {
@@ -83,18 +83,15 @@
         setGenreStatus("Sincronizando con app_config.json...", false);
         try {
             const res = await ghGetFile(CONFIG_PATH);
-            genresCfgSha = res ? res.sha : null;
-            let cfg = {};
-            if (res && res.content) {
-                cfg = JSON.parse(atob(res.content.replace(/\n/g, "")));
-            }
-            genresCfgCache = (cfg && typeof cfg === "object") ? cfg : {};
-            const disabled = Array.isArray(genresCfgCache.disabled_genres) ? genresCfgCache.disabled_genres : [];
+            genresCfgSha = (res && res.sha) ? res.sha : "";
+            const cfg = (res && res.exists && res.data && typeof res.data === "object") ? res.data : {};
+            genresCfgCache = cfg;
+            const disabled = Array.isArray(cfg.disabled_genres) ? cfg.disabled_genres : [];
             renderGenreSwitches(disabled);
             setGenreStatus("Sincronizado con app_config.json", false);
-        } catch (_) {
+        } catch (e) {
             renderGenreSwitches(lastDisabledList);
-            setGenreStatus("Listos los 23 géneros de la app", false);
+            setGenreStatus("Error al leer config: " + (e.message || e), true);
         }
     };
 
@@ -106,10 +103,13 @@
         setGenreStatus("Guardando géneros en app_config.json...", false);
         try {
             const latest = await ghGetFile(CONFIG_PATH);
-            let latestCfg = genresCfgCache || {};
-            let sha = latest ? latest.sha : genresCfgSha;
-            if (latest && latest.content) {
-                latestCfg = JSON.parse(atob(latest.content.replace(/\n/g, "")));
+            let latestCfg = (genresCfgCache && typeof genresCfgCache === "object") ? Object.assign({}, genresCfgCache) : {};
+            let sha = genresCfgSha || "";
+            if (latest) {
+                if (latest.sha) sha = latest.sha;
+                if (latest.exists && latest.data && typeof latest.data === "object") {
+                    latestCfg = Object.assign({}, latest.data);
+                }
             }
 
             const disabledGenres = [];
