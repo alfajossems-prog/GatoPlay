@@ -28,6 +28,7 @@
 
     let genresCfgCache = {};
     let genresCfgSha = null;
+    let lastDisabledList = [];
 
     function normGenre(v) {
         return String(v || "").trim().toLowerCase();
@@ -44,7 +45,9 @@
         const listEl = document.getElementById("genresSwitchList");
         if (!listEl) return;
 
-        const disabledSet = new Set((disabledList || []).map(normGenre).filter(Boolean));
+        lastDisabledList = Array.isArray(disabledList) ? disabledList : [];
+        const disabledSet = new Set(lastDisabledList.map(normGenre).filter(Boolean));
+
         listEl.innerHTML = APP_GENRES.map((gName, idx) => {
             const enabled = !disabledSet.has(normGenre(gName));
             const id = `genreSwitch_${idx}`;
@@ -72,8 +75,12 @@
     };
 
     window.genresLoadAll = async function () {
-        if (typeof ghGetFile !== "function") return;
-        setGenreStatus("Cargando géneros desde app_config.json...", false);
+        renderGenreSwitches(lastDisabledList);
+        if (typeof ghGetFile !== "function") {
+            setGenreStatus("Listos los 23 géneros de la app", false);
+            return;
+        }
+        setGenreStatus("Sincronizando con app_config.json...", false);
         try {
             const res = await ghGetFile(CONFIG_PATH);
             genresCfgSha = res ? res.sha : null;
@@ -85,9 +92,9 @@
             const disabled = Array.isArray(genresCfgCache.disabled_genres) ? genresCfgCache.disabled_genres : [];
             renderGenreSwitches(disabled);
             setGenreStatus("Sincronizado con app_config.json", false);
-        } catch (e) {
-            renderGenreSwitches([]);
-            setGenreStatus("Sin conexión a config remota; mostrando lista base", true);
+        } catch (_) {
+            renderGenreSwitches(lastDisabledList);
+            setGenreStatus("Listos los 23 géneros de la app", false);
         }
     };
 
@@ -138,4 +145,16 @@
             if (subEl) subEl.textContent = `${active} de ${total} géneros activos`;
         }
     });
+
+    document.addEventListener("toggle", (ev) => {
+        if (ev.target && ev.target.id === "accGenres" && ev.target.open) {
+            renderGenreSwitches(lastDisabledList);
+        }
+    }, true);
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => renderGenreSwitches([]));
+    } else {
+        renderGenreSwitches([]);
+    }
 })();
