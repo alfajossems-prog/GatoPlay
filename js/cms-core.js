@@ -1814,6 +1814,28 @@ function applyManualPickedImage() {
     selectTmdbPickedImage(val);
 }
 
+window.selectTmdbPickerImage = function(url) {
+    const cleanUrl = String(url || "").trim();
+    if (!cleanUrl) return;
+    const isBackdrop = _activeImagePickerMode === "backdrop";
+    const inp = document.getElementById(isBackdrop ? "fBackdrop" : "fPoster");
+    if (inp) {
+        inp.value = cleanUrl;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const thumb = document.getElementById(isBackdrop ? "thumbPickBackdrop" : "thumbPickPoster");
+    const lbl = document.getElementById(isBackdrop ? "lblPickBackdrop" : "lblPickPoster");
+    if (thumb) { thumb.src = cleanUrl; thumb.style.display = "block"; }
+    if (lbl) lbl.textContent = "Seleccionado • Cambiar";
+    if (typeof closeTmdbImagePicker === "function") {
+        closeTmdbImagePicker();
+    } else {
+        const modal = document.getElementById("tmdbImagePickerModal");
+        if (modal) modal.style.display = "none";
+    }
+};
+
 async function openTmdbImagePicker(mode) {
     _activeImagePickerMode = mode === "backdrop" ? "backdrop" : "poster";
     const modal = document.getElementById("tmdbImagePickerModal");
@@ -1823,19 +1845,19 @@ async function openTmdbImagePicker(mode) {
     const manualEl = document.getElementById("tmdbPickerManualUrl");
     if (!modal || !gridEl) return;
 
-    // Asegurar que el modal flote siempre encima de cualquier pestaña (Agregar/Editar/Ajustes)
-    modal.style.display = "flex";
-
     const targetId = _activeImagePickerMode === "poster" ? "fPoster" : "fBackdrop";
     const currentUrl = (document.getElementById(targetId)?.value || "").trim();
     if (titleEl) titleEl.textContent = _activeImagePickerMode === "poster" ? "Elegir Póster Vertical" : "Elegir Fondo Horizontal (Backdrop)";
     if (manualEl) manualEl.value = currentUrl;
+
+    const cols = _activeImagePickerMode === "poster" ? 3 : 2;
+    const cardH = _activeImagePickerMode === "poster" ? 165 : 112;
+
     gridEl.innerHTML = "";
-    gridEl.style.display = "grid";
-    gridEl.style.gridTemplateColumns = _activeImagePickerMode === "poster" ? "repeat(3, minmax(0, 1fr))" : "repeat(2, minmax(0, 1fr))";
-    gridEl.style.gap = "10px";
-    gridEl.style.alignItems = "start";
+    gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    gridEl.style.gridAutoRows = `${cardH}px`;
     if (statusEl) statusEl.textContent = "Buscando imágenes disponibles en TMDB...";
+    modal.style.display = "flex";
 
     const apiKey = (localStorage.getItem("tmdb_api_key") || DEFAULT_TMDB_KEY || "").trim();
     const rawId = (document.getElementById("fId")?.value || "").trim();
@@ -1875,34 +1897,32 @@ async function openTmdbImagePicker(mode) {
         sortImgs(posters, "poster");
         sortImgs(backdrops, "backdrop");
 
-        // Mostrar primero el tipo principal y enseguida el otro (portadas en fondos y viceversa)
         const list = _activeImagePickerMode === "poster"
-            ? [...posters.slice(0, 24), ...backdrops.slice(0, 16)]
-            : [...backdrops.slice(0, 24), ...posters.slice(0, 16)];
+            ? [...posters.slice(0, 24), ...backdrops.slice(0, 20)]
+            : [...backdrops.slice(0, 24), ...posters.slice(0, 20)];
 
         if (!list.length) {
             if (statusEl) statusEl.textContent = "TMDB no tiene imágenes extra para este título. Puedes pegar una URL abajo.";
             return;
         }
 
-        if (statusEl) statusEl.textContent = `${list.length} imágenes disponibles (pósters y fondos) – toca una para seleccionarla`;
+        if (statusEl) statusEl.textContent = `${list.length} imágenes (${posters.length} pósters + ${backdrops.length} fondos) – toca una para seleccionarla`;
 
         gridEl.innerHTML = list.map(img => {
             const isP = img._kind === "poster";
             const size = isP ? "w500" : "w1280";
             const thumbSize = isP ? "w342" : "w780";
-            const aspect = _activeImagePickerMode === "poster" ? "2/3" : "16/9";
             const fullUrl = `https://image.tmdb.org/t/p/${size}${img.file_path}`;
             const previewUrl = `https://image.tmdb.org/t/p/${thumbSize}${img.file_path}`;
             const isSel = currentUrl === fullUrl || (currentUrl && currentUrl.endsWith(img.file_path));
             const tag = isP ? "Póster" : "Fondo";
             return `
-                <button type="button" onclick="selectTmdbPickerImage('${fullUrl}')"
-                    style="position:relative;display:block;width:100%;aspect-ratio:${aspect};padding:0;margin:0;border-radius:10px;overflow:hidden;border:2px solid ${isSel ? '#38BDF8' : 'rgba(255,255,255,0.12)'};background:#0B0E14;cursor:pointer;">
-                    <img src="${previewUrl}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
-                    <span style="position:absolute;bottom:4px;left:4px;background:rgba(10,11,14,0.78);color:#E2E8F0;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;">${tag}</span>
-                    ${isSel ? '<span style="position:absolute;top:5px;right:5px;background:#0E5A6F;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;">✓ Activa</span>' : ''}
-                </button>`;
+                <div role="button" tabindex="0" onclick="window.selectTmdbPickerImage('${fullUrl}')"
+                    style="position:relative;width:100%;height:${cardH}px;border-radius:10px;overflow:hidden;border:2px solid ${isSel ? '#38BDF8' : 'rgba(255,255,255,0.14)'};background:#0B0E14;cursor:pointer;box-sizing:border-box;">
+                    <img src="${previewUrl}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;">
+                    <span style="position:absolute;bottom:5px;left:5px;background:rgba(10,11,14,0.82);color:#E2E8F0;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;pointer-events:none;">${tag}</span>
+                    ${isSel ? '<span style="position:absolute;top:5px;right:5px;background:#0E5A6F;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;pointer-events:none;">✓ Activa</span>' : ''}
+                </div>`;
         }).join("");
     } catch (e) {
         if (statusEl) statusEl.textContent = "Error consultando TMDB: " + e.message;
