@@ -1823,14 +1823,25 @@ async function openTmdbImagePicker(mode) {
     const manualEl = document.getElementById("tmdbPickerManualUrl");
     if (!modal || !gridEl) return;
 
+    // Asegurar que el modal flote siempre encima de cualquier pestaña (Agregar/Editar/Ajustes)
+    if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+    modal.style.position = "fixed";
+    modal.style.inset = "0";
+    modal.style.zIndex = "99999";
+    modal.style.display = "flex";
+
     const targetId = _activeImagePickerMode === "poster" ? "fPoster" : "fBackdrop";
     const currentUrl = (document.getElementById(targetId)?.value || "").trim();
     if (titleEl) titleEl.textContent = _activeImagePickerMode === "poster" ? "Elegir Póster Vertical" : "Elegir Fondo Horizontal (Backdrop)";
     if (manualEl) manualEl.value = currentUrl;
     gridEl.innerHTML = "";
-    gridEl.style.gridTemplateColumns = _activeImagePickerMode === "poster" ? "repeat(3, 1fr)" : "repeat(2, 1fr)";
+    gridEl.style.display = "grid";
+    gridEl.style.gridTemplateColumns = _activeImagePickerMode === "poster" ? "repeat(3, minmax(0, 1fr))" : "repeat(2, minmax(0, 1fr))";
+    gridEl.style.gap = "10px";
+    gridEl.style.alignItems = "start";
     if (statusEl) statusEl.textContent = "Buscando imágenes disponibles en TMDB...";
-    modal.style.display = "flex";
 
     const apiKey = (localStorage.getItem("tmdb_api_key") || DEFAULT_TMDB_KEY || "").trim();
     const rawId = (document.getElementById("fId")?.value || "").trim();
@@ -1856,43 +1867,51 @@ async function openTmdbImagePicker(mode) {
 
         const iRes = await fetch(`https://api.themoviedb.org/3/${endpoint}/${tmdbId}/images?api_key=${encodeURIComponent(apiKey)}&include_image_language=es,en,null`);
         const iData = await iRes.json();
-        const list = _activeImagePickerMode === "poster" ? (iData.posters || []) : (iData.backdrops || []);
+
+        const posters = (iData.posters || []).map(x => ({ ...x, _kind: "poster" }));
+        const backdrops = (iData.backdrops || []).map(x => ({ ...x, _kind: "backdrop" }));
+
+        const sortImgs = (arr, kind) => arr.sort((a, b) => {
+            const rank = (x) => kind === "poster"
+                ? (x.iso_639_1 === "es" ? 300 : x.iso_639_1 === "en" ? 150 : 50) + Number(x.vote_average || 0) * 5
+                : (!x.iso_639_1 ? 300 : x.iso_639_1 === "es" ? 200 : 100) + Number(x.vote_average || 0) * 5;
+            return rank(b) - rank(a);
+        });
+
+        sortImgs(posters, "poster");
+        sortImgs(backdrops, "backdrop");
+
+        // Mostrar primero el tipo principal y enseguida el otro (portadas en fondos y viceversa)
+        const list = _activeImagePickerMode === "poster"
+            ? [...posters.slice(0, 24), ...backdrops.slice(0, 16)]
+            : [...backdrops.slice(0, 24), ...posters.slice(0, 16)];
 
         if (!list.length) {
             if (statusEl) statusEl.textContent = "TMDB no tiene imágenes extra para este título. Puedes pegar una URL abajo.";
             return;
         }
 
-        list.sort((a, b) => {
-            const rank = (x) => {
-                if (_activeImagePickerMode === "poster") {
-                    return (x.iso_639_1 === "es" ? 300 : x.iso_639_1 === "en" ? 150 : 50) + Number(x.vote_average || 0) * 5;
-                }
-                return (!x.iso_639_1 ? 300 : x.iso_639_1 === "es" ? 200 : 100) + Number(x.vote_average || 0) * 5;
-            };
-            return rank(b) - rank(a);
-        });
+        if (statusEl) statusEl.textContent = `${list.length} imágenes disponibles (pósters y fondos) – toca una para seleccionarla`;
 
-        const size = _activeImagePickerMode === "poster" ? "w500" : "w1280";
-        const thumbSize = _activeImagePickerMode === "poster" ? "w342" : "w780";
-        const aspect = _activeImagePickerMode === "poster" ? "2/3" : "16/9";
-
-        if (statusEl) statusEl.textContent = `${list.length} imágenes disponibles — toca una para seleccionarla`;
-
-        gridEl.innerHTML = list.slice(0, 30).map(img => {
+        gridEl.innerHTML = list.map(img => {
+            const isP = img._kind === "poster";
+            const size = isP ? "w500" : "w1280";
+            const thumbSize = isP ? "w342" : "w780";
+            const aspect = _activeImagePickerMode === "poster" ? "2/3" : "16/9";
             const fullUrl = `https://image.tmdb.org/t/p/${size}${img.file_path}`;
             const previewUrl = `https://image.tmdb.org/t/p/${thumbSize}${img.file_path}`;
             const isSel = currentUrl === fullUrl || (currentUrl && currentUrl.endsWith(img.file_path));
-            const langTag = img.iso_639_1 ? img.iso_639_1.toUpperCase() : "SIN TEXTO";
+            const tag = isP ? "Póster" : "Fondo";
             return `
-                <button type="button" onclick="selectTmdbPickedImage('${fullUrl}')" style="position:relative; padding:0; border:2px solid ${isSel ? "#38BDF8" : "#232730"}; border-radius:10px; overflow:hidden; background:#121418; cursor:pointer; aspect-ratio:${aspect};">
-                    <img src="${previewUrl}" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
-                    <span style="position:absolute; bottom:5px; left:5px; background:rgba(10,11,14,0.82); color:#E2E8F0; font-size:9.5px; font-weight:700; padding:2px 6px; border-radius:4px;">${langTag}</span>
-                    ${isSel ? '<span style="position:absolute; top:5px; right:5px; background:#0E5A6F; color:#fff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:99px; border:1px solid #38BDF8;">✓ Activa</span>' : ''}
+                <button type="button" onclick="selectTmdbPickerImage('${fullUrl}')"
+                    style="position:relative;display:block;width:100%;aspect-ratio:${aspect};padding:0;margin:0;border-radius:10px;overflow:hidden;border:2px solid ${isSel ? '#38BDF8' : 'rgba(255,255,255,0.12)'};background:#0B0E14;cursor:pointer;">
+                    <img src="${previewUrl}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
+                    <span style="position:absolute;bottom:4px;left:4px;background:rgba(10,11,14,0.78);color:#E2E8F0;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;">${tag}</span>
+                    ${isSel ? '<span style="position:absolute;top:5px;right:5px;background:#0E5A6F;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;">✓ Activa</span>' : ''}
                 </button>`;
         }).join("");
-    } catch (_) {
-        if (statusEl) statusEl.textContent = "Error al consultar TMDB. Revisa tu conexión.";
+    } catch (e) {
+        if (statusEl) statusEl.textContent = "Error consultando TMDB: " + e.message;
     }
 }
 
