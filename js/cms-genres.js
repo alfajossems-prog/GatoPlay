@@ -30,6 +30,52 @@
     let genresCfgSha = "";
     let lastDisabledList = [];
 
+    function getGhCreds() {
+        const token = (localStorage.getItem("gh_token") || "").trim();
+        const owner = (localStorage.getItem("gh_owner") || "alfajossems-prog").trim();
+        const repo = (localStorage.getItem("gh_repo") || "gatoplay-db").trim();
+        return { token, owner, repo };
+    }
+
+    async function ghReadJson(path) {
+        const { token, owner, repo } = getGhCreds();
+        if (!token) throw new Error("Falta gh_token en localStorage. Inicia sesión primero.");
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`, {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Accept": "application/vnd.github+json"
+            }
+        });
+        if (res.status === 404) return { exists: false, sha: "", data: {} };
+        if (!res.ok) throw new Error(`GitHub GET ${path} falló (HTTP ${res.status})`);
+        const json = await res.json();
+        const decoded = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ""))));
+        return { exists: true, sha: json.sha || "", data: JSON.parse(decoded) };
+    }
+
+    async function ghWriteJson(path, dataObj, sha, message) {
+        const { token, owner, repo } = getGhCreds();
+        if (!token) throw new Error("Falta gh_token en localStorage.");
+        const rawStr = JSON.stringify(dataObj, null, 2);
+        const b64 = btoa(unescape(encodeURIComponent(rawStr)));
+        const body = { message, content: b64 };
+        if (sha) body.sha = sha;
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+            method: "PUT",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Accept": "application/vnd.github+json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+            const errTxt = await res.text().catch(() => "");
+            throw new Error(`GitHub PUT ${path} falló (HTTP ${res.status}) ${errTxt.slice(0, 120)}`);
+        }
+        return await res.json();
+    }
+
     function normGenre(v) {
         return String(v || "").trim().toLowerCase();
     }
@@ -38,7 +84,7 @@
         const el = document.getElementById("genresSaveStatus");
         if (!el) return;
         el.textContent = msg || "";
-        el.style.color = isErr ? "#F87171" : "#94A3B8";
+        el.style.color = isErr ? "#F87171" : "#38D9A9";
     }
 
     function renderGenreSwitches(disabledList) {
@@ -71,22 +117,17 @@
         const active = enabled ? total : 0;
         const subEl = document.getElementById("accGenresSub");
         if (subEl) subEl.textContent = `${active} de ${total} géneros activos`;
-        setGenreStatus(enabled ? "Todos activados (falta guardar en nube)" : "Todos desactivados (falta guardar en nube)", false);
+        setGenreStatus(enabled ? "Todos activados (falta pulsar Guardar Géneros)" : "Todos desactivados (falta pulsar Guardar Géneros)", false);
     };
 
     window.genresLoadAll = async function () {
         renderGenreSwitches(lastDisabledList);
-        if (typeof ghGetFile !== "function") {
-            setGenreStatus("Listos los 23 géneros de la app", false);
-            return;
-        }
         setGenreStatus("Sincronizando con app_config.json...", false);
         try {
-            const res = await ghGetFile(CONFIG_PATH);
-            genresCfgSha = (res && res.sha) ? res.sha : "";
-            const cfg = (res && res.exists && res.data && typeof res.data === "object") ? res.data : {};
-            genresCfgCache = cfg;
-            const disabled = Array.isArray(cfg.disabled_genres) ? cfg.disabled_genres : [];
+            const res = await ghReadJson(CONFIG_PATH);
+            genresCfgSha = res.sha || "";
+            genresCfgCache = (res.data && typeof res.data === "object") ? res.data : {};
+            const disabled = Array.isArray(genresCfgCache.disabled_genres) ? genresCfgCache.disabled_genres : [];
             renderGenreSwitches(disabled);
             setGenreStatus("Sincronizado con app_config.json", false);
         } catch (e) {
@@ -96,21 +137,13 @@
     };
 
     window.genresSaveAll = async function () {
-        if (typeof ghGetFile !== "function" || typeof ghPutFile !== "function") {
-            setGenreStatus("GitHub API no disponible en esta sesión", true);
-            return;
-        }
         setGenreStatus("Guardando géneros en app_config.json...", false);
         try {
-            const latest = await ghGetFile(CONFIG_PATH);
-            let latestCfg = (genresCfgCache && typeof genresCfgCache === "object") ? Object.assign({}, genresCfgCache) : {};
-            let sha = genresCfgSha || "";
-            if (latest) {
-                if (latest.sha) sha = latest.sha;
-                if (latest.exists && latest.data && typeof latest.data === "object") {
-                    latestCfg = Object.assign({}, latest.data);
-                }
-            }
+            const latest = await ghReadJson(CONFIG_PATH);
+            const latestCfg = (latest && latest.data && typeof latest.data === "object")
+                ? Object.assign({}, latest.data)
+                : Object.assign({}, genresCfgCache || {});
+            const sha = (latest && latest.sha) ? latest.sha : genresCfgSha;
 
             const disabledGenres = [];
             document.querySelectorAll(".cms-genre-toggle").forEach((chk) => {
@@ -125,13 +158,13 @@
                 updated_at: new Date().toISOString()
             });
 
-            const putRes = await ghPutFile(CONFIG_PATH, payload, sha, "cms: actualizar géneros visibles en app");
+            const putRes = await ghWriteJson(CONFIG_PATH, payload, sha, "cms: actualizar géneros visibles en app");
             if (putRes && putRes.content && putRes.content.sha) {
                 genresCfgSha = putRes.content.sha;
             }
             genresCfgCache = payload;
             renderGenreSwitches(disabledGenres);
-            setGenreStatus(`Guardado (${APP_GENRES.length - disabledGenres.length} activos, ${disabledGenres.length} ocultos)`, false);
+            setGenreStatus(`✅ Guardado (${APP_GENRES.length - disabledGenres.length} activos, ${disabledGenres.length} ocultos)`, false);
         } catch (e) {
             setGenreStatus("Error al guardar: " + (e.message || e), true);
         }
@@ -148,7 +181,7 @@
 
     document.addEventListener("toggle", (ev) => {
         if (ev.target && ev.target.id === "accGenres" && ev.target.open) {
-            renderGenreSwitches(lastDisabledList);
+            window.genresLoadAll();
         }
     }, true);
 
