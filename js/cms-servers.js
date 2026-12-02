@@ -462,17 +462,32 @@ function getFileUploaderBadge(title) {
 
     // Poner la URL
     targetUrlInput.value = embedUrl;
-    targetUrlInput.dispatchEvent(new Event('input', { bubbles: true }));
-    targetUrlInput.dispatchEvent(new Event('change', { bubbles: true }));
+    targetUrlInput.dispatchEvent(new Event("input", { bubbles: true }));
+    targetUrlInput.dispatchEvent(new Event("change", { bubbles: true }));
 
-    // Buscar la caja del nombre del servidor dentro de la misma fila y rellenarla
-    const row = targetUrlInput.parentElement?.parentElement || targetUrlInput.parentElement;
+    // Seleccionar el servidor en el <select> nativo de la fila (sin pisar la caja de calidad 1080p)
+    const row = targetUrlInput.closest(".server-row, .srv-row, .link-row") || targetUrlInput.parentElement?.parentElement || targetUrlInput.parentElement;
     if (row) {
-      const rowInputs = Array.from(row.querySelectorAll('input[type="text"], input:not([type])')).filter(el => el !== targetUrlInput);
-      if (rowInputs.length > 0) {
-        rowInputs[0].value = srvName;
-        rowInputs[0].dispatchEvent(new Event('input', { bubbles: true }));
-        rowInputs[0].dispatchEvent(new Event('change', { bubbles: true }));
+      const sel = row.querySelector("select");
+      if (sel) {
+        const want = srvName.toLowerCase();
+        const keyLow = String(srvKey || "").toLowerCase();
+        const opt = Array.from(sel.options).find(o => {
+          const v = (o.value || "").toLowerCase();
+          const t = (o.textContent || "").toLowerCase();
+          return v === want || t === want || v.includes(keyLow) || t.includes(keyLow);
+        });
+        if (opt) {
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      } else {
+        const rowInputs = Array.from(row.querySelectorAll('input[type="text"], input:not([type])')).filter(el => el !== targetUrlInput);
+        if (rowInputs.length > 0 && !/^\d{3,4}p$/i.test(rowInputs[0].value.trim())) {
+          rowInputs[0].value = srvName;
+          rowInputs[0].dispatchEvent(new Event("input", { bubbles: true }));
+          rowInputs[0].dispatchEvent(new Event("change", { bubbles: true }));
+        }
       }
     }
     return true;

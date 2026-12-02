@@ -79,6 +79,8 @@
         document.getElementById("monCooldownMin").value = d.cooldown_min ?? 10;
         document.getElementById("monRewardedDownload").checked = !!d.rewarded_for_download;
         document.getElementById("monPremiumEnabled").checked = !!d.premium_enabled;
+        const pfaEl = document.getElementById("monPremiumForAll"); if (pfaEl) pfaEl.checked = !!d.premium_for_all;
+        window.__lastMonExtractors = d.extractors || null;
         document.getElementById("monPremiumPrice").value = d.premium_price_text || "$49 MXN / mes";
         document.getElementById("monPremiumUrl").value = d.premium_contact_url || "";
       }
@@ -109,8 +111,10 @@
         cooldown_min: Math.max(1, parseInt(document.getElementById("monCooldownMin").value, 10) || 10),
         rewarded_for_download: document.getElementById("monRewardedDownload").checked,
         premium_enabled: document.getElementById("monPremiumEnabled").checked,
+        premium_for_all: !!document.getElementById("monPremiumForAll")?.checked,
         premium_price_text: document.getElementById("monPremiumPrice").value.trim() || "$49 MXN / mes",
-        premium_contact_url: document.getElementById("monPremiumUrl").value.trim()
+        premium_contact_url: document.getElementById("monPremiumUrl").value.trim(),
+        ...(window.__lastMonExtractors ? { extractors: window.__lastMonExtractors } : {})
       };
       configSha = await ghPutFile(CONFIG_PATH, payload, configSha, "cms: actualizar app_config.json");
       setStatus("✓ Cambios guardados. Las apps se actualizarán al instante.");

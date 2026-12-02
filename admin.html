@@ -6,12 +6,12 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1796148203">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1796148203">
+  <link rel="stylesheet" href="css/cms-base.css?v=1796172919">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1796172919">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796148203">
-  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796148203">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796172919">
+  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796172919">
 
   <style id="gato-ui-ux-v2">
     .saved-item-row {
@@ -896,8 +896,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796148203"></script>
-<script src="js/cms-servers.js?v=1796148203"></script>
+<script src="js/cms-core.js?v=1796172919"></script>
+<script src="js/cms-servers.js?v=1796172919"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -1054,7 +1054,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1796148203"></script>
+  <script src="js/cms-audit.js?v=1796172919"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1119,6 +1119,907 @@ if ("serviceWorker" in navigator) {
       <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;">
         <input id="monPremiumEnabled" type="checkbox"> Encender sistema Premium en la app
       </label>
+<label for="cmsLoginUser">Usuario</label>
+            <input type="text" id="cmsLoginUser" class="cms-login-input" placeholder="Ingresa tu usuario" autocomplete="username" required>
+        </div>
+        <div class="cms-login-field">
+            <label for="cmsLoginPass">Contraseña</label>
+            <input type="password" id="cmsLoginPass" class="cms-login-input" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+        </div>
+<button type="submit" class="cms-login-btn">Iniciar Sesión</button>
+        <div id="cmsLoginErr" class="cms-login-err"></div>
+    </form>
+</div>
+
+
+
+
+    <aside class="cms-sidebar" aria-label="Navegación principal">
+    <a href="#catalogo" class="cms-sb-brand" onclick="cmsSwitchPage('catalogo', event)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>GATO <b>CMS</b></span>
+    </a>
+    <div class="cms-sb-group">Panel Principal</div>
+    <button type="button" class="cms-sb-item active" data-page="catalogo" onclick="cmsSwitchPage('catalogo')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Premium para todos (sin anuncios)</span>
+    </button>
+    <button type="button" class="cms-sb-item" data-page="agregar" onclick="cmsSwitchPage('agregar')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Agregar / Editor</span>
+    </button>
+    <button type="button" class="cms-sb-item" data-page="servers" onclick="cmsOpenServersTab()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+        <span>Servers</span>
+    </button>
+    <a href="dashboard.html" class="cms-sb-item" data-page="stats">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Estadísticas</span>
+    </a>
+    <button type="button" class="cms-sb-item" data-page="configuracion" onclick="cmsSwitchPage('configuracion')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+    </button>
+</aside>
+
+<header class="cms-topbar">
+    <div class="cms-topbar-inner">
+        <a href="#catalogo" class="cms-brand" onclick="cmsSwitchPage('catalogo', event)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>GATO <b>CMS</b></span>
+        </a>
+        <div id="cmsPageTitle" class="cms-page-title">Catálogo</div>
+        <div class="cms-topbar-actions">
+            <button type="button" id="btnCmsNotif" class="cms-icon-btn" onclick="openCmsNotifModal()" title="Notificaciones">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span id="cmsNotifBadge" class="cms-badge cms-badge-top" style="display:none;">0</span>
+            </button>
+            <button type="button" id="cmsThemeBtn" class="cms-icon-btn" onclick="window.gatoToggleTheme && window.gatoToggleTheme()" title="Cambiar tema">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<nav class="cms-bottom-dock" aria-label="Menú rápido">
+    <button type="button" class="cms-dock-item active" data-page="catalogo" onclick="cmsSwitchPage('catalogo')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Catálogo</span>
+    </button>
+    <button type="button" class="cms-dock-item" data-page="agregar" onclick="cmsSwitchPage('agregar')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Agregar</span>
+    </button>
+    <button type="button" class="cms-dock-item" data-page="servers" onclick="cmsOpenServersTab()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+        <span>Servers</span>
+    </button>
+    <a href="dashboard.html" class="cms-dock-item" data-page="stats">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Stats</span>
+    </a>
+    <button type="button" class="cms-dock-item" data-page="configuracion" onclick="cmsSwitchPage('configuracion')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+    </button>
+</nav>
+
+    <div class="admin-container">
+
+        
+            
+
+        <!-- 1. BUSCADOR EN VIVO TMDB (PRIORIDAD #1 PARA AGREGAR RÁPIDO) -->
+        <section id="page-agregar" class="cms-page"><div class="admin-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title">
+                    <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>Buscador en Vivo (TMDB Español)</span>
+                </div>
+                <button type="button" class="btn-surface" style="padding:5px 10px; font-size:11px;" onclick="openEmptyManualForm()">
+                    <svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Manual</span>
+                </button>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:0;">
+                <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+                    <select id="searchContentType" class="admin-input" style="max-width:135px; flex-shrink:0;" onchange="onTypeFilterChange(this.value)">
+                        <option value="movie">Película</option>
+                        <option value="series">Serie TV</option>
+                    </select>
+                    <div style="position:relative; flex:1;">
+                        <input type="search" id="tmdbQuery" name="tmdb_live_search" class="admin-input" style="padding-right:34px;" placeholder="Nombre o ID (Ej: Minions, tmdb_385687, 385687)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" oninput="onLiveTmdbInput(this.value)">
+                        <button type="button" id="tmdbClearBtn" onclick="clearTmdbSearch()" class="hidden" aria-label="Limpiar búsqueda" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-dim); font-size:18px; line-height:1; cursor:pointer; padding:2px 6px;">&times;</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tmdbSearchStatus" class="hidden" style="font-size:11.5px; color:var(--text-dim); margin-top:8px;">Buscando...</div>
+            <div id="tmdbResultsRow" class="tmdb-results hidden"></div>
+        </div>
+
+        <!-- 2. DATOS DEL CONTENIDO Y ENLACES (OCULTO HASTA QUE SE ELIJA UN TÍTULO) -->
+        <div class="admin-card hidden" id="formEditorCard" style="border-color: rgba(0, 194, 255, 0.45);">
+            <div class="admin-card-header">
+                <div class="admin-card-title">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span id="formHeaderTitle">Datos del Contenido y Enlaces</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span id="editStatusBadge" class="hero-type-pill hidden" style="margin-bottom:0;">YA EN CATÁLOGO</span>
+                    <button type="button" class="btn-icon-sq" onclick="closeFormEditor()" title="Cerrar formulario">
+                        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <span class="field-label">Tipo</span>
+                    <select id="fType" class="admin-input" onchange="switchFormMode(this.value)">
+                        <option value="movie">Película</option>
+                        <option value="series">Serie (Temporadas)</option>
+                    </select>
+                </div>
+                <div>
+                    <span class="field-label">ID Único</span>
+                    <div style="display:flex; align-items:center; gap:6px;"><input type="text" id="fId" style="flex:1; min-width:0;" class="admin-input" placeholder="tmdb_550" oninput="onFormIdInput(this.value)"><button type="button" id="btnCopyFid" onclick="copyFormId()" title="Copiar ID" class="btn-surface" style="flex-shrink:0; height:38px; padding:0 10px; display:flex; align-items:center; justify-content:center; gap:4px; font-size:12px;"><svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+                </div>
+                <div class="form-full">
+                    <span class="field-label">Título en Español</span>
+                    <input type="text" id="fTitle" class="admin-input" placeholder="Nombre de la película o serie">
+                </div>
+                <div>
+                    <span class="field-label">Año</span>
+                    <input type="text" id="fYear" class="admin-input" value="2026">
+                </div>
+                <div>
+                    <span class="field-label">Calidad</span>
+                    <input type="text" id="fQuality" class="admin-input" value="1080p">
+                </div>
+                <div>
+                    <span class="field-label">Idioma</span>
+                    <input type="text" id="fLang" class="admin-input" value="LATINO">
+                </div>
+                <div>
+                    <span class="field-label">Calificación</span>
+                    <input type="text" id="fRating" class="admin-input" value="8.5">
+                </div>
+                <div class="form-full">
+                    <span class="field-label">Géneros (separados por coma)</span>
+                    <input type="text" id="fGenres" class="admin-input" placeholder="Acción, Aventura, Estreno">
+                </div>
+                <input type="hidden" id="fPoster" value="">
+            <input type="hidden" id="fBackdrop" value="">
+            <div class="form-full" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 12px;">
+                <button type="button" id="btnPickPoster" onclick="openTmdbImagePicker('poster')" class="btn-surface" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
+                    <img id="thumbPickPoster" src="" alt="" style="width:30px; height:44px; object-fit:cover; border-radius:6px; background:#0A0B0E; border:1px solid #232730; flex-shrink:0; display:none;">
+                    <span style="display:flex; flex-direction:column; min-width:0;">
+                        <span style="font-size:12.5px; font-weight:700; color:#F1F5F9;">Póster Vertical</span>
+                        <span id="lblPickPoster" style="font-size:11px; color:#38BDF8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Elegir póster</span>
+                    </span>
+                </button>
+                <button type="button" id="btnPickBackdrop" onclick="openTmdbImagePicker('backdrop')" class="btn-surface" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #232730; border-radius:10px; text-align:left; background:#121418;">
+                    <img id="thumbPickBackdrop" src="" alt="" style="width:48px; height:30px; object-fit:cover; border-radius:6px; background:#0A0B0E; border:1px solid #232730; flex-shrink:0; display:none;">
+                    <span style="display:flex; flex-direction:column; min-width:0;">
+                        <span style="font-size:12.5px; font-weight:700; color:#F1F5F9;">Fondo Horizontal</span>
+                        <span id="lblPickBackdrop" style="font-size:11px; color:#38BDF8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Elegir fondo</span>
+                    </span>
+                </button>
+            </div>
+                <div class="form-full">
+                    <span class="field-label">Sinopsis</span>
+                    <textarea id="fSynopsis" rows="3" class="admin-input" placeholder="Descripción de la trama..."></textarea>
+                </div>
+                <div class="form-full" style="display:flex; align-items:center; gap:8px; padding-top:2px;">
+                    <input type="checkbox" id="fFeatured" style="width:17px; height:17px; accent-color:var(--brand-accent);">
+                    <label for="fFeatured" style="font-size:12.5px; font-weight:600;">Destacar en el Carrusel de Portada</label>
+                </div>
+            </div>
+
+            <!-- ENLACES PARA PELÍCULA -->
+            <div id="adminMovieServers" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-glass);">
+                <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+  <div style="display:flex; align-items:center; gap:8px; color:#E2E8F0; font-size:13.5px; font-weight:700;">
+    <svg class="ico" style="width:16px;height:16px;color:#14748E;" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    <span>Enlaces de Video / Servidores</span>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <button type="button" id="btnOpenMultiServer" onclick="openMultiServerModal()" style="display:flex; align-items:center; justify-content:center; gap:7px; padding:10px 12px; border-radius:10px; background:#0E5A6F; border:1px solid #14748E; color:#fff; font-size:12.5px; font-weight:700; cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg><span>Servers</span></button>
+    <button type="button" onclick="addServerInputRow('', '')" style="display:flex; align-items:center; justify-content:center; gap:7px; padding:10px 12px; border-radius:10px; background:#121418; border:1px solid #2A303C; color:#E2E8F0; font-size:12.5px; font-weight:600; cursor:pointer;">
+      <span>＋</span><span>Enlace manual</span>
+    </button>
+  </div>
+</div>
+                <div id="dynamicServersContainer"></div>
+            </div>
+
+            <!-- TEMPORADAS Y CAPÍTULOS PARA SERIE -->
+            <div id="adminSeriesEpisodes" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-glass);">
+                <span style="font-size:13px; font-weight:800; color:var(--brand-accent); display:block; margin-bottom:10px;">Temporadas y Capítulos</span>
+                <div class="form-grid">
+                    <div>
+                        <span class="field-label">Temporada</span>
+                        <input type="number" id="epSeasonNum" class="admin-input" value="1">
+                    </div>
+                    <div>
+                        <span class="field-label">Capítulo</span>
+                        <input type="number" id="epNum" class="admin-input" value="1">
+                    </div>
+                    <div class="form-full">
+                        <span class="field-label">Título del Capítulo</span>
+                        <input type="text" id="epTitle" class="admin-input" placeholder="Ej: Episodio 1">
+                    </div>
+                    <div class="form-full">
+                        <span class="field-label">Enlace de Video (Streamtape / MP4)</span>
+                        <input type="text" id="epServerUrl" class="admin-input" placeholder="https://streamtape.com/e/... o .mp4">
+                    </div>
+                    <div class="form-full">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                            <span class="field-label" style="margin:0;">Subtítulo del Capítulo (.vtt / .srt)</span>
+                            <button type="button" id="btnAutoEpSub" onclick="buscarSubtituloCapituloForm()" style="background:#0E5A6F; color:#fff; border:1px solid #14748E; border-radius:7px; padding:4px 10px; font-size:11.5px; font-weight:600; cursor:pointer;">Buscar auto</button>
+                        </div>
+                        <input type="text" id="epSubtitleUrl" class="admin-input" placeholder="https://... (.vtt o .srt) — opcional">
+                    </div>
+                </div>
+                <button id="btnAddEpDraft" type="button" class="btn-surface" style="width:100%;" onclick="addEpisodeToDraft()">
+                    <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span id="epSubmitLabel">Añadir Capítulo</span>
+                </button>
+                <div id="draftEpisodesPreview" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+                <div id="movieSubtitleBox" style="width:100%; box-sizing:border-box; margin:14px 0 14px; padding:12px; background:#121418; border:1px solid #232730; border-radius:10px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+    <label for="fSubtitle" style="font-size:13px; font-weight:600; color:#E2E8F0;">Subtítulos de la Película (.vtt / .srt)</label>
+    <div style="display:flex; align-items:center; gap:6px;"><button type="button" id="btnOpenSubModal" class="sub-icon-search-btn" title="Buscar subtítulos manualmente" onclick="openSubSearchModal()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button><button type="button" onclick="buscarSubtituloWyzie()" style="background:#0E5A6F; color:#fff; border:1px solid #14748E; border-radius:8px; padding:5px 10px; font-size:12px; cursor:pointer;">Buscar automático</button></div>
+  </div>
+  <input id="fSubtitle" type="text" placeholder="https://... (.vtt o .srt) — opcional" style="width:100%; box-sizing:border-box; padding:9px 10px; border-radius:8px; border:1px solid #2A303C; background:#0A0B0E; color:#F1F5F9; font-size:13px;">
+<div id="subVerifiedMeta"></div>
+  <div id="subStatusMsg" style="font-size:11.5px; color:#8A94A6; margin-top:5px;"></div>
+</div>
+        <button id="btnSubmitCatalog" class="btn-cyan" style="width:100%; padding:13px; font-size:13.5px;" onclick="saveItemToCatalog()">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span id="btnSubmitText">SUBIR Y PUBLICAR EN EL CATÁLOGO</span>
+                </button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-surface" style="flex:1;" onclick="closeFormEditor()">Cancelar</button>
+                    <button type="button" id="btnDeleteFromForm" class="btn-danger hidden" style="flex:1;" onclick="openDeleteConfirmModal()">
+                        <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <span>Eliminar Título</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. CONTENIDO GUARDADO EN TU NUBE (CON BUSCADOR PROPIO EN VIVO) -->
+        </section>
+<section id="page-catalogo" class="cms-page active"><div class="admin-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <span>Contenido Guardado (<span id="catalogCount">0</span>)</span>
+                </div>
+            </div>
+
+            <!-- BUSCADOR EN VIVO DEL CONTENIDO GUARDADO -->
+            <div style="margin-bottom:12px; position:relative;">
+                <input type="text" id="savedCatalogSearch" class="admin-input" placeholder="Filtrar en tu catálogo guardado por título o año..." oninput="renderAdminList()">
+            </div>
+
+            <div id="adminCatalogList" class="episodes-list"></div>
+        </div>
+
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- MODAL 1: GESTIÓN DE CLAVES API (GITHUB TOKEN + TMDB KEY)             -->
+    <!-- ==================================================================== -->
+    </section>
+
+<section id="page-configuracion" class="cms-page">
+    <details id="accMon" class="cms-acc cms-acc-tile">
+        <summary class="cms-acc-head cms-tile-head">
+            <div class="cms-tile-left">
+                <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                <div><b>Monetización y Premium</b><small>Anuncios Start.io y licencias</small></div>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div id="accMonBody" class="cms-acc-body cms-acc-flat">
+            <div style="font-size:12.5px;color:#94A3B8;padding:4px 0;">Cargando Monetización...</div>
+        </div>
+    </details>
+
+    <details id="accExt" class="cms-acc cms-acc-tile">
+        <summary class="cms-acc-head cms-tile-head">
+            <div class="cms-tile-left">
+                <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                <div><b>Extractores Activos</b><small>Streamtape, Dood, Vimeos, Filemoon</small></div>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div id="accExtBody" class="cms-acc-body cms-acc-flat">
+            <div style="font-size:12.5px;color:#94A3B8;padding:4px 0;">Cargando Extractores...</div>
+        </div>
+    </details>
+
+    <details id="accHero" class="cms-acc cms-acc-tile">
+        <summary class="cms-acc-head cms-tile-head">
+            <div class="cms-tile-left">
+                <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+                <div><b>Portada / Hero</b><small>Carrusel principal de la app</small></div>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body cms-acc-flat">
+            <div id="heroSettingsModal" class="cms-inline-modal">
+        <div class="admin-modal-box" onclick="event.stopPropagation()">
+            <div class="admin-card-header">
+                <div class="admin-card-title">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+                    <span>Portada y Conexión APK</span>
+                </div>
+                <button type="button" class="btn-icon-sq" onclick="closeHeroSettingsModal()">
+                    <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <span class="field-label">URL API en Vivo para tu APK Gato Play</span>
+                <input type="text" id="liveApkUrlField" class="admin-input" readonly style="margin-bottom:8px; color:var(--brand-accent);">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-cyan" style="flex:1;" onclick="copyLiveApiUrl()">Copiar URL APK</button>
+                    <button type="button" class="btn-surface" onclick="copyRawJsonForApk()">Copiar JSON</button>
+                    <button type="button" class="btn-surface" onclick="downloadJsonFile()">Descargar</button>
+                </div>
+                <p id="copyFeedback" style="font-size:11.5px; color:var(--match-green); margin-top:6px;"></p>
+            </div>
+
+            <div style="padding-top:14px; border-top:1px solid var(--border-glass);">
+                <span class="field-label" style="margin-bottom:8px;">Configuración del Carrusel de Portada</span>
+                <div class="form-grid">
+                    <div>
+                        <span class="field-label">Orden de Portada</span>
+                        <select id="cfgHeroMode" class="admin-input">
+                            <option value="recent">Recién Agregadas</option>
+                            <option value="premiere">Películas de Estreno</option>
+                            <option value="featured">Destacadas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <span class="field-label">Cantidad</span>
+                        <select id="cfgHeroCount" class="admin-input">
+                            <option value="1">1 Portada</option>
+                            <option value="3">3 Portadas</option>
+                            <option value="5" selected>5 Portadas</option>
+                            <option value="7">7 Portadas</option>
+                            <option value="10">10 Portadas</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin:10px 0 12px 0;">
+                                <span class="field-label">Año de Estreno (para Películas de Estreno)</span>
+                                <select id="cfgHeroYear" class="admin-input">
+                                    <option value="current">Año en curso (Automático)</option>
+                                    <option value="2026">2026</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2024">2024</option>
+                                    <option value="2023">2023</option>
+                                    <option value="2022">2022</option>
+                                    <option value="2021">2021</option>
+                                    <option value="2020">2020</option>
+                                </select>
+                            </div>
+                            <button type="button" id="btnSaveHeroCfg" class="btn-cyan" style="width:100%;" onclick="saveHeroConfig()">Guardar Configuración de Portada</button>
+                            <p id="heroSaveFeedback" style="font-size:12px; margin-top:8px; min-height:16px; color:#38BDF8;"></p>
+            </div>
+        </div>
+    </div>
+        </div>
+    </details>
+
+    <details id="accKeys" class="cms-acc cms-acc-tile">
+        <summary id="btnManageKeys" class="cms-acc-head cms-tile-head">
+            <div class="cms-tile-left">
+                <div class="cms-cfg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+                <div><b>Claves API <span id="btnManageKeysLabel" class="cms-key-pill">Editar</span></b><small>GitHub Token y TMDB</small></div>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body cms-acc-flat">
+            <div id="apiKeysModal" class="cms-inline-modal">
+        <div class="admin-modal-box" onclick="event.stopPropagation()">
+            <div class="admin-card-header">
+                <div class="admin-card-title">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                    <span>Configurar Claves API (Cloud & TMDB)</span>
+                </div>
+                <button type="button" class="btn-icon-sq" onclick="closeApiKeysModal()">
+                    <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                    <span class="field-label">Clave API de TMDB (v3)</span>
+                    <input type="text" id="modalTmdbKey" class="admin-input" placeholder="Ej: a62e8cfd975bb03190263788e2ba9a89">
+                </div>
+                <div>
+                    <span class="field-label">GitHub Personal Access Token (ghp_...)</span>
+                    <input type="password" id="modalGhToken" class="admin-input" placeholder="Pega tu Token de GitHub para publicar en la nube">
+                </div>
+                <div class="form-grid" style="margin-bottom:0;">
+                    <div>
+                        <span class="field-label">Usuario GitHub</span>
+                        <input type="text" id="modalGhOwner" class="admin-input" placeholder="alfajossems-prog">
+                    </div>
+                    <div>
+                        <span class="field-label">Repositorio GitHub</span>
+                        <input type="text" id="modalGhRepo" class="admin-input" placeholder="GatoPlay">
+                    </div>
+                </div>
+                <button type="button" class="btn-cyan" style="width:100%; padding:12px;" onclick="saveAllApiKeys()">
+                    <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Guardar Claves y Conectar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+        </div>
+    </details>
+
+    <details class="cms-acc">
+        <summary class="cms-acc-head">
+            <div class="cms-acc-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Lanzar Actualización de App</span>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body cms-acc-flat">
+            <section id="gatoUpdaterPanel" style="max-width:960px;margin:24px auto;padding:20px;background:#121418;border:1px solid #232730;border-radius:14px;color:#F1F5F9;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+    
+    <span id="guCurrentBadge" style="font-size:12px;padding:4px 10px;border-radius:999px;background:#0E5A6F;color:#E0F2FE;">Cargando versión...</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px;">
+    <div>
+      <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">versionCode (número entero)</label>
+      <input id="guVersionCode" type="number" min="1" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
+    </div>
+    <div>
+      <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">versionName (ej. 1.0.2)</label>
+      <input id="guVersionName" type="text" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
+    </div>
+  </div>
+  <div style="margin-bottom:12px;">
+    <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">URL del APK (GitHub Releases)</label>
+    <input id="guApkUrl" type="url" value="https://github.com/alfajossems-prog/GatoPlay/releases/latest/download/GatoPlay_Hibrido.apk" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" />
+  </div>
+  <div style="margin-bottom:12px;">
+    <label style="display:block;font-size:12px;color:#94A3B8;margin-bottom:4px;">Novedades (Changelog que verán los usuarios)</label>
+    <textarea id="guChangelog" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;" placeholder="Ej. Mejoras en el buscador y corrección de errores."></textarea>
+  </div>
+  <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#CBD5E1;margin-bottom:16px;cursor:pointer;">
+    <input id="guForce" type="checkbox" /> Actualización obligatoria (bloquea el botón "Más tarde")
+  </label>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <button id="guPublishBtn" type="button" style="padding:11px 22px;border:none;border-radius:10px;background:#14748E;color:#fff;font-weight:700;cursor:pointer;">Lanzar Actualización</button>
+    <span id="guStatus" style="font-size:13px;color:#94A3B8;"></span>
+  </div>
+</section>
+        </div>
+    </details>
+
+    <details class="cms-acc">
+        <summary class="cms-acc-head">
+            <div class="cms-acc-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Sistema y Sesión</span>
+            </div>
+            <svg class="cms-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="cms-acc-body">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <div class="cms-dd-status-pills">
+                    <span class="status-indicator"><span id="ghDot" class="status-dot"></span><span id="ghStatusText">GitHub Cloud</span></span>
+                    <span class="status-indicator"><span id="tmdbDot" class="status-dot"></span><span id="tmdbStatusText">TMDB API</span></span>
+                </div>
+                <button type="button" id="btnCmsLogout" class="btn-danger" style="padding:9px 16px;" onclick="logoutGatoCms()">Cerrar sesión</button>
+            </div>
+        </div>
+    </details>
+</section>
+
+
+
+    <!-- ==================================================================== -->
+    <!-- MODAL 2: CONFIGURACIÓN DE PORTADA Y ENLACE PARA APK                  -->
+    <!-- ==================================================================== -->
+    
+
+    
+
+
+
+
+<!-- BARRA FLOTANTE DE TITULO EN EDICION -->
+<div id="editingStickyBar" aria-hidden="true">
+    <img id="editingStickyPoster" src="" alt="Portada">
+    <div class="sticky-meta">
+        <div class="sticky-kicker">Editando título</div>
+        <div id="editingStickyTitle">Sin título</div>
+    </div>
+    <button type="button" id="editingStickyTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+</div>
+
+<!-- MODAL CONFIRMAR ELIMINACION -->
+<div id="deleteConfirmModal" role="dialog" aria-modal="true">
+    <div class="del-modal-card">
+        <h4 class="del-modal-title">¿Eliminar este título?</h4>
+        <p class="del-modal-desc">Se borrará <strong id="delModalItemName" style="color:#f1f5f9;"></strong> del catálogo en la nube. Esta acción no se puede deshacer.</p>
+        <div class="del-modal-actions">
+            <button type="button" class="btn-surface" style="flex:1;" onclick="closeDeleteConfirmModal()">Cancelar</button>
+            <button type="button" class="btn-danger" style="flex:1;" onclick="confirmDeleteCurrentTitle()">Sí, eliminar</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL BUSCADOR MANUAL DE SUBTITULOS -->
+<div id="subSearchModal" role="dialog" aria-modal="true">
+    <div class="sub-modal-box">
+        <div class="sub-modal-head">
+            <h4>Buscar Subtítulos (Español)</h4>
+            <button type="button" class="sub-modal-close" onclick="closeSubSearchModal()">✕</button>
+        </div>
+        <div class="sub-modal-body">
+            <div class="sub-search-bar">
+                <input type="text" id="subModalQuery" class="admin-input" placeholder="Nombre de la película..." onkeydown="if(event.key==='Enter'){event.preventDefault();runSubModalTmdbSearch();}">
+                <button type="button" class="sub-pick-btn" onclick="runSubModalTmdbSearch()">Buscar</button>
+            </div>
+            <div id="subModalStatus" style="font-size:12px; color:#94a3b8;">Escribe el nombre para elegir la película exacta y sus subtítulos.</div>
+            <div id="subModalResults" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL NOTIFICACIONES DE REPORTES -->
+<div id="cmsNotifModal" onclick="if(event.target===this) closeCmsNotifModal()" style="display:none; position:fixed; inset:0; z-index:99995; background:rgba(0,0,0,0.78); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:520px; max-height:82vh; overflow-y:auto; background:#121418; border:1px solid #232730; border-radius:16px; padding:18px; color:#F8FAFC;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+            <h3 style="margin:0; font-size:16px;">&#128276; Reportes de usuarios</h3>
+            <div style="display:flex; gap:8px;">
+                <button type="button" onclick="loadCmsReports(true)" style="background:#1A1E26; color:#E2E8F0; border:1px solid #232730; border-radius:8px; padding:5px 10px; font-size:12px; cursor:pointer;">Actualizar</button>
+                <button type="button" onclick="closeCmsNotifModal()" style="background:#1A1E26; color:#94A3B8; border:1px solid #232730; border-radius:8px; padding:5px 10px; font-size:12px; cursor:pointer;">Cerrar</button>
+            </div>
+        </div>
+        <div id="cmsNotifList" style="display:flex; flex-direction:column; gap:10px;">
+            <p style="color:#94A3B8; font-size:13px;">Cargando reportes...</p>
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- ========== PANEL MULTI-SERVIDOR (CLOUDFLARE WORKER) ========== -->
+
+
+
+
+<div id="gatoMultiServerModal">
+  <div class="ms-header">
+    <div class="ms-brand">
+      <div class="ms-logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
+      </div>
+      <div style="min-width:0;">
+        <div class="ms-title">Servers</div>
+        <div id="msConnStatus" class="ms-sub">Conectando...</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="ms-icon-btn" id="msThemeBtn" onclick="gatoToggleTheme()" title="Modo Claro / Oscuro"></button>
+      <button type="button" class="ms-icon-btn" onclick="msToggleSettings()" title="Ajustes">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button type="button" class="ms-icon-btn" onclick="msCloseModal()" title="Cerrar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="msSettingsBox" style="display:none; padding:10px 14px; background:var(--gt-surface-2); border-bottom:1px solid var(--gt-border);">
+    <div style="max-width:960px; margin:0 auto; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input id="msPassInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="ms-input" placeholder="Contraseña maestra del Worker..." style="-webkit-text-security:disc;flex:1;min-width:180px;">
+      <button type="button" class="ms-btn ms-btn-primary" onclick="msSavePass()">Guardar y Conectar</button>
+    </div>
+  </div>
+  <div class="ms-body">
+    <div class="ms-tabs">
+      <button type="button" id="msTabFiles" class="ms-tab active" onclick="msSwitchTab('files')">Mis Archivos</button>
+      <button type="button" id="msTabRemote" class="ms-tab" onclick="msSwitchTab('remote')">Carga Remota</button>
+      <button type="button" id="msTabUpload" class="ms-tab" onclick="msSwitchTab('upload')">Subir Archivo</button>
+    </div>
+    <div id="msPaneFiles">
+      <div id="msFilterBar" class="ms-filters-wrap"></div>
+      <div class="ms-search-row">
+        <input id="msSearchInput" type="text" class="ms-input" placeholder="Filtrar por nombre..." oninput="msRenderFiles()">
+        <button type="button" class="ms-btn ms-btn-primary" onclick="msLoadFiles()" title="Recargar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
+      <div id="msFilesList" class="ms-grid-cards"></div>
+    </div>
+    <div id="msPaneRemote" style="display:none;">
+      <div class="ms-card">
+        <div class="ms-card-title">Enviar URL remota a uno o varios servidores</div>
+        <input id="msRemoteUrl" type="url" class="ms-input" placeholder="https://... (enlace directo .mp4, VOE, Streamtape, etc.)">
+          <input id="msRemoteName" type="text" placeholder="Nombre del archivo (opcional, ej: La Odisea 2026)" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid #232730;background:#0A0B0E;color:#E8ECF2;font-size:13px;" />
+        <div id="msRemoteTargets" class="ms-pills-row"></div>
+        <button type="button" id="msRemoteSendBtn" class="ms-btn ms-btn-primary" style="padding:11px;" onclick="msSendRemote()">Iniciar Carga Remota</button>
+        <div id="msRemoteResult" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+    <div id="msPaneUpload" style="display:none;">
+      <div class="ms-card">
+        <div class="ms-card-title">Subir video desde tu dispositivo</div>
+        <select id="msUploadServer" class="ms-input"></select>
+        <input id="msUploadFile" type="file" accept="video/*" class="ms-input">
+        <input id="msUploadName" type="text" class="ms-input" placeholder="Nombre del archivo (ej. Pelicula 2026.mp4)" autocomplete="off">
+        <div id="msUploadProgressBox" style="display:none; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+            <span id="msUpPct">0%</span>
+            <span id="msUpSpeed" style="color:var(--gt-muted);">0 MB/s</span>
+          </div>
+          <div class="ms-progress-track"><div id="msUpBar" class="ms-progress-fill"></div></div>
+          <div id="msUpDetail" style="font-size:11.5px; color:var(--gt-muted);">Preparando...</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="msUploadBtn" class="ms-btn ms-btn-primary" style="flex:1; padding:11px;" onclick="msStartUpload()">Subir Video</button>
+          <button type="button" id="msUploadCancelBtn" class="ms-btn" style="display:none;" onclick="msCancelUpload()">Cancelar</button>
+        </div>
+        <div id="msUploadStatus" style="font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+  <div id="msQueueTray">
+    <div style="max-width:960px; margin:0 auto;">
+      <div class="ms-tray-head" onclick="msToggleTray()">
+        <span id="msTrayTitle">Transferencias en curso (0)</span>
+        
+      </div>
+      
+    </div>
+  </div>
+</div>
+<script src="js/cms-core.js?v=1796172919"></script>
+<script src="js/cms-servers.js?v=1796172919"></script>
+
+
+<!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
+
+<script>
+(function(){
+  const REPO = "alfajossems-prog/GatoPlay";
+  const FILE = "version.json";
+  let currentSha = null;
+
+  function findGhToken() {
+    for (let i = 0; i < localStorage.length; i++) {
+      const val = String(localStorage.getItem(localStorage.key(i)) || "").trim();
+      if (val.startsWith("ghp_") || val.startsWith("github_pat_")) return val;
+    }
+    const inp = document.querySelector("input[id*='token' i], input[id*='gh' i], input[placeholder*='ghp_' i]");
+    return inp ? inp.value.trim() : "";
+  }
+
+  async function loadCurrentVersion() {
+    const badge = document.getElementById("guCurrentBadge");
+    try {
+      const r = await fetch("https://alfajossems-prog.github.io/GatoPlay/version.json?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error();
+      const d = await r.json();
+      document.getElementById("guVersionCode").value = d.versionCode || 1;
+      document.getElementById("guVersionName").value = d.versionName || "1.0.0";
+      document.getElementById("guApkUrl").value = d.apkUrl || "https://github.com/alfajossems-prog/GatoPlay/releases/latest/download/GatoPlay_Hibrido.apk";
+      document.getElementById("guChangelog").value = d.changelog || "";
+      document.getElementById("guForce").checked = Boolean(d.forceUpdate);
+      badge.textContent = "Activa: v" + (d.versionName || "1.0.0") + " (código " + (d.versionCode || 1) + ")";
+    } catch (_) {
+      badge.textContent = "Sin version.json publicado";
+    }
+  }
+
+  document.getElementById("guPublishBtn").addEventListener("click", async () => {
+    const status = document.getElementById("guStatus");
+    const token = findGhToken();
+    if (!token) {
+      status.style.color = "#F87171";
+      status.textContent = "❌ Configura primero tu token de GitHub en Gato CMS.";
+      return;
+    }
+    const payload = {
+      versionCode: parseInt(document.getElementById("guVersionCode").value, 10) || 1,
+      versionName: document.getElementById("guVersionName").value.trim() || "1.0.0",
+      changelog: document.getElementById("guChangelog").value.trim() || "Mejoras y correcciones.",
+      apkUrl: document.getElementById("guApkUrl").value.trim(),
+      forceUpdate: document.getElementById("guForce").checked
+    };
+
+    status.style.color = "#38BDF8";
+    status.textContent = "Publicando version.json en GitHub...";
+    try {
+      const getR = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`, {
+        headers: { Authorization: `token ${token}`, Accept: "application/vnd.github+json" }
+      });
+      if (getR.ok) {
+        const meta = await getR.json();
+        currentSha = meta.sha;
+      }
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+      const putR = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `token ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Release Gato Play v${payload.versionName} (${payload.versionCode})`,
+          content: b64,
+          sha: currentSha || undefined
+        })
+      });
+      if (!putR.ok) throw new Error("GitHub respondió " + putR.status);
+      status.style.color = "#4ADE80";
+      status.textContent = "✅ ¡Actualización lanzada! En ~30s les saldrá a todos en Gato Play.";
+      document.getElementById("guCurrentBadge").textContent = "Activa: v" + payload.versionName + " (código " + payload.versionCode + ")";
+    } catch (e) {
+      status.style.color = "#F87171";
+      status.textContent = "❌ Error: " + e.message;
+    }
+  });
+
+  loadCurrentVersion();
+
+    window.addEventListener("load", function() {
+        setTimeout(function() {
+            var cnt = document.getElementById("catalogCount");
+            var list = document.getElementById("adminCatalogList");
+            if (cnt && cnt.textContent.trim() === "0" && list && !list.children.length && typeof window.loadCatalogAdmin === "function") {
+                Promise.resolve(window.loadCatalogAdmin()).catch(function(err) {
+                    list.innerHTML = '<div style="padding:14px;color:#f87171;font-size:13px;">Error al cargar catálogo: ' + (err && err.message ? err.message : err) + '</div>';
+                });
+            }
+        }, 600);
+    });
+
+    // Montar contenido inline al abrir cada acordeón de Ajustes
+    function mountModalInline(modalSelectors, targetId, openFn) {
+        var target = document.getElementById(targetId);
+        if (!target) return;
+        var beforeCount = document.body.children.length;
+        if (typeof openFn === "function") openFn();
+        setTimeout(function() {
+            var m = null;
+            for (var i = 0; i < modalSelectors.length; i++) {
+                var el = document.querySelector(modalSelectors[i]);
+                if (el) { m = el; break; }
+            }
+            // Fallback: si openFn() inyectó un overlay nuevo al final del body
+            if (!m && document.body.children.length > beforeCount) {
+                m = document.body.lastElementChild;
+            }
+            if (m && !target.contains(m)) {
+                m.classList.add("cms-inline-modal");
+                m.classList.remove("hidden");
+                m.style.cssText = "position:static !important; inset:auto !important; background:transparent !important; backdrop-filter:none !important; padding:0 !important; display:block !important; width:100% !important; height:auto !important; z-index:auto !important;";
+                // Ocultar botón X de cierre si existe dentro del modal montado
+                m.querySelectorAll("button").forEach(function(b) {
+                    var t = (b.textContent || "").trim();
+                    if (t === "×" || t === "✕" || t === "X") b.style.display = "none";
+                });
+                target.innerHTML = "";
+                target.appendChild(m);
+            }
+        }, 80);
+    }
+
+    var accMon = document.getElementById("accMon");
+    if (accMon) accMon.addEventListener("toggle", function() {
+        if (accMon.open) mountModalInline(['#monModal', '#monetizationModal'], "accMonBody", window.openMonModal);
+    });
+    var accExt = document.getElementById("accExt");
+    if (accExt) accExt.addEventListener("toggle", function() {
+        if (accExt.open) mountModalInline(['#extractors-modal', '#extractorsModal', '#extModal'], "accExtBody", window.openExtractorsModal);
+    });
+    var accHero = document.getElementById("accHero");
+    if (accHero) accHero.addEventListener("toggle", function() {
+        if (accHero.open && typeof window.openHeroSettingsModal === "function") window.openHeroSettingsModal();
+    });
+    var accKeys = document.getElementById("accKeys");
+    if (accKeys) accKeys.addEventListener("toggle", function() {
+        if (accKeys.open && typeof window.openApiKeysModal === "function") window.openApiKeysModal();
+    });
+})();
+</script>
+<!-- === FIN MÓDULO AUTO-ACTUALIZACIÓN === -->
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+  <script src="js/cms-audit.js?v=1796172919"></script>
+<!-- GATO_MONETIZATION_START -->
+
+
+<div id="monModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);overflow-y:auto;padding:18px;">
+  <div style="max-width:680px;margin:20px auto;background:#121418;border:1px solid #232730;border-radius:14px;padding:20px;color:#e9ecef;font-family:system-ui,-apple-system,sans-serif;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #232730;padding-bottom:12px;margin-bottom:16px;">
+      <h2 style="margin:0;font-size:18px;color:#fff;">💰 Monetización (Unity Ads + Premium)</h2>
+      <button type="button" onclick="closeMonModal()" style="background:#232730;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700;">✕</button>
+    </div>
+
+    <div id="monStatus" style="font-size:13px;margin-bottom:14px;min-height:18px;"></div>
+
+    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;">
+      <h3 style="margin:0 0 12px 0;font-size:14px;color:#14748E;text-transform:uppercase;">ANUNCIOS ESTILO NETFLIX / PRIME (START.IO)</h3>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;">
+        <input id="monAdsEnabled" type="checkbox"> Activar anuncios globalmente
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;">
+        <input id="monTestMode" type="checkbox"> Modo Pruebas (Test Mode)
+      </label>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div>
+          <label style="font-size:12px;opacity:.75;">Start.io App ID</label>
+          <input id="monGameId" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Mid-roll cada (minutos)</label>
+          <input id="monMidrollMin" type="number" min="5" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Placement Intersticial</label>
+          <input id="monInterstitialId" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Placement Rewarded</label>
+          <input id="monRewardedId" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Cooldown mínimo (min)</label>
+          <input id="monCooldownMin" type="number" min="1" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+      <div>
+        <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">Formato de anuncios</label>
+        <select id="mon-ad-format" style="width:100%;padding:9px 10px;border-radius:8px;background:#0A0B0E;color:#fff;border:1px solid #232730;font-size:13px;">
+          <option value="both">Ambos (Video + Imagen)</option>
+          <option value="video">Solo Videos</option>
+          <option value="image">Solo Imágenes</option>
+        </select>
+      </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:8px;">
+        <label style="display:flex;align-items:center;gap:6px;"><input id="monPreroll" type="checkbox"> Pre-roll al iniciar</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input id="monMidroll" type="checkbox"> Mid-roll durante video</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input id="monRewardedDownload" type="checkbox"> Rewarded para descargas</label>
+      </div>
+    </div>
+
+    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;">
+      <h3 style="margin:0 0 12px 0;font-size:14px;color:#14748E;text-transform:uppercase;">Versión Premium Mensual</h3>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;">
+        <input id="monPremiumForAll" type="checkbox"> Encender sistema Premium en la app
+      </label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <div>
           <label style="font-size:12px;opacity:.75;">Texto de precio</label>
@@ -1156,10 +2057,10 @@ if ("serviceWorker" in navigator) {
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-monetization.js?v=1796148203"></script>
+<script src="js/cms-monetization.js?v=1796172919"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1796148203"></script>
+<script src="js/cms-extractors.js?v=1796172919"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
