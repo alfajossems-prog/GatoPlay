@@ -505,8 +505,9 @@ async function searchTmdb(customQuery) {
             }
         }
 
-        function addServerInputRow(nameVal, urlVal, qualityVal) {
-    const container = document.getElementById("dynamicServersContainer");
+        function addServerInputRow(nameVal, urlVal, qualityVal, targetContainerId) {
+    const container = document.getElementById(targetContainerId || "dynamicServersContainer");
+    if (!container) return;
     const idx = container.children.length + 1;
     const div = document.createElement("div");
     div.className = "server-pair-box srv-input-item";
@@ -515,10 +516,12 @@ async function searchTmdb(customQuery) {
     const low = rawName.toLowerCase();
     const normalized = low.includes("voe") ? "VOE"
       : low.includes("mixdrop") ? "Mixdrop"
-      : low.includes("streamtape") ? "Streamtape"
+      : low.includes("pixeldrain") ? "Pixeldrain"
+                : low.includes("vk") ? "VK Video"
+                : low.includes("streamtape") ? "Streamtape"
       : rawName;
 
-    const opts = ["VOE", "Mixdrop", "Streamtape"];
+    const opts = ["VOE", "Pixeldrain", "VK Video", "Mixdrop", "Streamtape"];
     if (normalized && !opts.includes(normalized)) opts.push(normalized);
     const optionsHtml = opts.map(o =>
       `<option value="${escapeAttr(o)}"${o === normalized ? " selected" : ""}>${escapeAttr(o)}</option>`
@@ -538,8 +541,14 @@ async function searchTmdb(customQuery) {
     container.appendChild(div);
 }
 
-        function collectServerInputs(defaultQuality) {
-            const rows = document.querySelectorAll("#dynamicServersContainer .srv-input-item");
+        function addEpServerInputRow(nameVal, urlVal, qualityVal) {
+            return addServerInputRow(nameVal, urlVal, qualityVal, "epDynamicServersContainer");
+}
+window.addEpServerInputRow = addEpServerInputRow;
+
+function collectServerInputs(defaultQuality, targetContainerId) {
+            const cid = targetContainerId || "dynamicServersContainer";
+            const rows = document.querySelectorAll(`#${cid} .srv-input-item`);
             const list = [];
             rows.forEach((r, i) => {
                 const name = r.querySelector(".srv-name-field").value.trim() || `Servidor ${i + 1}`;
@@ -558,6 +567,8 @@ async function searchTmdb(customQuery) {
             if (type === "series") {
                 document.getElementById("adminMovieServers").classList.add("hidden");
                 document.getElementById("adminSeriesEpisodes").classList.remove("hidden");
+        const epBox = document.getElementById("epDynamicServersContainer");
+        if (epBox && epBox.children.length === 0) addEpServerInputRow("VOE", "", "1080p");
             } else {
                 document.getElementById("adminSeriesEpisodes").classList.add("hidden");
                 document.getElementById("adminMovieServers").classList.remove("hidden");
@@ -586,10 +597,10 @@ async function searchTmdb(customQuery) {
             const sNum = Number(document.getElementById("epSeasonNum").value || 1);
             const eNum = Number(document.getElementById("epNum").value || 1);
             const eTitle = document.getElementById("epTitle").value.trim() || `Episodio ${eNum}`;
-            const eUrl = document.getElementById("epServerUrl").value.trim();
+            const epServers = collectServerInputs((document.getElementById("fQuality")?.value || "1080p").trim(), "epDynamicServersContainer");
             const eSub = (document.getElementById("epSubtitleUrl")?.value || "").trim();
 
-            if (!eUrl) return alert("Coloca el enlace del capítulo.");
+            if (!epServers.length) return alert("Agrega al menos un enlace de video para el capítulo.");
 
             if (!draftSeasonsMap[sNum]) draftSeasonsMap[sNum] = [];
             const epObj = {
@@ -597,7 +608,7 @@ async function searchTmdb(customQuery) {
                 title: eTitle,
                 duration: "45 min",
                 subtitle: eSub,
-                servers: [{ name: "Streamtape", quality: "1080p", format: "MP4", url: eUrl }]
+                servers: epServers
             };
 
             const existingEpIdx = draftSeasonsMap[sNum].findIndex(x => Number(x.episode_number) === eNum);
@@ -609,7 +620,7 @@ async function searchTmdb(customQuery) {
 
             document.getElementById("epNum").value = eNum + 1;
             document.getElementById("epTitle").value = "";
-            document.getElementById("epServerUrl").value = "";
+            const epBox = document.getElementById("epDynamicServersContainer"); if (epBox) { epBox.innerHTML = ""; addEpServerInputRow("VOE", "", "1080p"); }
             if (document.getElementById("epSubtitleUrl")) document.getElementById("epSubtitleUrl").value = "";
             renderDraftEpisodes();
         }

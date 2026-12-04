@@ -519,31 +519,40 @@ function getFileUploaderBadge(title) {
     const list = JSON.parse(decodeURIComponent(encList));
     const byKey = {};
     list.forEach(item => {
-      const k = (item.server || "").toLowerCase();
-      if (k.includes("voe")) byKey.voe = item.embed || "";
-      else if (k.includes("pixeldrain")) byKey.pixeldrain = item.embed || "";
-            else if (k.includes("mixdrop")) byKey.mixdrop = item.embed || "";
-      else if (k.includes("streamtape")) byKey.streamtape = item.embed || "";
+        const k = (item.server || "").toLowerCase();
+        if (k.includes("voe")) byKey.voe = item.embed || "";
+        else if (k.includes("pixeldrain")) byKey.pixeldrain = item.embed || "";
+        else if (k.includes("vk")) byKey.vk = item.embed || "";
+        else if (k.includes("mixdrop")) byKey.mixdrop = item.embed || "";
+        else if (k.includes("streamtape")) byKey.streamtape = item.embed || "";
     });
 
     const fixedSlots = [
-      { name: "VOE", url: byKey.voe || "", quality: "1080p" },
-      { name: "Pixeldrain", url: byKey.pixeldrain || "", quality: "1080p" },
-            { name: "Mixdrop", url: byKey.mixdrop || "", quality: "1080p" },
-      { name: "Streamtape", url: byKey.streamtape || "", quality: "1080p" }
+        { name: "VOE", url: byKey.voe || "", quality: "1080p" },
+        { name: "Pixeldrain", url: byKey.pixeldrain || "", quality: "1080p" },
+        { name: "VK Video", url: byKey.vk || "", quality: "1080p" },
+        { name: "Mixdrop", url: byKey.mixdrop || "", quality: "1080p" },
+        { name: "Streamtape", url: byKey.streamtape || "", quality: "1080p" }
+    ].filter(s => s.url);
+
+    const slotsToInsert = fixedSlots.length ? fixedSlots : [
+        { name: "VOE", url: "", quality: "1080p" }
     ];
 
-    const container = document.getElementById("dynamicServersContainer");
+    const isSeries = document.getElementById("fType")?.value === "series";
+    const targetId = isSeries ? "epDynamicServersContainer" : "dynamicServersContainer";
+    const container = document.getElementById(targetId);
     if (container && typeof window.addServerInputRow === "function") {
-      container.innerHTML = "";
-      fixedSlots.forEach(slot => window.addServerInputRow(slot.name, slot.url, slot.quality));
-      msCloseModal();
+        container.innerHTML = "";
+        slotsToInsert.forEach(slot => window.addServerInputRow(slot.name, slot.url, slot.quality, targetId));
+        msCloseModal();
     } else if (navigator.clipboard) {
-      const urls = fixedSlots.map(s => s.url).filter(Boolean).join("\n");
-      navigator.clipboard.writeText(urls);
-      alert("Enlaces copiados al portapapeles.");
+        const urls = slotsToInsert.map(s => s.url).filter(Boolean).join("\n");
+        navigator.clipboard.writeText(urls);
+        alert("Enlaces copiados al portapapeles.");
     }
-  };
+};
+
 window.msQuickTransfer = async function(btn, encSourceUrl, targetSrv) {
     const url = decodeURIComponent(encSourceUrl), orig = btn.innerHTML;
     btn.disabled = true; btn.textContent = "Enviando...";
