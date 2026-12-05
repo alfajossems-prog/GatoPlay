@@ -83,6 +83,7 @@
         window.__lastMonExtractors = d.extractors || null;
         document.getElementById("monPremiumPrice").value = d.premium_price_text || "$49 MXN / mes";
         document.getElementById("monPremiumUrl").value = d.premium_contact_url || "";
+        const hashEl = document.getElementById("monAllowedSha256"); if (hashEl) hashEl.value = d.allowed_app_sha256 || "";
       }
 
       const lic = await ghGetFile(LICENSES_PATH);
@@ -114,6 +115,7 @@
         premium_for_all: !!document.getElementById("monPremiumForAll")?.checked,
         premium_price_text: document.getElementById("monPremiumPrice").value.trim() || "$49 MXN / mes",
         premium_contact_url: document.getElementById("monPremiumUrl").value.trim(),
+        allowed_app_sha256: document.getElementById("monAllowedSha256")?.value.trim() || "",
         ...(window.__lastMonExtractors ? { extractors: window.__lastMonExtractors } : {})
       };
       configSha = await ghPutFile(CONFIG_PATH, payload, configSha, "cms: actualizar app_config.json");
@@ -122,6 +124,52 @@
       setStatus("❌ " + e.message, true);
     }
   };
+
+  const USERS_PATH = "users.json";
+  let usersSha = "";
+  let usersList = [];
+
+  window.monLoadUsers = async function () {
+    const box = document.getElementById("monUsersList");
+    if (box) box.textContent = "Cargando cuentas...";
+    try {
+      const file = await ghGetFile(USERS_PATH);
+      usersSha = file.exists ? file.sha : "";
+      usersList = file.exists ? (Array.isArray(file.data) ? file.data : Object.values(file.data || {})) : [];
+      renderUsers();
+    } catch (e) {
+      if (box) box.textContent = e.message;
+    }
+  };
+
+  window.monUpdateUser = async function (emailOrIndex, action) {
+    const user = typeof emailOrIndex === "number" ? usersList[emailOrIndex] : usersList.find(u => (u.email || "").toLowerCase() === String(emailOrIndex).toLowerCase());
+    if (!user) return;
+    const email = user.email || "";
+    if (action === "add30") user.expires_at = new Date(Math.max(Date.now(), Date.parse(user.expires_at) || 0) + 30 * 86400000).toISOString();
+    if (action === "removePremium") { user.is_premium = false; user.expires_at = 0; }
+    if (action === "releaseDevices") user.devices = [];
+    if (action === "add30") user.is_premium = true;
+    try {
+      usersSha = await ghPutFile(USERS_PATH, usersList, usersSha, `cms: actualizar cuenta ${email}`);
+      renderUsers();
+      setStatus(`✓ Cuenta ${email} actualizada.`);
+    } catch (e) { setStatus("❌ " + e.message, true); }
+  };
+
+  function renderUsers() {
+    const box = document.getElementById("monUsersList");
+    if (!box) return;
+    if (!usersList.length) { box.innerHTML = '<div style="opacity:.6;font-size:13px;">No hay cuentas registradas.</div>'; return; }
+    box.innerHTML = usersList.map((u, i) => {
+      const days = Math.max(0, Math.ceil(((Date.parse(u.expires_at) || Number(u.expires_at) || 0) - Date.now()) / 86400000));
+      const devices = Array.isArray(u.devices) ? u.devices.length : 0;
+      const premium = !!u.is_premium && days > 0;
+      const email = String(u.email || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+      const name = String(u.name || "Sin nombre").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+      return `<div style="padding:10px;border:1px solid #232730;border-radius:8px;margin-bottom:8px;"><div><b>${name}</b> · ${email}</div><div style="font-size:12px;opacity:.75;margin:4px 0 8px;">${premium ? `Premium · ${days} días restantes` : "Gratis"} · Dispositivos activos: ${devices}/2</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button onclick="monUpdateUser(${i},'add30')">+30 días Premium</button><button onclick="monUpdateUser(${i},'removePremium')">Quitar Premium</button><button onclick="monUpdateUser(${i},'releaseDevices')">Liberar dispositivos</button></div></div>`;
+    }).join("");
+  }
 
   function generateCode() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

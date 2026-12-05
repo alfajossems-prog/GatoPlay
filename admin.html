@@ -6,12 +6,12 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1796364037">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1796364037">
+  <link rel="stylesheet" href="css/cms-base.css?v=1796511762">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1796511762">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796231177">
-  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796231177">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796511762">
+  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796511762">
 
   <style id="gato-ui-ux-v2">
     .saved-item-row {
@@ -925,8 +925,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796364037"></script>
-<script src="js/cms-servers.js?v=1796364037"></script>
+<script src="js/cms-core.js?v=1796511762"></script>
+<script src="js/cms-servers.js?v=1796511762"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -1083,7 +1083,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1796364037"></script>
+  <script src="js/cms-audit.js?v=1796511762"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1161,6 +1161,19 @@ if ("serviceWorker" in navigator) {
       </div>
     </div>
 
+    <div style="margin:0 0 16px 0;">
+      <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">Huella SHA-256 oficial del APK (opcional, bloquea APKs modificados)</label>
+      <input id="monAllowedSha256" type="text" placeholder="SHA-256 del certificado de firma" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+    </div>
+
+    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:14px;color:#14748E;text-transform:uppercase;">Cuentas Registradas (users.json)</h3>
+        <button type="button" onclick="monLoadUsers()" style="padding:7px 12px;border:none;border-radius:7px;background:#14748E;color:#fff;font-weight:700;cursor:pointer;">Actualizar</button>
+      </div>
+      <div id="monUsersList"></div>
+    </div>
+
     <button type="button" onclick="monSaveConfig()" style="width:100%;padding:12px;border:none;border-radius:10px;background:#0E5A6F;color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:18px;">
       💾 GUARDAR CONFIGURACIÓN EN LA NUBE
     </button>
@@ -1187,11 +1200,11 @@ if (window.genresLoadAll) window.genresLoadAll();
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-genres.js?v=1796364037"></script>
-<script src="js/cms-monetization.js?v=1796364037"></script>
+<script src="js/cms-genres.js?v=1796511762"></script>
+<script src="js/cms-monetization.js?v=1796511762"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1796364037"></script>
+<script src="js/cms-extractors.js?v=1796511762"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {
