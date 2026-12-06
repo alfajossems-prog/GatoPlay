@@ -248,100 +248,128 @@ const STORAGE_KEY = "gatoplay_catalog_db";
             updateApiKeysStatusUI();
         }
 
+        async function fetchFreshCatalog(repoApi, ghToken) {
+            const headers = { "Authorization": `token ${ghToken}`, "Accept": "application/vnd.github.v3+json" };
+            const res = await fetch(`${repoApi}/contents/catalogo.json?ref=main&_t=${Date.now()}`, { cache: "no-store", headers });
+            if (res.status === 404) return { sha: undefined, db: { site_config: {}, items: [] } };
+            if (!res.ok) throw new Error("No se pudo leer catalogo.json (HTTP " + res.status + ")");
+            const file = await res.json();
+            let b64 = file.content;
+            if (!b64) {
+                const blobRes = await fetch(`${repoApi}/git/blobs/${file.sha}?_t=${Date.now()}`, { cache: "no-store", headers });
+                if (!blobRes.ok) throw new Error("No se pudo leer el blob de catalogo.json (HTTP " + blobRes.status + ")");
+                b64 = (await blobRes.json()).content;
+            }
+            const data = JSON.parse(decodeURIComponent(escape(atob(String(b64 || "").replace(/\n/g, "")))));
+            const db = Array.isArray(data) ? { items: data } : data;
+            if (!db || !Array.isArray(db.items)) throw new Error("catalogo.json tiene un formato inesperado");
+            return { sha: file.sha, db: Object.assign({ site_config: {} }, db) };
+        }
+
+        function mergeCatalogChange(remoteDb, change) {
+            const merged = Object.assign({}, remoteDb, { items: remoteDb.items.slice() });
+            if (change.siteConfig) {
+                merged.site_config = Object.assign({}, remoteDb.site_config, change.siteConfig);
+            }
+            const matches = (i, ref) =>
+                String(i.id) === String(ref.id) ||
+                (ref.tmdb_id && i.tmdb_id && i.type === ref.type && String(i.tmdb_id) === String(ref.tmdb_id));
+            if (change.item) {
+                const idx = merged.items.findIndex(i => matches(i, change.item));
+                if (idx >= 0) merged.items[idx] = Object.assign({}, merged.items[idx], change.item);
+                else merged.items.unshift(change.item);
+            }
+            if (change.removeItem) {
+                merged.items = merged.items.filter(i => !matches(i, change.removeItem));
+            }
+            return merged;
+        }
+
         // SINCRONIZACIÓN DIRECTA CON GITHUB API (SI TIENE TOKEN) + SERVIDOR NODE LOCAL
-        async function pushDatabaseToCloudAndServer() {
-  const prev = window.__gatoPushQueue || Promise.resolve();
-  let release;
-  window.__gatoPushQueue = new Promise(r => { release = r; });
-  await prev;
-  try {
-    return await _pushDatabaseToCloudAndServerImpl();
-  } finally {
-    release();
-  }
-}
-
-async function _pushDatabaseToCloudAndServerImpl() {
-    try {
-      const adm = getGatoAdminName();
-      const nowIso = new Date().toISOString();
-      (currentDb.items || []).forEach(it => {
-        const key = String(it.id || it.title);
-        const clone = Object.assign({}, it);
-        delete clone.updatedAt; delete clone.updatedBy;
-        const h = JSON.stringify(clone);
-        if (!window.__gatoItemHashes[key]) {
-          if (!it.createdBy) it.createdBy = adm;
-          if (!it.updatedAt) { it.updatedAt = nowIso; it.updatedBy = adm; }
-          window.__gatoItemHashes[key] = h;
-        } else if (window.__gatoItemHashes[key] !== h) {
-          it.updatedAt = nowIso;
-          it.updatedBy = adm;
-          window.__gatoItemHashes[key] = h;
-        }
-      });
-    } catch (_) {}
-            syncLocalCache();
-
-            // 1. Intentar guardar en el servidor Node local si está activo
+        // change: { item } = título agregado/editado, { removeItem } = título eliminado, { siteConfig } = ajustes del sitio.
+        // Solo ese cambio se fusiona sobre el catálogo fresco de GitHub.
+        async function pushDatabaseToCloudAndServer(change = {}) {
+            const prev = window.__gatoPushQueue || Promise.resolve();
+            let release;
+            window.__gatoPushQueue = new Promise(r => { release = r; });
+            await prev;
             try {
-                await fetch("/api/save-config", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(currentDb.site_config || {})
-                });
-            } catch (e) {}
+                try {
+                    const adm = getGatoAdminName();
+                    const nowIso = new Date().toISOString();
+                    (currentDb.items || []).forEach(it => {
+                        const key = String(it.id || it.title);
+                        const clone = Object.assign({}, it);
+                        delete clone.updatedAt; delete clone.updatedBy;
+                        const h = JSON.stringify(clone);
+                        if (!window.__gatoItemHashes[key]) {
+                            if (!it.createdBy) it.createdBy = adm;
+                            if (!it.updatedAt) { it.updatedAt = nowIso; it.updatedBy = adm; }
+                            window.__gatoItemHashes[key] = h;
+                        } else if (window.__gatoItemHashes[key] !== h) {
+                            it.updatedAt = nowIso;
+                            it.updatedBy = adm;
+                            window.__gatoItemHashes[key] = h;
+                        }
+                    });
+                } catch (_) {}
+                syncLocalCache();
 
-            // 2. Si el usuario tiene GitHub Token configurado, subir catalogo.json directo a su repo
-            const ghToken = (localStorage.getItem("gh_token") || "").trim();
-        const owner = (localStorage.getItem("gh_user") || "alfajossems-prog").trim();
-        const repo = "gatoplay-db";
-        if (!ghToken) {
-            alert("Error: Falta el GitHub Token (gh_token). Cierra sesión y vuelve a entrar.");
-            return false;
-        }
+                // 1. Intentar guardar en el servidor Node local si está activo
+                try {
+                    await fetch("/api/save-config", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(currentDb.site_config || {})
+                    });
+                } catch (e) {}
 
-            try {
-                const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/catalogo.json`;
-            const contentBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentDb, null, 2))));
+                // 2. Subir catalogo.json a GitHub: GET fresco -> fusión -> PUT, reintentando ante 409
+                const ghToken = (localStorage.getItem("gh_token") || "").trim();
+                const owner = (localStorage.getItem("gh_user") || "alfajossems-prog").trim();
+                const repoApi = `https://api.github.com/repos/${owner}/gatoplay-db`;
+                if (!ghToken) {
+                    alert("Error: Falta el GitHub Token (gh_token). Cierra sesión y vuelve a entrar.");
+                    return false;
+                }
 
-            for (let attempt = 0; attempt < 4; attempt++) {
-        let sha = undefined;
-        const getRes = await fetch(`${apiUrl}?ref=main&t=${Date.now()}`, {
-          headers: { "Authorization": `token ${ghToken}`, "Accept": "application/vnd.github.v3+json" },
-          cache: "no-store"
-        });
-        if (getRes.ok) {
-          const existingFile = await getRes.json();
-          sha = existingFile.sha;
-        }
+                const MAX_ATTEMPTS = 5;
+                for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+                    const { sha, db } = await fetchFreshCatalog(repoApi, ghToken);
+                    const merged = mergeCatalogChange(db, change);
+                    const putRes = await fetch(`${repoApi}/contents/catalogo.json`, {
+                        method: "PUT",
+                        headers: {
+                            "Authorization": `token ${ghToken}`,
+                            "Accept": "application/vnd.github.v3+json",
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            message: "Actualizacion desde Gato CMS",
+                            content: btoa(unescape(encodeURIComponent(JSON.stringify(merged, null, 2)))),
+                            ...(sha ? { sha } : {})
+                        })
+                    });
 
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers: {
-            "Authorization": `token ${ghToken}`,
-            "Accept": "application/vnd.github.v3+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: "Actualizacion desde Gato CMS",
-            content: contentBase64,
-            ...(sha ? { sha } : {})
-          })
-        });
-
-        if (putRes.ok) return true;
-        const errTxt = await putRes.text().catch(() => "");
-        if (putRes.status === 409 && attempt < 3) {
-          await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
-          continue;
-        }
-        alert("Error guardando en GitHub (HTTP " + putRes.status + "): " + errTxt.slice(0, 140));
-        return false;
-      }
-            return false;
-            } catch (e) {
+                    if (putRes.ok) {
+                        currentDb = merged;
+                        syncLocalCache();
+                        return true;
+                    }
+                    if (putRes.status === 409 && attempt < MAX_ATTEMPTS) {
+                        await new Promise(r => setTimeout(r, 500 * attempt));
+                        continue;
+                    }
+                    const errTxt = await putRes.text().catch(() => "");
+                    alert("Error guardando en GitHub (HTTP " + putRes.status + "): " + errTxt.slice(0, 140));
+                    return false;
+                }
                 return false;
+            } catch (e) {
+                alert("Error guardando en GitHub: " + (e && e.message ? e.message : e));
+                return false;
+            } finally {
+                release();
             }
         }
 
@@ -860,7 +888,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                 });
             } catch (e) {}
 
-            await pushDatabaseToCloudAndServer();
+            await pushDatabaseToCloudAndServer({ item: newItem });
             renderAdminList();
 
             // Refrescar palomita verde en los resultados de búsqueda actuales si están abiertos
@@ -934,7 +962,18 @@ function collectServerInputs(defaultQuality, targetContainerId) {
         async function deleteCurrentFormItem() {
             const id = document.getElementById("fId").value.trim();
             if (!id) return;
-            await deleteCatalogItem(id);
+            const prevItems = Array.isArray(currentDb.items) ? currentDb.items : [];
+            const target = prevItems.find(i => String(i.id) === id);
+            currentDb.items = prevItems.filter(i => String(i.id) !== id);
+            const saved = await pushDatabaseToCloudAndServer({
+                removeItem: { id, type: target ? target.type : undefined, tmdb_id: target ? target.tmdb_id : undefined }
+            });
+            if (!saved) {
+                currentDb.items = prevItems;
+                renderAdminList();
+                return;
+            }
+            renderAdminList();
             closeFormEditor();
             resetForm();
         }
@@ -1059,7 +1098,9 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             target.hidden = !prevHidden;
             target.updatedBy = getGatoAdminName();
             target.updatedAt = new Date().toISOString();
-            const saved = await pushDatabaseToCloudAndServer();
+            const saved = await pushDatabaseToCloudAndServer({
+                item: { id: target.id, type: target.type, tmdb_id: target.tmdb_id, hidden: target.hidden, updatedBy: target.updatedBy, updatedAt: target.updatedAt }
+            });
             if (!saved) {
                 target.hidden = prevHidden;
             }
@@ -1081,7 +1122,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
   if (fb) { fb.style.color = "#38BDF8"; fb.textContent = "Guardando configuración en la nube..."; }
 
   currentDb.site_config = Object.assign(currentDb.site_config || {}, { hero_mode, hero_count, hero_year });
-  const ok = await pushDatabaseToCloudAndServer();
+  const ok = await pushDatabaseToCloudAndServer({ siteConfig: { hero_mode, hero_count, hero_year } });
 
   if (btn) btn.disabled = false;
   if (ok) {
@@ -1701,9 +1742,9 @@ async function applyCmsSyncReport(repId, itemId, title, offsetVal, btn) {
     if (btn) { btn.disabled = true; btn.textContent = "Guardando en GitHub..."; }
     try {
         found.subtitleOffset = Number(offsetVal);
-        if (typeof pushDatabaseToCloudAndServer === "function") {
-            await pushDatabaseToCloudAndServer();
-        }
+        await pushDatabaseToCloudAndServer({
+            item: { id: found.id, type: found.type, tmdb_id: found.tmdb_id, subtitleOffset: found.subtitleOffset, updatedBy: getGatoAdminName(), updatedAt: new Date().toISOString() }
+        });
         if (typeof renderAdminList === "function") {
             renderAdminList();
         }
