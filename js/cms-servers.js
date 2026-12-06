@@ -524,6 +524,7 @@ function getFileUploaderBadge(title) {
         else if (k.includes("pixeldrain")) byKey.pixeldrain = item.embed || "";
         else if (k.includes("vk")) byKey.vk = item.embed || "";
         else if (k.includes("mixdrop")) byKey.mixdrop = item.embed || "";
+        else if (k.includes("dood")) byKey.doodstream = item.embed || "";
         else if (k.includes("streamtape")) byKey.streamtape = item.embed || "";
     });
 
@@ -532,6 +533,7 @@ function getFileUploaderBadge(title) {
         { name: "Pixeldrain", url: byKey.pixeldrain || "", quality: "1080p" },
         { name: "VK Video", url: byKey.vk || "", quality: "1080p" },
         { name: "Mixdrop", url: byKey.mixdrop || "", quality: "1080p" },
+        { name: "Doodstream", url: byKey.doodstream || "", quality: "1080p" },
         { name: "Streamtape", url: byKey.streamtape || "", quality: "1080p" }
     ].filter(s => s.url);
 
@@ -539,8 +541,10 @@ function getFileUploaderBadge(title) {
         { name: "VOE", url: "", quality: "1080p" }
     ];
 
-    const isSeries = document.getElementById("fType")?.value === "series";
-    const targetId = isSeries ? "epDynamicServersContainer" : "dynamicServersContainer";
+    const seriesSection = document.getElementById("adminSeriesEpisodes");
+    const episodeEditorOpen = document.getElementById("fType")?.value === "series"
+        || (!!seriesSection && seriesSection.getClientRects().length > 0);
+    const targetId = episodeEditorOpen ? "epDynamicServersContainer" : "dynamicServersContainer";
     const container = document.getElementById(targetId);
     if (container && typeof window.addServerInputRow === "function") {
         container.innerHTML = "";

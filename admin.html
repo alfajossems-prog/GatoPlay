@@ -6,12 +6,12 @@
     <title>Gato CMS - Studio Panel</title>
     <link rel="stylesheet" href="styles.css">
 
-  <link rel="stylesheet" href="css/cms-base.css?v=1796511762">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1796511762">
+  <link rel="stylesheet" href="css/cms-base.css?v=1796520000">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1796520000">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796511762">
-  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796511762">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1796520000">
+  <link rel="apple-touch-icon" href="icons/gpp-192.png?v=1796520000">
 
   <style id="gato-ui-ux-v2">
     .saved-item-row {
@@ -454,7 +454,7 @@
                             <span class="field-label" style="margin:0;">Enlaces de Video / Servidores del Capítulo</span>
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                                 <button type="button" onclick="openMultiServerModal()" style="display:flex; align-items:center; justify-content:center; gap:7px; padding:10px 12px; border-radius:10px; background:#0E5A6F; border:1px solid #14748E; color:#fff; font-size:12.5px; font-weight:700; cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg><span>Servers</span></button>
-                                <button type="button" onclick="addEpServerInputRow('', '')" style="display:flex; align-items:center; justify-content:center; gap:7px; padding:10px 12px; border-radius:10px; background:#121418; border:1px solid #2A303C; color:#E2E8F0; font-size:12.5px; font-weight:600; cursor:pointer;"><span>+</span><span>Enlace manual</span></button>
+                                <button type="button" onclick="addEpServerInputRow('VOE', '', '1080p')" style="display:flex; align-items:center; justify-content:center; gap:7px; padding:10px 12px; border-radius:10px; background:#121418; border:1px solid #2A303C; color:#E2E8F0; font-size:12.5px; font-weight:600; cursor:pointer;"><span>+</span><span>Enlace manual</span></button>
                             </div>
                         </div>
                         <div id="epDynamicServersContainer"></div>
@@ -925,8 +925,8 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796511762"></script>
-<script src="js/cms-servers.js?v=1796511762"></script>
+<script src="js/cms-core.js?v=1796520000"></script>
+<script src="js/cms-servers.js?v=1796520000"></script>
 
 
 <!-- === MÓDULO DE AUTO-ACTUALIZACIÓN GATO PLAY === -->
@@ -1083,7 +1083,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 </script>
-  <script src="js/cms-audit.js?v=1796511762"></script>
+  <script src="js/cms-audit.js?v=1796520000"></script>
 <!-- GATO_MONETIZATION_START -->
 
 
@@ -1200,11 +1200,11 @@ if (window.genresLoadAll) window.genresLoadAll();
     document.getElementById("monModal").style.display = "none";
   }
 </script>
-<script src="js/cms-genres.js?v=1796511762"></script>
-<script src="js/cms-monetization.js?v=1796511762"></script>
+<script src="js/cms-genres.js?v=1796520000"></script>
+<script src="js/cms-monetization.js?v=1796520000"></script>
 <!-- GATO_MONETIZATION_END -->
 
-<script src="js/cms-extractors.js?v=1796511762"></script>
+<script src="js/cms-extractors.js?v=1796520000"></script>
 <script id="cmsNavController">
 (function() {
     var PAGE_TITLES = {

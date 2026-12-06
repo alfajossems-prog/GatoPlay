@@ -126,6 +126,7 @@ const STORAGE_KEY = "gatoplay_catalog_db";
             items: []
         };
         let draftSeasonsMap = {};
+        let editingEpisodeRef = null;
         let liveSearchTimer = null;
 
         const SVG_CHECK_SM = `<svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>`;
@@ -479,6 +480,7 @@ async function searchTmdb(customQuery) {
 
             resetServersUI();
             draftSeasonsMap = {};
+            editingEpisodeRef = null;
             renderDraftEpisodes();
             checkIfIdExists(d.id);
 
@@ -508,7 +510,6 @@ async function searchTmdb(customQuery) {
         function addServerInputRow(nameVal, urlVal, qualityVal, targetContainerId) {
     const container = document.getElementById(targetContainerId || "dynamicServersContainer");
     if (!container) return;
-    const idx = container.children.length + 1;
     const div = document.createElement("div");
     div.className = "server-pair-box srv-input-item";
 
@@ -518,10 +519,11 @@ async function searchTmdb(customQuery) {
       : low.includes("mixdrop") ? "Mixdrop"
       : low.includes("pixeldrain") ? "Pixeldrain"
                 : low.includes("vk") ? "VK Video"
+                : low.includes("dood") ? "Doodstream"
                 : low.includes("streamtape") ? "Streamtape"
       : rawName;
 
-    const opts = ["VOE", "Pixeldrain", "VK Video", "Mixdrop", "Streamtape"];
+    const opts = ["VK Video", "VOE", "Streamtape", "Pixeldrain", "Mixdrop", "Doodstream"];
     if (normalized && !opts.includes(normalized)) opts.push(normalized);
     const optionsHtml = opts.map(o =>
       `<option value="${escapeAttr(o)}"${o === normalized ? " selected" : ""}>${escapeAttr(o)}</option>`
@@ -533,12 +535,39 @@ async function searchTmdb(customQuery) {
             <input type="text" class="admin-input srv-qual-field" value="${escapeAttr(qualityVal || "1080p")}" placeholder="1080p">
         </div>
         <input type="text" class="admin-input srv-url-field" value="${escapeAttr(urlVal || "")}" placeholder="https://... o enlace .mp4">
-        ${idx > 1 ? `
-        <button type="button" class="btn-danger" style="width:100%; margin-top:8px; padding:7px;" onclick="this.closest('.srv-input-item').remove()">
+        <button type="button" class="btn-danger srv-remove-btn" style="width:100%; margin-top:8px; padding:7px;" onclick="removeServerInputRow(this)">
             ${SVG_TRASH} <span>Quitar este enlace</span>
-        </button>` : ""}
+        </button>
     `;
     container.appendChild(div);
+    container.querySelectorAll(".srv-remove-btn").forEach(b => {
+        b.style.display = container.children.length > 1 ? "" : "none";
+    });
+}
+
+function removeServerInputRow(btn) {
+    const row = btn.closest(".srv-input-item");
+    if (!row || !row.parentElement) return;
+    const container = row.parentElement;
+    row.remove();
+    container.querySelectorAll(".srv-remove-btn").forEach(b => {
+        b.style.display = container.children.length > 1 ? "" : "none";
+    });
+}
+
+function detectServerName(url) {
+    const s = String(url || "").toLowerCase();
+    if (s.includes("pixeldrain")) return "Pixeldrain";
+    if (s.includes("mixdrop")) return "Mixdrop";
+    if (s.includes("dood")) return "Doodstream";
+    if (s.includes("streamtape")) return "Streamtape";
+    if (s.includes("voe")) return "VOE";
+    if (s.includes("vk")) return "VK Video";
+    return "VOE";
+}
+
+function normalizeVideoUrl(rawUrl) {
+    return String(rawUrl || "").trim().replace(/^(https?:\/\/[^/]*streamtape[^/]*)\/v\//i, "$1/e/");
 }
 
         function addEpServerInputRow(nameVal, urlVal, qualityVal) {
@@ -553,7 +582,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             rows.forEach((r, i) => {
                 const name = r.querySelector(".srv-name-field").value.trim() || `Servidor ${i + 1}`;
                 const qual = r.querySelector(".srv-qual-field").value.trim() || defaultQuality || "1080p";
-                const url = r.querySelector(".srv-url-field").value.trim();
+                const url = normalizeVideoUrl(r.querySelector(".srv-url-field").value.trim());
                 if (url) {
                     list.push({ name, quality: qual, format: "MP4", url });
                 }
@@ -597,35 +626,55 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             const sNum = Number(document.getElementById("epSeasonNum").value || 1);
             const eNum = Number(document.getElementById("epNum").value || 1);
             const eTitle = document.getElementById("epTitle").value.trim() || `Episodio ${eNum}`;
-            const epServers = collectServerInputs((document.getElementById("fQuality")?.value || "1080p").trim(), "epDynamicServersContainer");
+            const epServers = collectServerInputs((document.getElementById("fQuality")?.value || "1080p").trim(), "epDynamicServersContainer")
+                .map(s => ({ server: s.name, name: s.name, quality: s.quality, format: "MP4", url: s.url }));
             const eSub = (document.getElementById("epSubtitleUrl")?.value || "").trim();
 
             if (!epServers.length) return alert("Agrega al menos un enlace de video para el capítulo.");
 
-            if (!draftSeasonsMap[sNum]) draftSeasonsMap[sNum] = [];
+            const prevRef = editingEpisodeRef;
             const epObj = {
                 episode_number: eNum,
                 title: eTitle,
                 duration: "45 min",
                 subtitle: eSub,
+                url: epServers[0].url,
                 servers: epServers
             };
 
-            const existingEpIdx = draftSeasonsMap[sNum].findIndex(x => Number(x.episode_number) === eNum);
-            if (existingEpIdx >= 0) {
-                draftSeasonsMap[sNum][existingEpIdx] = epObj;
-            } else {
-                draftSeasonsMap[sNum].push(epObj);
+            if (prevRef) {
+                const oldList = draftSeasonsMap[prevRef.season];
+                if (oldList) {
+                    const oldIdx = oldList.findIndex(x => Number(x.episode_number) === prevRef.episode);
+                    if (oldIdx >= 0) oldList.splice(oldIdx, 1);
+                    if (!oldList.length) delete draftSeasonsMap[prevRef.season];
+                }
             }
 
+            if (!draftSeasonsMap[sNum]) draftSeasonsMap[sNum] = [];
+            const list = draftSeasonsMap[sNum];
+            const existingEpIdx = list.findIndex(x => Number(x.episode_number) === eNum);
+            if (existingEpIdx >= 0) {
+                list[existingEpIdx] = epObj;
+            } else {
+                list.push(epObj);
+            }
+            list.sort((a, b) => Number(a.episode_number) - Number(b.episode_number));
+
+            editingEpisodeRef = null;
             document.getElementById("epNum").value = eNum + 1;
             document.getElementById("epTitle").value = "";
             const epBox = document.getElementById("epDynamicServersContainer"); if (epBox) { epBox.innerHTML = ""; addEpServerInputRow("VOE", "", "1080p"); }
             if (document.getElementById("epSubtitleUrl")) document.getElementById("epSubtitleUrl").value = "";
+            setEpisodeComposerMode(false);
             renderDraftEpisodes();
         }
 
         function removeDraftEpisode(sNum, eNum) {
+            if (editingEpisodeRef && Number(editingEpisodeRef.season) === Number(sNum) && Number(editingEpisodeRef.episode) === Number(eNum)) {
+                editingEpisodeRef = null;
+                setEpisodeComposerMode(false);
+            }
             if (!draftSeasonsMap[sNum]) return;
             draftSeasonsMap[sNum] = draftSeasonsMap[sNum].filter(ep => Number(ep.episode_number) !== Number(eNum));
             if (!draftSeasonsMap[sNum].length) delete draftSeasonsMap[sNum];
@@ -726,7 +775,9 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                     const ccBadge = hasSub
                         ? `<span style="background:rgba(20,116,142,0.22); color:#38bdf8; border:1px solid #14748E; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; white-space:nowrap;">CC ✓</span>`
                         : `<span style="background:#181B22; color:#64748B; border:1px solid #232730; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:600; white-space:nowrap;">Sin CC</span>`;
-                    const videoUrl = (ep.servers && ep.servers[0] && ep.servers[0].url) ? ep.servers[0].url : "";
+                    const serverCount = Array.isArray(ep.servers) ? ep.servers.length : (ep.url ? 1 : 0);
+                    const srvBadge = `<span style="background:rgba(14,90,111,0.22); color:#7DD3FC; border:1px solid #14748E; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; white-space:nowrap;">${serverCount} servidor${serverCount === 1 ? "" : "es"}</span>`;
+                    const videoUrl = (ep.servers && ep.servers[0] && ep.servers[0].url) ? ep.servers[0].url : (ep.url || "");
                     lines.push(`
                         <div class="ep-card" style="flex-direction:column; align-items:stretch; gap:8px;">
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;">
@@ -734,6 +785,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                         <h4 style="margin:0;">T${s} • Cap ${ep.episode_number}: ${escapeAttr(ep.title)}</h4>
                                         ${ccBadge}
+                                        ${srvBadge}
                                     </div>
                                     <p style="margin:4px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeAttr(videoUrl)}</p>
                                 </div>
@@ -843,6 +895,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
 
             if (item.type === "series") {
                 draftSeasonsMap = {};
+                editingEpisodeRef = null;
                 (item.seasons || []).forEach(s => {
                     draftSeasonsMap[s.season_number] = [...(s.episodes || [])];
                 });
@@ -872,6 +925,8 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             document.getElementById("fFeatured").checked = false;
             resetServersUI();
             draftSeasonsMap = {};
+            editingEpisodeRef = null;
+            setEpisodeComposerMode(false);
             renderDraftEpisodes();
             checkIfIdExists("");
         }
@@ -1163,27 +1218,41 @@ async function buscarSubtituloWyzie(tmdbId) {
 
 function editarCapituloDraft(sNum, eNum) {
     try {
-        const list = (typeof draftSeasonsMap !== "undefined" && draftSeasonsMap[sNum]) ? draftSeasonsMap[sNum] : [];
+        const list = draftSeasonsMap[sNum] || [];
         const ep = list.find(x => Number(x.episode_number) === Number(eNum));
         if (!ep) return;
 
-        const elSeason = document.getElementById("epSeasonNum");
-        const elNum = document.getElementById("epNum");
-        const elTitle = document.getElementById("epTitle");
-        const elUrl = document.getElementById("epServerUrl");
-        const elSub = document.getElementById("epSubtitleUrl");
+        document.getElementById("epSeasonNum").value = Number(sNum) || 1;
+        document.getElementById("epNum").value = Number(ep.episode_number) || 1;
+        document.getElementById("epTitle").value = ep.title || "";
+        document.getElementById("epSubtitleUrl").value = ep.subtitle || "";
 
-        if (elSeason) elSeason.value = Number(sNum) || 1;
-        if (elNum) elNum.value = Number(ep.episode_number) || 1;
-        if (elTitle) elTitle.value = ep.title || "";
-        if (elUrl) elUrl.value = (Array.isArray(ep.servers) && ep.servers[0] ? ep.servers[0].url : ep.url) || "";
-        if (elSub) elSub.value = ep.subtitle || "";
-
-        if (elUrl) {
-            elUrl.scrollIntoView({ behavior: "smooth", block: "center" });
-            elUrl.focus();
-            elUrl.select();
+        const container = document.getElementById("epDynamicServersContainer");
+        if (container) {
+            container.innerHTML = "";
+            let rows = Array.isArray(ep.servers) ? ep.servers.map(s => ({
+                server: s.server || s.name || detectServerName(s.url),
+                quality: s.quality || "1080p",
+                url: s.url || ""
+            })) : [];
+            if (!rows.length) {
+                const legacyUrls = [];
+                if (ep.url) legacyUrls.push(ep.url);
+                const backups = Array.isArray(ep.backup_urls)
+                    ? ep.backup_urls
+                    : (ep.backup_urls ? String(ep.backup_urls).split(/[\s,]+/) : []);
+                backups.filter(Boolean).forEach(u => legacyUrls.push(u));
+                rows = legacyUrls.map(u => ({ server: detectServerName(u), quality: ep.quality || "1080p", url: u }));
+            }
+            if (!rows.length) rows = [{ server: "VOE", quality: "1080p", url: "" }];
+            rows.forEach(s => addEpServerInputRow(s.server, s.url, s.quality));
         }
+
+        editingEpisodeRef = { season: Number(sNum), episode: Number(eNum) };
+        setEpisodeComposerMode(true, sNum, eNum);
+
+        const epSection = document.getElementById("adminSeriesEpisodes");
+        if (epSection) epSection.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (e) {
         alert("Error cargando capítulo: " + e.message);
     }
@@ -1227,30 +1296,12 @@ function setEpisodeComposerMode(isEditing, sNum, eNum) {
 }
 
 (function initSeriesUxHooks() {
-    // Envolver editarCapituloDraft para activar el botón en modo edición
-    if (typeof window.editarCapituloDraft === "function") {
-        const origEdit = window.editarCapituloDraft;
-        window.editarCapituloDraft = function(sNum, eNum) {
-            origEdit(sNum, eNum);
-            setEpisodeComposerMode(true, sNum, eNum);
-        };
-    }
-
-    // Envolver addEpisodeToDraft para restaurar el botón al guardar
-    if (typeof window.addEpisodeToDraft === "function") {
-        const origAdd = window.addEpisodeToDraft;
-        window.addEpisodeToDraft = function() {
-            const res = origAdd.apply(this, arguments);
-            setEpisodeComposerMode(false);
-            return res;
-        };
-    }
-
     const bindObservers = () => {
         syncSubtitleBoxByType();
         const typeEl = document.getElementById("fType") || document.querySelector('select[name="type"]');
         if (typeEl) {
             typeEl.addEventListener("change", () => {
+                editingEpisodeRef = null;
                 setEpisodeComposerMode(false);
                 syncSubtitleBoxByType();
             });
