@@ -126,7 +126,6 @@ const STORAGE_KEY = "gatoplay_catalog_db";
             items: []
         };
         let draftSeasonsMap = {};
-        let editingEpisode = null;
         let liveSearchTimer = null;
 
         const SVG_CHECK_SM = `<svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>`;
@@ -598,7 +597,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             const sNum = Number(document.getElementById("epSeasonNum").value || 1);
             const eNum = Number(document.getElementById("epNum").value || 1);
             const eTitle = document.getElementById("epTitle").value.trim() || `Episodio ${eNum}`;
-            const epServers = collectServerInputs((document.getElementById("fQuality")?.value || "1080p").trim(), "epDynamicServersContainer").map(s => ({ server: s.name, name: s.name, quality: s.quality, url: s.url.replace(/\/v\//g, "/e/") }));
+            const epServers = collectServerInputs((document.getElementById("fQuality")?.value || "1080p").trim(), "epDynamicServersContainer");
             const eSub = (document.getElementById("epSubtitleUrl")?.value || "").trim();
 
             if (!epServers.length) return alert("Agrega al menos un enlace de video para el capítulo.");
@@ -609,20 +608,20 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                 title: eTitle,
                 duration: "45 min",
                 subtitle: eSub,
-                servers: epServers,
-                url: epServers[0].url
+                servers: epServers
             };
 
             const existingEpIdx = draftSeasonsMap[sNum].findIndex(x => Number(x.episode_number) === eNum);
-            if (existingEpIdx >= 0) draftSeasonsMap[sNum][existingEpIdx] = epObj;
-            else draftSeasonsMap[sNum].push(epObj);
+            if (existingEpIdx >= 0) {
+                draftSeasonsMap[sNum][existingEpIdx] = epObj;
+            } else {
+                draftSeasonsMap[sNum].push(epObj);
+            }
 
             document.getElementById("epNum").value = eNum + 1;
             document.getElementById("epTitle").value = "";
             const epBox = document.getElementById("epDynamicServersContainer"); if (epBox) { epBox.innerHTML = ""; addEpServerInputRow("VOE", "", "1080p"); }
             if (document.getElementById("epSubtitleUrl")) document.getElementById("epSubtitleUrl").value = "";
-            editingEpisode = null;
-            setEpisodeComposerMode(false);
             renderDraftEpisodes();
         }
 
@@ -727,8 +726,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                     const ccBadge = hasSub
                         ? `<span style="background:rgba(20,116,142,0.22); color:#38bdf8; border:1px solid #14748E; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; white-space:nowrap;">CC ✓</span>`
                         : `<span style="background:#181B22; color:#64748B; border:1px solid #232730; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:600; white-space:nowrap;">Sin CC</span>`;
-            const videoUrl = (ep.servers && ep.servers[0] && ep.servers[0].url) ? ep.servers[0].url : (ep.url || "");
-                    const serverCount = Array.isArray(ep.servers) && ep.servers.length ? ep.servers.length : (ep.url ? 1 + (ep.backup_urls || []).length : 0);
+                    const videoUrl = (ep.servers && ep.servers[0] && ep.servers[0].url) ? ep.servers[0].url : "";
                     lines.push(`
                         <div class="ep-card" style="flex-direction:column; align-items:stretch; gap:8px;">
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;">
@@ -737,7 +735,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                                         <h4 style="margin:0;">T${s} • Cap ${ep.episode_number}: ${escapeAttr(ep.title)}</h4>
                                         ${ccBadge}
                                     </div>
-                                    <p style="margin:4px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeAttr(videoUrl)} · ${serverCount} servidor${serverCount === 1 ? "" : "es"}</p>
+                                    <p style="margin:4px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeAttr(videoUrl)}</p>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                                     <button type="button" title="Editar capítulo" onclick="editarCapituloDraft(${s}, ${ep.episode_number})" style="background:#181B22; color:#38bdf8; border:1px solid #232730; border-radius:8px; padding:6px 9px; font-size:13px; cursor:pointer;">✎</button><button type="button" onclick="toggleEpSubEditor(${s}, ${ep.episode_number})" title="Subtítulo del capítulo" style="height:32px; padding:0 9px; border-radius:8px; border:1px solid ${hasSub ? '#14748E' : '#2A303C'}; background:${hasSub ? 'rgba(14,90,111,0.25)' : '#121418'}; color:${hasSub ? '#38bdf8' : '#CBD5E1'}; font-size:11px; font-weight:700; cursor:pointer;">CC</button>
@@ -1164,25 +1162,31 @@ async function buscarSubtituloWyzie(tmdbId) {
 }
 
 function editarCapituloDraft(sNum, eNum) {
-    const list = draftSeasonsMap[sNum] || [];
-    const ep = list.find(x => Number(x.episode_number) === Number(eNum));
-    if (!ep) return;
-    editingEpisode = { season: Number(sNum), episode: Number(eNum) };
-    document.getElementById("epSeasonNum").value = Number(sNum);
-    document.getElementById("epNum").value = Number(ep.episode_number);
-    document.getElementById("epTitle").value = ep.title || "";
-    document.getElementById("epSubtitleUrl").value = ep.subtitle || "";
-    const container = document.getElementById("epDynamicServersContainer");
-    container.innerHTML = "";
-    let servers = Array.isArray(ep.servers) ? ep.servers : [];
-    if (!servers.length) {
-        const legacy = [ep.url, ...(Array.isArray(ep.backup_urls) ? ep.backup_urls : [])].filter(Boolean);
-        servers = legacy.map(url => ({ name: "VOE", quality: "1080p", url }));
+    try {
+        const list = (typeof draftSeasonsMap !== "undefined" && draftSeasonsMap[sNum]) ? draftSeasonsMap[sNum] : [];
+        const ep = list.find(x => Number(x.episode_number) === Number(eNum));
+        if (!ep) return;
+
+        const elSeason = document.getElementById("epSeasonNum");
+        const elNum = document.getElementById("epNum");
+        const elTitle = document.getElementById("epTitle");
+        const elUrl = document.getElementById("epServerUrl");
+        const elSub = document.getElementById("epSubtitleUrl");
+
+        if (elSeason) elSeason.value = Number(sNum) || 1;
+        if (elNum) elNum.value = Number(ep.episode_number) || 1;
+        if (elTitle) elTitle.value = ep.title || "";
+        if (elUrl) elUrl.value = (Array.isArray(ep.servers) && ep.servers[0] ? ep.servers[0].url : ep.url) || "";
+        if (elSub) elSub.value = ep.subtitle || "";
+
+        if (elUrl) {
+            elUrl.scrollIntoView({ behavior: "smooth", block: "center" });
+            elUrl.focus();
+            elUrl.select();
+        }
+    } catch (e) {
+        alert("Error cargando capítulo: " + e.message);
     }
-    servers.forEach(s => addEpServerInputRow(s.server || s.name || "VOE", s.url || "", s.quality || "1080p"));
-    if (!servers.length) addEpServerInputRow("VOE", "", "1080p");
-    setEpisodeComposerMode(true, sNum, eNum);
-    document.getElementById("epSeasonNum").closest("#adminSeriesEpisodes").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 
@@ -1222,6 +1226,56 @@ function setEpisodeComposerMode(isEditing, sNum, eNum) {
     }
 }
 
+(function initSeriesUxHooks() {
+    // Envolver editarCapituloDraft para activar el botón en modo edición
+    if (typeof window.editarCapituloDraft === "function") {
+        const origEdit = window.editarCapituloDraft;
+        window.editarCapituloDraft = function(sNum, eNum) {
+            origEdit(sNum, eNum);
+            setEpisodeComposerMode(true, sNum, eNum);
+        };
+    }
+
+    // Envolver addEpisodeToDraft para restaurar el botón al guardar
+    if (typeof window.addEpisodeToDraft === "function") {
+        const origAdd = window.addEpisodeToDraft;
+        window.addEpisodeToDraft = function() {
+            const res = origAdd.apply(this, arguments);
+            setEpisodeComposerMode(false);
+            return res;
+        };
+    }
+
+    const bindObservers = () => {
+        syncSubtitleBoxByType();
+        const typeEl = document.getElementById("fType") || document.querySelector('select[name="type"]');
+        if (typeEl) {
+            typeEl.addEventListener("change", () => {
+                setEpisodeComposerMode(false);
+                syncSubtitleBoxByType();
+            });
+        }
+        const epInput = document.getElementById("epSeasonNum");
+        const seriesSection = epInput ? epInput.closest("[id]") || epInput.parentElement?.parentElement : null;
+        if (seriesSection && typeof MutationObserver !== "undefined") {
+            new MutationObserver(syncSubtitleBoxByType).observe(seriesSection, {
+                attributes: true,
+                attributeFilter: ["class", "style"]
+            });
+        }
+        // Respaldo al abrir cualquier título existente en modo edición
+        document.addEventListener("click", () => setTimeout(syncSubtitleBoxByType, 60));
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindObservers);
+    } else {
+        bindObservers();
+    }
+})();
+
+
+// === GATO CMS UX PRO: CONFIRMACION Y BARRA FLOTANTE ===
 function openDeleteConfirmModal() {
     const title = (document.getElementById("fTitle")?.value || "").trim() || "este título";
     const nameEl = document.getElementById("delModalItemName");
