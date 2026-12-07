@@ -99,16 +99,39 @@
   window.monSaveConfig = async function () {
     setStatus("Guardando app_config.json en la nube...");
     try {
-      const payload = {
+      let existingCfg = {};
+      const token = (localStorage.getItem("gh_token") || "").trim();
+      const owner = (localStorage.getItem("gh_owner") || "alfajossems-prog").trim();
+      const repo = (localStorage.getItem("gh_repo") || "gatoplay-db").trim();
+      if (token) {
+        const latestRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${CONFIG_PATH}?t=${Date.now()}`, {
+          cache: "no-store",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+        if (latestRes.ok) {
+          const latestJson = await latestRes.json();
+          if (latestJson && latestJson.sha) configSha = latestJson.sha;
+          if (latestJson && latestJson.content) {
+            const decoded = decodeURIComponent(escape(atob(latestJson.content.replace(/\n/g, ""))));
+            const parsed = JSON.parse(decoded);
+            if (parsed && typeof parsed === "object") existingCfg = parsed;
+          }
+        }
+      }
+
+      const payload = Object.assign({}, existingCfg, {
         ads_enabled: document.getElementById("monAdsEnabled").checked,
         unity_game_id: document.getElementById("monGameId").value.trim(),
-      ad_format: (document.getElementById('mon-ad-format')?.value || 'both'),
+        ad_format: (document.getElementById("mon-ad-format")?.value || "both"),
         unity_test_mode: document.getElementById("monTestMode").checked,
         interstitial_placement: document.getElementById("monInterstitialId").value.trim() || "Interstitial_Android",
         rewarded_placement: document.getElementById("monRewardedId").value.trim() || "Rewarded_Android",
         preroll_enabled: document.getElementById("monPreroll").checked,
         midroll_enabled: document.getElementById("monMidroll").checked,
-        midroll_interval_min: Math.max(5, parseInt(document.getElementById("monMidrollMin").value, 10) || 35),
+        midroll_interval_min: Math.max(1, parseInt(document.getElementById("monMidrollMin").value, 10) || 35),
         cooldown_min: Math.max(1, parseInt(document.getElementById("monCooldownMin").value, 10) || 10),
         rewarded_for_download: document.getElementById("monRewardedDownload").checked,
         premium_enabled: document.getElementById("monPremiumEnabled").checked,
@@ -117,7 +140,7 @@
         premium_contact_url: document.getElementById("monPremiumUrl").value.trim(),
         allowed_app_sha256: document.getElementById("monAllowedSha256")?.value.trim() || "",
         ...(window.__lastMonExtractors ? { extractors: window.__lastMonExtractors } : {})
-      };
+      });
       configSha = await ghPutFile(CONFIG_PATH, payload, configSha, "cms: actualizar app_config.json");
       setStatus("✓ Cambios guardados. Las apps se actualizarán al instante.");
     } catch (e) {

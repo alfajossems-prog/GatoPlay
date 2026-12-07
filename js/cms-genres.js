@@ -41,6 +41,7 @@
         const { token, owner, repo } = getGhCreds();
         if (!token) throw new Error("Falta gh_token en localStorage. Inicia sesión primero.");
         const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`, {
+            cache: "no-store",
             headers: {
                 "Authorization": `Bearer ${token}`,
                 "Accept": "application/vnd.github+json"
@@ -121,7 +122,6 @@
     };
 
     window.genresLoadAll = async function () {
-        renderGenreSwitches(lastDisabledList);
         setGenreStatus("Sincronizando con app_config.json...", false);
         try {
             const res = await ghReadJson(CONFIG_PATH);
@@ -185,9 +185,16 @@
         }
     }, true);
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => renderGenreSwitches([]));
-    } else {
+    function initGenres() {
         renderGenreSwitches([]);
+        if (getGhCreds().token) {
+            window.genresLoadAll();
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initGenres);
+    } else {
+        initGenres();
     }
 })();
