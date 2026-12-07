@@ -28,7 +28,8 @@
 
     let genresCfgCache = {};
     let genresCfgSha = "";
-    let lastDisabledList = [];
+    let hasLoadedOnce = false;
+    let loadPromise = null;
 
     function getGhCreds() {
         const token = (localStorage.getItem("gh_token") || "").trim();
@@ -39,7 +40,7 @@
 
     async function ghReadJson(path) {
         const { token, owner, repo } = getGhCreds();
-        if (!token) throw new Error("Falta gh_token en localStorage. Inicia sesión primero.");
+        if (!token) throw new Error("Inicia sesión para cargar los géneros.");
         const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`, {
             cache: "no-store",
             headers: {
@@ -50,13 +51,13 @@
         if (res.status === 404) return { exists: false, sha: "", data: {} };
         if (!res.ok) throw new Error(`GitHub GET ${path} falló (HTTP ${res.status})`);
         const json = await res.json();
-        const decoded = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ""))));
+        const decoded = decodeURIComponent(escape(atob(json.content.replace(/\s+/g, ""))));
         return { exists: true, sha: json.sha || "", data: JSON.parse(decoded) };
     }
 
     async function ghWriteJson(path, dataObj, sha, message) {
         const { token, owner, repo } = getGhCreds();
-        if (!token) throw new Error("Falta gh_token en localStorage.");
+        if (!token) throw new Error("Inicia sesión para guardar los géneros.");
         const rawStr = JSON.stringify(dataObj, null, 2);
         const b64 = btoa(unescape(encodeURIComponent(rawStr)));
         const body = { message, content: b64 };
@@ -92,8 +93,8 @@
         const listEl = document.getElementById("genresSwitchList");
         if (!listEl) return;
 
-        lastDisabledList = Array.isArray(disabledList) ? disabledList : [];
-        const disabledSet = new Set(lastDisabledList.map(normGenre).filter(Boolean));
+        const list = Array.isArray(disabledList) ? disabledList : [];
+        const disabledSet = new Set(list.map(normGenre).filter(Boolean));
 
         listEl.innerHTML = APP_GENRES.map((gName, idx) => {
             const enabled = !disabledSet.has(normGenre(gName));
@@ -111,6 +112,7 @@
     }
 
     window.genresSetAll = function (enabled) {
+        if (!hasLoadedOnce) return;
         document.querySelectorAll(".cms-genre-toggle").forEach((chk) => {
             chk.checked = !!enabled;
         });
@@ -121,22 +123,40 @@
         setGenreStatus(enabled ? "Todos activados (falta pulsar Guardar Géneros)" : "Todos desactivados (falta pulsar Guardar Géneros)", false);
     };
 
-    window.genresLoadAll = async function () {
-        setGenreStatus("Sincronizando con app_config.json...", false);
-        try {
-            const res = await ghReadJson(CONFIG_PATH);
-            genresCfgSha = res.sha || "";
-            genresCfgCache = (res.data && typeof res.data === "object") ? res.data : {};
-            const disabled = Array.isArray(genresCfgCache.disabled_genres) ? genresCfgCache.disabled_genres : [];
-            renderGenreSwitches(disabled);
-            setGenreStatus("Sincronizado con app_config.json", false);
-        } catch (e) {
-            renderGenreSwitches(lastDisabledList);
-            setGenreStatus("Error al leer config: " + (e.message || e), true);
+    window.genresLoadAll = function () {
+        if (loadPromise) return loadPromise;
+
+        const subEl = document.getElementById("accGenresSub");
+        if (!hasLoadedOnce && subEl) {
+            subEl.textContent = "Cargando configuración...";
         }
+        setGenreStatus("Sincronizando con app_config.json...", false);
+
+        loadPromise = (async () => {
+            try {
+                const res = await ghReadJson(CONFIG_PATH);
+                genresCfgSha = res.sha || "";
+                genresCfgCache = (res.data && typeof res.data === "object") ? res.data : {};
+                const disabled = Array.isArray(genresCfgCache.disabled_genres) ? genresCfgCache.disabled_genres : [];
+                hasLoadedOnce = true;
+                renderGenreSwitches(disabled);
+                setGenreStatus(`Sincronizado (${APP_GENRES.length - disabled.length} activos, ${disabled.length} ocultos)`, false);
+            } catch (e) {
+                if (subEl && !hasLoadedOnce) subEl.textContent = "Error al cargar géneros";
+                setGenreStatus("Error al leer config: " + (e.message || e), true);
+            } finally {
+                loadPromise = null;
+            }
+        })();
+
+        return loadPromise;
     };
 
     window.genresSaveAll = async function () {
+        if (!hasLoadedOnce) {
+            setGenreStatus("Espera a que termine de sincronizar antes de guardar.", true);
+            return;
+        }
         setGenreStatus("Guardando géneros en app_config.json...", false);
         try {
             const latest = await ghReadJson(CONFIG_PATH);
@@ -186,9 +206,11 @@
     }, true);
 
     function initGenres() {
-        renderGenreSwitches([]);
         if (getGhCreds().token) {
             window.genresLoadAll();
+        } else {
+            const subEl = document.getElementById("accGenresSub");
+            if (subEl) subEl.textContent = "Inicia sesión para gestionar";
         }
     }
 
