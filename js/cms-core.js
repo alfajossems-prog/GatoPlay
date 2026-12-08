@@ -498,6 +498,8 @@ async function searchTmdb(customQuery) {
             document.getElementById("fGenres").value = d.genres || "Estreno";
             document.getElementById("fPoster").value = d.poster;
             document.getElementById("fBackdrop").value = d.backdrop;
+            if (document.getElementById("fLogo")) document.getElementById("fLogo").value = d.logo || "";
+            if (typeof syncImagePickerButtons === "function") syncImagePickerButtons();
       window.__lastTmdbId = d.tmdb_id || d.id || "";
       if (document.getElementById("fSubtitle")) { document.getElementById("fSubtitle").value = ""; buscarSubtituloWyzie(window.__lastTmdbId); }
             document.getElementById("fSynopsis").value = d.synopsis;
@@ -853,6 +855,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                 genres: document.getElementById("fGenres").value.split(",").map(s => s.trim()).filter(Boolean),
                 poster: document.getElementById("fPoster").value.trim(),
                 backdrop: document.getElementById("fBackdrop").value.trim() || document.getElementById("fPoster").value.trim(),
+                logo: (document.getElementById("fLogo") ? document.getElementById("fLogo").value.trim() : ""),
         subtitle: (document.getElementById("fSubtitle") ? document.getElementById("fSubtitle").value.trim() : ""),
                 synopsis: document.getElementById("fSynopsis").value.trim()
             };
@@ -914,6 +917,8 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             document.getElementById("fGenres").value = (item.genres || []).join(", ");
             document.getElementById("fPoster").value = item.poster || "";
             document.getElementById("fBackdrop").value = item.backdrop || "";
+            if (document.getElementById("fLogo")) document.getElementById("fLogo").value = item.logo || "";
+            if (typeof syncImagePickerButtons === "function") syncImagePickerButtons();
       if (document.getElementById("fSubtitle")) document.getElementById("fSubtitle").value = item.subtitle || "";
             document.getElementById("fSynopsis").value = item.synopsis || "";
         const _fSub = document.getElementById("fSubtitle");
@@ -946,6 +951,8 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             document.getElementById("fGenres").value = "";
             document.getElementById("fPoster").value = "";
             document.getElementById("fBackdrop").value = "";
+            if (document.getElementById("fLogo")) document.getElementById("fLogo").value = "";
+            if (typeof syncImagePickerButtons === "function") syncImagePickerButtons();
             document.getElementById("fSynopsis").value = "";
         const _fSubClr = document.getElementById("fSubtitle");
         if (_fSubClr) _fSubClr.value = "";
@@ -1854,44 +1861,53 @@ async function autoFillFormByTmdbId(numId) {
         if (poster) setFirst(["fPoster", "fPosterUrl"], poster);
         if (backdrop) setFirst(["fBackdrop", "fBackdropUrl", "fBanner"], backdrop);
         if (overview) setFirst(["fDesc", "fSynopsis", "fOverview", "fPlot", "fDescription"], overview);
+        try {
+            const mKind = (d.name && !d.title) ? "tv" : "movie";
+            const imgRes = await fetch(`https://api.themoviedb.org/3/${mKind}/${d.id}/images?api_key=${encodeURIComponent(apiKey)}&include_image_language=es,en,null`);
+            const imgData = await imgRes.json();
+            const logos = (imgData.logos || []).slice().sort((a, b) => {
+                const rank = (x) => (x.iso_639_1 === "es" ? 300 : x.iso_639_1 === "en" ? 200 : !x.iso_639_1 ? 100 : 50) + Number(x.vote_average || 0) * 5;
+                return rank(b) - rank(a);
+            });
+            setFirst(["fLogo"], logos.length && logos[0].file_path ? `https://image.tmdb.org/t/p/w500${logos[0].file_path}` : "");
+        } catch (_) {}
+        if (typeof syncImagePickerButtons === "function") syncImagePickerButtons();
 
         if (typeof checkIfIdExists === "function") checkIfIdExists("tmdb_" + d.id);
         if (typeof updateEditingStickyBar === "function") updateEditingStickyBar();
     } catch (_) {}
 }
 
-// --- SELECTOR VISUAL DE PÓSTER Y BACKDROP TMDB ---
+// --- SELECTOR VISUAL DE PÓSTER, BACKDROP Y LOGO TMDB ---
 let _activeImagePickerMode = "poster";
 
+function _getPickerMeta(mode) {
+    if (mode === "backdrop") {
+        return { inputId: "fBackdrop", thumbId: "thumbPickBackdrop", lblId: "lblPickBackdrop", emptyTxt: "Elegir fondo", title: "Elegir Fondo Horizontal (Backdrop)" };
+    }
+    if (mode === "logo") {
+        return { inputId: "fLogo", thumbId: "thumbPickLogo", lblId: "lblPickLogo", emptyTxt: "Elegir logo", title: "Elegir Logo Título (PNG)" };
+    }
+    return { inputId: "fPoster", thumbId: "thumbPickPoster", lblId: "lblPickPoster", emptyTxt: "Elegir póster", title: "Elegir Póster Vertical" };
+}
+
 function syncImagePickerButtons() {
-    const pUrl = (document.getElementById("fPoster")?.value || "").trim();
-    const bUrl = (document.getElementById("fBackdrop")?.value || "").trim();
-
-    const pThumb = document.getElementById("thumbPickPoster");
-    const pLbl = document.getElementById("lblPickPoster");
-    if (pThumb && pLbl) {
-        if (pUrl) {
-            pThumb.src = pUrl;
-            pThumb.style.display = "block";
-            pLbl.textContent = "Seleccionado • Cambiar";
+    ["poster", "backdrop", "logo"].forEach(mode => {
+        const meta = _getPickerMeta(mode);
+        const url = (document.getElementById(meta.inputId)?.value || "").trim();
+        const thumb = document.getElementById(meta.thumbId);
+        const lbl = document.getElementById(meta.lblId);
+        if (!thumb || !lbl) return;
+        if (url) {
+            thumb.src = url;
+            thumb.style.display = "block";
+            lbl.textContent = "Seleccionado • Cambiar";
         } else {
-            pThumb.style.display = "none";
-            pLbl.textContent = "Elegir póster";
+            thumb.src = "";
+            thumb.style.display = "none";
+            lbl.textContent = meta.emptyTxt;
         }
-    }
-
-    const bThumb = document.getElementById("thumbPickBackdrop");
-    const bLbl = document.getElementById("lblPickBackdrop");
-    if (bThumb && bLbl) {
-        if (bUrl) {
-            bThumb.src = bUrl;
-            bThumb.style.display = "block";
-            bLbl.textContent = "Seleccionado • Cambiar";
-        } else {
-            bThumb.style.display = "none";
-            bLbl.textContent = "Elegir fondo";
-        }
-    }
+    });
 }
 
 function closeTmdbImagePicker() {
@@ -1900,16 +1916,21 @@ function closeTmdbImagePicker() {
 }
 
 function selectTmdbPickedImage(url) {
-    const targetId = _activeImagePickerMode === "poster" ? "fPoster" : "fBackdrop";
-    const inp = document.getElementById(targetId);
+    const cleanUrl = String(url || "").trim();
+    if (!cleanUrl) return;
+    const meta = _getPickerMeta(_activeImagePickerMode);
+    const inp = document.getElementById(meta.inputId);
     if (inp) {
-        inp.value = url;
+        inp.value = cleanUrl;
         inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
     }
     syncImagePickerButtons();
     if (typeof updateEditingStickyBar === "function") updateEditingStickyBar();
     closeTmdbImagePicker();
 }
+
+window.selectTmdbPickerImage = selectTmdbPickedImage;
 
 function applyManualPickedImage() {
     const val = (document.getElementById("tmdbPickerManualUrl")?.value || "").trim();
@@ -1917,30 +1938,8 @@ function applyManualPickedImage() {
     selectTmdbPickedImage(val);
 }
 
-window.selectTmdbPickerImage = function(url) {
-    const cleanUrl = String(url || "").trim();
-    if (!cleanUrl) return;
-    const isBackdrop = _activeImagePickerMode === "backdrop";
-    const inp = document.getElementById(isBackdrop ? "fBackdrop" : "fPoster");
-    if (inp) {
-        inp.value = cleanUrl;
-        inp.dispatchEvent(new Event("input", { bubbles: true }));
-        inp.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    const thumb = document.getElementById(isBackdrop ? "thumbPickBackdrop" : "thumbPickPoster");
-    const lbl = document.getElementById(isBackdrop ? "lblPickBackdrop" : "lblPickPoster");
-    if (thumb) { thumb.src = cleanUrl; thumb.style.display = "block"; }
-    if (lbl) lbl.textContent = "Seleccionado • Cambiar";
-    if (typeof closeTmdbImagePicker === "function") {
-        closeTmdbImagePicker();
-    } else {
-        const modal = document.getElementById("tmdbImagePickerModal");
-        if (modal) modal.style.display = "none";
-    }
-};
-
 async function openTmdbImagePicker(mode) {
-    _activeImagePickerMode = mode === "backdrop" ? "backdrop" : "poster";
+    _activeImagePickerMode = mode === "backdrop" ? "backdrop" : (mode === "logo" ? "logo" : "poster");
     const modal = document.getElementById("tmdbImagePickerModal");
     const titleEl = document.getElementById("tmdbPickerTitle");
     const statusEl = document.getElementById("tmdbPickerStatus");
@@ -1948,9 +1947,9 @@ async function openTmdbImagePicker(mode) {
     const manualEl = document.getElementById("tmdbPickerManualUrl");
     if (!modal || !gridEl) return;
 
-    const targetId = _activeImagePickerMode === "poster" ? "fPoster" : "fBackdrop";
-    const currentUrl = (document.getElementById(targetId)?.value || "").trim();
-    if (titleEl) titleEl.textContent = _activeImagePickerMode === "poster" ? "Elegir Póster Vertical" : "Elegir Fondo Horizontal (Backdrop)";
+    const meta = _getPickerMeta(_activeImagePickerMode);
+    const currentUrl = (document.getElementById(meta.inputId)?.value || "").trim();
+    if (titleEl) titleEl.textContent = meta.title;
     if (manualEl) manualEl.value = currentUrl;
 
     const cols = _activeImagePickerMode === "poster" ? 3 : 2;
@@ -1989,40 +1988,56 @@ async function openTmdbImagePicker(mode) {
 
         const posters = (iData.posters || []).map(x => ({ ...x, _kind: "poster" }));
         const backdrops = (iData.backdrops || []).map(x => ({ ...x, _kind: "backdrop" }));
+        const logos = (iData.logos || []).map(x => ({ ...x, _kind: "logo" }));
 
         const sortImgs = (arr, kind) => arr.sort((a, b) => {
-            const rank = (x) => kind === "poster"
-                ? (x.iso_639_1 === "es" ? 300 : x.iso_639_1 === "en" ? 150 : 50) + Number(x.vote_average || 0) * 5
-                : (!x.iso_639_1 ? 300 : x.iso_639_1 === "es" ? 200 : 100) + Number(x.vote_average || 0) * 5;
+            const rank = (x) => {
+                if (kind === "poster") return (x.iso_639_1 === "es" ? 300 : x.iso_639_1 === "en" ? 150 : 50) + Number(x.vote_average || 0) * 5;
+                if (kind === "logo") return (x.iso_639_1 === "es" ? 300 : x.iso_639_1 === "en" ? 200 : !x.iso_639_1 ? 100 : 50) + Number(x.vote_average || 0) * 5;
+                return (!x.iso_639_1 ? 300 : x.iso_639_1 === "es" ? 200 : 100) + Number(x.vote_average || 0) * 5;
+            };
             return rank(b) - rank(a);
         });
 
         sortImgs(posters, "poster");
         sortImgs(backdrops, "backdrop");
+        sortImgs(logos, "logo");
 
-        const list = _activeImagePickerMode === "poster"
-            ? [...posters.slice(0, 24), ...backdrops.slice(0, 20)]
-            : [...backdrops.slice(0, 24), ...posters.slice(0, 20)];
+        const list = _activeImagePickerMode === "logo"
+            ? logos.slice(0, 30)
+            : (_activeImagePickerMode === "poster"
+                ? [...posters.slice(0, 24), ...backdrops.slice(0, 20)]
+                : [...backdrops.slice(0, 24), ...posters.slice(0, 20)]);
 
         if (!list.length) {
-            if (statusEl) statusEl.textContent = "TMDB no tiene imágenes extra para este título. Puedes pegar una URL abajo.";
+            if (statusEl) statusEl.textContent = _activeImagePickerMode === "logo"
+                ? "TMDB no tiene logos PNG para este título. Puedes pegar una URL abajo."
+                : "TMDB no tiene imágenes extra para este título. Puedes pegar una URL abajo.";
             return;
         }
 
-        if (statusEl) statusEl.textContent = `${list.length} imágenes (${posters.length} pósters + ${backdrops.length} fondos) – toca una para seleccionarla`;
+        if (statusEl) statusEl.textContent = _activeImagePickerMode === "logo"
+            ? `${list.length} logos PNG disponibles en TMDB – toca uno para seleccionarlo`
+            : `${list.length} imágenes (${posters.length} pósters + ${backdrops.length} fondos) – toca una para seleccionarla`;
 
         gridEl.innerHTML = list.map(img => {
             const isP = img._kind === "poster";
-            const size = isP ? "w500" : "w1280";
-            const thumbSize = isP ? "w342" : "w780";
+            const isL = img._kind === "logo";
+            const size = isP ? "w500" : (isL ? "w500" : "w1280");
+            const thumbSize = isP ? "w342" : (isL ? "w500" : "w780");
             const fullUrl = `https://image.tmdb.org/t/p/${size}${img.file_path}`;
             const previewUrl = `https://image.tmdb.org/t/p/${thumbSize}${img.file_path}`;
             const isSel = currentUrl === fullUrl || (currentUrl && currentUrl.endsWith(img.file_path));
-            const tag = isP ? "Póster" : "Fondo";
+            const langTag = img.iso_639_1 ? ` (${String(img.iso_639_1).toUpperCase()})` : "";
+            const tag = isL ? `Logo${langTag}` : (isP ? "Póster" : "Fondo");
+            const imgStyle = isL
+                ? "width:100%;height:100%;object-fit:contain;padding:14px;box-sizing:border-box;display:block;pointer-events:none;"
+                : "width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;";
+            const cardBg = isL ? "#141820" : "#0B0E14";
             return `
                 <div role="button" tabindex="0" onclick="window.selectTmdbPickerImage('${fullUrl}')"
-                    style="position:relative;width:100%;height:${cardH}px;border-radius:10px;overflow:hidden;border:2px solid ${isSel ? '#38BDF8' : 'rgba(255,255,255,0.14)'};background:#0B0E14;cursor:pointer;box-sizing:border-box;">
-                    <img src="${previewUrl}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;">
+                    style="position:relative;width:100%;height:${cardH}px;border-radius:10px;overflow:hidden;border:2px solid ${isSel ? '#38BDF8' : 'rgba(255,255,255,0.14)'};background:${cardBg};cursor:pointer;box-sizing:border-box;">
+                    <img src="${previewUrl}" loading="lazy" style="${imgStyle}">
                     <span style="position:absolute;bottom:5px;left:5px;background:rgba(10,11,14,0.82);color:#E2E8F0;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;pointer-events:none;">${tag}</span>
                     ${isSel ? '<span style="position:absolute;top:5px;right:5px;background:#0E5A6F;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;pointer-events:none;">✓ Activa</span>' : ''}
                 </div>`;
