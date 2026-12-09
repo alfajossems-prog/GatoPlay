@@ -1,6 +1,7 @@
 (function () {
     const CONFIG_PATH = "app_config.json";
     const APP_GENRES = [
+        "Todos",
         "Acción",
         "Aventura",
         "Animación",
@@ -23,7 +24,9 @@
         "Acción y Aventura",
         "Infantil",
         "Sci-Fi y Fantasía",
-        "Guerra y Política"
+        "Guerra y Política",
+        "Estreno",
+        "Destacado"
     ];
 
     let genresCfgCache = {};
