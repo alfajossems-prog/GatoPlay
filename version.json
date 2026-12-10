@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "1.0.13",
-  "changelog": "Se corrigieron tiempos de cargas al reproducir títulos. Ya contiene tráilers",
+  "versionCode": 14,
+  "versionName": "1.0.14",
+  "changelog": "Se agregaron más opciones y se mejoró el diseño",
   "apkUrl": "https://github.com/alfajossems-prog/GatoPlay/releases/latest/download/GatoPlay_Hibrido.apk",
   "forceUpdate": true
 }
