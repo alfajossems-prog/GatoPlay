@@ -208,6 +208,7 @@
       code: generateCode(),
       note,
       status: "active",
+      days,
       device_id: "",
       created_at: new Date().toISOString(),
       expires_at: exp

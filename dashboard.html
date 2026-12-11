@@ -176,6 +176,82 @@
       padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
       box-shadow: 0 10px 25px rgba(0,0,0,.5);
     }
+  
+    /* GATO_USERS_PANEL_CSS_START */
+    .users-section { margin-top: 18px; }
+    .users-toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .users-summary-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .u-stat-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .u-stat-pill.is-prem {
+      background: rgba(20, 116, 142, 0.2); border-color: rgba(56, 189, 248, 0.35); color: #38BDF8;
+    }
+    .users-controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .users-search {
+      flex: 1; min-width: 210px; height: 40px; padding: 0 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13.5px; outline: none;
+    }
+    .users-search:focus { border-color: #38BDF8; }
+    .users-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;
+    }
+    .user-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .user-card.is-premium {
+      border-color: rgba(56, 189, 248, 0.32);
+      background: linear-gradient(155deg, rgba(14, 90, 111, 0.16) 0%, #0A0B0E 70%);
+    }
+    .uc-top { display: flex; align-items: center; gap: 11px; justify-content: space-between; }
+    .uc-ident { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .uc-avatar {
+      width: 40px; height: 40px; border-radius: 999px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0E5A6F, #14748E); color: #fff;
+      font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .uc-name { font-size: 14.5px; font-weight: 700; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .uc-email { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .uc-badge {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; white-space: nowrap; flex-shrink: 0;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .uc-badge.is-prem {
+      background: rgba(20, 116, 142, 0.24); border-color: rgba(56, 189, 248, 0.45); color: #38BDF8;
+    }
+    .uc-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      padding: 10px 0; border-top: 1px solid #1B1F27; border-bottom: 1px solid #1B1F27;
+    }
+    .uc-meta-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .uc-meta-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .uc-meta-val { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .uc-code-pill {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #7DD3FC;
+      background: rgba(14, 90, 111, 0.24); border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 8px; border-radius: 6px; width: fit-content;
+    }
+    .uc-code-none { font-size: 12px; color: var(--muted); }
+    .uc-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .uc-btn {
+      flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      transition: .15s; text-align: center;
+    }
+    .uc-btn-prem { background: linear-gradient(135deg, #0E5A6F, #14748E); border-color: rgba(56, 189, 248, 0.35); color: #fff; }
+    .uc-btn-danger { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #FCA5A5; }
+    /* GATO_USERS_PANEL_CSS_END */
+
   </style>
 </head>
 <body>
@@ -405,6 +481,37 @@
         </table>
       </div>
     </section>
+
+    <!-- GATO_USERS_PANEL_HTML_START -->
+    <section id="cuentas" class="card users-section">
+      <div class="users-toolbar">
+        <div>
+          <div class="card-title">Cuentas de Usuarios y Membresías</div>
+          <div class="muted">Gestiona planes Premium, días restantes, dispositivos y códigos canjeados</div>
+        </div>
+        <div class="users-summary-pills">
+          <span id="uCountTotal" class="u-stat-pill">Total: 0</span>
+          <span id="uCountPrem" class="u-stat-pill is-prem">Premium: 0</span>
+          <span id="uCountFree" class="u-stat-pill">Gratis: 0</span>
+          <button type="button" class="btn btn-primary" style="padding:5px 11px;font-size:12px;" onclick="loadUsersPanel()">↻ Recargar</button>
+        </div>
+      </div>
+
+      <div class="users-controls">
+        <input id="usersSearchInput" type="search" class="users-search" placeholder="Buscar por nombre, correo o código GP-XXXX-XXXX..." oninput="renderUsersPanel()" />
+        <div class="pills" id="usersFilterPills">
+          <button type="button" class="pill active" data-ufilter="all" onclick="setUsersFilter('all', this)">Todos</button>
+          <button type="button" class="pill" data-ufilter="premium" onclick="setUsersFilter('premium', this)">Premium</button>
+          <button type="button" class="pill" data-ufilter="free" onclick="setUsersFilter('free', this)">Gratis</button>
+        </div>
+      </div>
+
+      <div id="usersCardsGrid" class="users-grid">
+        <div class="muted">Cargando cuentas registradas...</div>
+      </div>
+    </section>
+    <!-- GATO_USERS_PANEL_HTML_END -->
+
   </main>
 
   <div id="toast" class="toast hidden"></div>
@@ -454,6 +561,7 @@
     }
 
     async function loadStats() {
+      loadUsersPanel();
       try {
         const d = await api("/admin/stats?range=" + encodeURIComponent(currentRange));
         if ($("adminBadge")) $("adminBadge").textContent = "Admin: " + d.admin;
@@ -707,6 +815,147 @@
 
     // Auto-inicio si ya hay sesión
     if (adminPass) tryLogin(adminPass);
+
+    // GATO_USERS_PANEL_JS_START
+    let __usersData = [];
+    let __usersFilter = "all";
+
+    function escU(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function fmtUserDate(ms) {
+      if (!ms || ms <= 0) return "—";
+      try {
+        return new Date(ms).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
+      } catch (_) { return "—"; }
+    }
+
+    function setUsersFilter(mode, btn) {
+      __usersFilter = mode;
+      document.querySelectorAll("#usersFilterPills .pill").forEach((p) => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderUsersPanel();
+    }
+
+    async function loadUsersPanel() {
+      const grid = document.getElementById("usersCardsGrid");
+      if (!grid) return;
+      try {
+        const res = await api("/admin/users");
+        __usersData = Array.isArray(res.users) ? res.users : [];
+        const s = res.summary || { total: __usersData.length, premium: 0, free: 0 };
+        const tEl = document.getElementById("uCountTotal");
+        const pEl = document.getElementById("uCountPrem");
+        const fEl = document.getElementById("uCountFree");
+        if (tEl) tEl.textContent = "Total: " + s.total;
+        if (pEl) pEl.textContent = "Premium: " + s.premium;
+        if (fEl) fEl.textContent = "Gratis: " + s.free;
+        renderUsersPanel();
+      } catch (e) {
+        if (e.message !== "UNAUTHORIZED") {
+          grid.innerHTML = `<div class="muted">No se pudieron cargar las cuentas: ${escU(e.message)}</div>`;
+        }
+      }
+    }
+
+    function renderUsersPanel() {
+      const grid = document.getElementById("usersCardsGrid");
+      if (!grid) return;
+      const q = (document.getElementById("usersSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = __usersData.filter((u) => {
+        if (__usersFilter === "premium" && !u.is_premium) return false;
+        if (__usersFilter === "free" && u.is_premium) return false;
+        if (!q) return true;
+        const codes = (u.code_history || []).map((h) => h.code).join(" ");
+        const hay = `${u.name} ${u.email} ${u.activated_code || ""} ${codes}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="muted">No se encontraron cuentas con ese filtro.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((u) => {
+        const initials = String(u.name || u.email || "U").trim().split(/\s+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase() || "U";
+        const codeText = u.activated_code
+          ? `<span class="uc-code-pill">${escU(u.activated_code)}</span>`
+          : '<span class="uc-code-none">Sin código canjeado</span>';
+        const planText = u.is_premium
+          ? `${u.days_left} ${u.days_left === 1 ? "día" : "días"} · vence ${fmtUserDate(u.expires_at)}`
+          : "Plan Gratis";
+        const safeEmail = escU(u.email);
+        const jsEmail = JSON.stringify(u.email);
+
+        return `
+          <article class="user-card ${u.is_premium ? "is-premium" : ""}">
+            <div class="uc-top">
+              <div class="uc-ident">
+                <div class="uc-avatar">${escU(initials)}</div>
+                <div style="min-width:0;">
+                  <div class="uc-name">${escU(u.name)}</div>
+                  <div class="uc-email">${safeEmail}</div>
+                </div>
+              </div>
+              <span class="uc-badge ${u.is_premium ? "is-prem" : ""}">${u.is_premium ? "Premium" : "Gratis"}</span>
+            </div>
+
+            <div class="uc-meta">
+              <div class="uc-meta-item">
+                <span class="uc-meta-label">Membresía</span>
+                <span class="uc-meta-val">${escU(planText)}</span>
+              </div>
+              <div class="uc-meta-item">
+                <span class="uc-meta-label">Dispositivos</span>
+                <span class="uc-meta-val">${u.devices_count} / 2 activos</span>
+              </div>
+              <div class="uc-meta-item" style="grid-column:1 / -1;">
+                <span class="uc-meta-label">Código usado</span>
+                ${codeText}
+              </div>
+            </div>
+
+            <div class="uc-actions">
+              <button type="button" class="uc-btn uc-btn-prem" onclick='adminUserAction(${jsEmail}, "activate", 30)'>+30 días</button>
+              <button type="button" class="uc-btn" onclick='adminUserCustomDays(${jsEmail})'>Días...</button>
+              ${u.is_premium
+                ? `<button type="button" class="uc-btn uc-btn-danger" onclick='adminUserAction(${jsEmail}, "revoke")'>Revocar</button>`
+                : ""}
+              <button type="button" class="uc-btn" onclick='adminUserAction(${jsEmail}, "release_devices")'>Liberar disp.</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function adminUserCustomDays(email) {
+      const val = prompt("¿Cuántos días de Premium deseas agregar a " + email + "?", "30");
+      if (!val) return;
+      const days = parseInt(val, 10);
+      if (!Number.isFinite(days) || days < 1) {
+        showToast("Ingresa un número válido de días.");
+        return;
+      }
+      await adminUserAction(email, "activate", days);
+    }
+
+    async function adminUserAction(email, action, days) {
+      if (action === "revoke" && !confirm("¿Revocar el plan Premium de " + email + "?")) return;
+      if (action === "release_devices" && !confirm("¿Cerrar sesión en todos los dispositivos de " + email + "?")) return;
+      try {
+        const res = await api("/admin/users/action", {
+          method: "POST",
+          body: JSON.stringify({ email, action, days }),
+        });
+        showToast(res.message || "Cuenta actualizada");
+        await loadUsersPanel();
+      } catch (e) {
+        showToast("Error: " + e.message);
+      }
+    }
+    // GATO_USERS_PANEL_JS_END
+
   </script>
 <!-- GATO_DASH_NAV_START -->
 <style>
