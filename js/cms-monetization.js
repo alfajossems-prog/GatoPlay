@@ -83,6 +83,9 @@
         window.__lastMonExtractors = d.extractors || null;
         document.getElementById("monPremiumPrice").value = d.premium_price_text || "$49 MXN / mes";
         document.getElementById("monPremiumUrl").value = d.premium_contact_url || "";
+        const promoEnEl = document.getElementById("monPromoBotEnabled"); if (promoEnEl) promoEnEl.checked = !!d.promo_bot_enabled;
+        const promoUserEl = document.getElementById("monPromoBotUser"); if (promoUserEl) promoUserEl.value = String(d.promo_bot_username || "").replace(/^@/, "");
+        const promoCampEl = document.getElementById("monPromoCampaignId"); if (promoCampEl) promoCampEl.value = d.promo_campaign_id || "promo_1";
         const hashEl = document.getElementById("monAllowedSha256"); if (hashEl) hashEl.value = d.allowed_app_sha256 || "";
       }
 
@@ -138,6 +141,9 @@
         premium_for_all: !!document.getElementById("monPremiumForAll")?.checked,
         premium_price_text: document.getElementById("monPremiumPrice").value.trim() || "$49 MXN / mes",
         premium_contact_url: document.getElementById("monPremiumUrl").value.trim(),
+        promo_bot_enabled: !!document.getElementById("monPromoBotEnabled")?.checked,
+        promo_bot_username: (document.getElementById("monPromoBotUser")?.value || "").trim().replace(/^@/, ""),
+        promo_campaign_id: (document.getElementById("monPromoCampaignId")?.value || "promo_1").trim() || "promo_1",
         allowed_app_sha256: document.getElementById("monAllowedSha256")?.value.trim() || "",
         ...(window.__lastMonExtractors ? { extractors: window.__lastMonExtractors } : {})
       });
@@ -146,6 +152,17 @@
     } catch (e) {
       setStatus("❌ " + e.message, true);
     }
+  };
+
+  window.monBumpPromoRound = function () {
+    const el = document.getElementById("monPromoCampaignId");
+    if (!el) return;
+    const cur = (el.value || "promo_1").trim();
+    const m = cur.match(/^promo_(\d+)$/i);
+    const next = m ? `promo_${parseInt(m[1], 10) + 1}` : `promo_${Date.now()}`;
+    if (!confirm(`¿Cambiar a la ronda ${next}?\n\nLos teléfonos que ya usaron la promoción en rondas anteriores podrán volver a reclamar 1 código en esta nueva ronda cuando guardes los cambios.`)) return;
+    el.value = next;
+    setStatus(`Ronda cambiada a ${next}. Pulsa GUARDAR CONFIGURACIÓN EN LA NUBE para aplicarla.`);
   };
 
   const USERS_PATH = "users.json";

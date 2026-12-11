@@ -585,6 +585,11 @@
           </div>
         </div>
 
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="pill" onclick="applyLicPreset('BOT_PROMO', 30)">🎁 Promo Bot (30d)</button>
+          <button type="button" class="pill" onclick="applyLicPreset('VENTA_1M', 30)">💳 Venta 1 Mes ($59)</button>
+          <button type="button" class="pill" onclick="applyLicPreset('VENTA_3M', 90)">💎 Venta 3 Meses ($149)</button>
+        </div>
         <div class="lic-form-grid">
           <input id="licGenNote" type="text" class="lic-input" placeholder="Nombre o nota del cliente (opcional)" />
           <input id="licGenDays" type="number" class="lic-input" value="30" min="1" max="3650" title="Días de membresía" />
@@ -943,6 +948,12 @@
     let __usersData = [];
     let __usersFilter = "all";
     let __licensesData = [];
+    function applyLicPreset(tag, days) {
+      const n = document.getElementById("licGenNote");
+      const dy = document.getElementById("licGenDays");
+      if (n) n.value = tag;
+      if (dy) dy.value = String(days);
+    }
     let __licFilter = "active";
 
     function escU(str) {
