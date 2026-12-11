@@ -1168,24 +1168,32 @@ if ("serviceWorker" in navigator) {
         </div>
       </div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid #232730;">
-        <div style="font-size:12px;color:#38BDF8;font-weight:700;text-transform:uppercase;margin-bottom:8px;">Promoción 30 días y Bot de Telegram</div>
+        <div style="font-size:12px;color:#38BDF8;font-weight:700;text-transform:uppercase;margin-bottom:8px;">Precios de Planes y Bot de Telegram</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
+            <label style="font-size:12px;opacity:.75;">Precio 1 Mes (MXN)</label>
+            <input id="monPrice1m" type="number" min="1" step="1" value="59" placeholder="59" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;font-weight:700;">
+          </div>
+          <div>
+            <label style="font-size:12px;opacity:.75;">Precio 3 Meses (MXN)</label>
+            <input id="monPrice3m" type="number" min="1" step="1" value="149" placeholder="149" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;font-weight:700;">
+          </div>
+        </div>
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#E2E8F0;margin-bottom:10px;">
           <input id="monPromoBotEnabled" type="checkbox"> Activar promoción de 30 días en Bot de Telegram
         </label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div>
-            <label style="font-size:12px;opacity:.75;">Usuario del Bot (sin @)</label>
-            <input id="monPromoBotUser" type="text" placeholder="GatoPlayPremiumBot" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
-          </div>
-          <div>
-            <label style="font-size:12px;opacity:.75;">Ronda de promoción</label>
-            <div style="display:flex;gap:6px;">
-              <input id="monPromoCampaignId" type="text" value="promo_1" readonly style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#38BDF8;font-weight:700;">
-              <button type="button" onclick="monBumpPromoRound()" style="padding:0 10px;border:1px solid #14748E;border-radius:8px;background:#0E5A6F;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">Nueva ronda</button>
-            </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:12px;opacity:.75;">Usuario del Bot (sin @)</label>
+          <input id="monPromoBotUser" type="text" placeholder="GatoPlaySeller_bot" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Ronda de promoción</label>
+          <div style="display:flex;gap:8px;">
+            <input id="monPromoCampaignId" type="text" value="promo_1" readonly style="flex:1;min-width:0;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#38BDF8;font-weight:700;">
+            <button type="button" onclick="monBumpPromoRound()" style="padding:0 14px;border:1px solid #14748E;border-radius:8px;background:#0E5A6F;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">Nueva ronda</button>
           </div>
         </div>
-        <div style="font-size:11.5px;color:#94A3B8;margin-top:6px;">Cada dispositivo solo puede reclamar 1 código por ronda. Pulsa «Nueva ronda» y guarda para volver a abrir la promo a todos.</div>
+        <div style="font-size:11.5px;color:#94A3B8;margin-top:6px;">Los precios se reflejan automáticamente en el bot al guardar. Cada dispositivo solo puede reclamar 1 código por ronda.</div>
       </div>
     </div>
 
@@ -1215,7 +1223,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1796827329"></script>
-<script src="js/cms-monetization.js?v=1797026851"></script>
+<script src="js/cms-monetization.js?v=1797033013"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1796700952"></script>

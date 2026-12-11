@@ -86,6 +86,8 @@
         const promoEnEl = document.getElementById("monPromoBotEnabled"); if (promoEnEl) promoEnEl.checked = !!d.promo_bot_enabled;
         const promoUserEl = document.getElementById("monPromoBotUser"); if (promoUserEl) promoUserEl.value = String(d.promo_bot_username || "").replace(/^@/, "");
         const promoCampEl = document.getElementById("monPromoCampaignId"); if (promoCampEl) promoCampEl.value = d.promo_campaign_id || "promo_1";
+        const p1El = document.getElementById("monPrice1m"); if (p1El) p1El.value = Number(d.price_1m) > 0 ? Number(d.price_1m) : 59;
+        const p3El = document.getElementById("monPrice3m"); if (p3El) p3El.value = Number(d.price_3m) > 0 ? Number(d.price_3m) : 149;
         const hashEl = document.getElementById("monAllowedSha256"); if (hashEl) hashEl.value = d.allowed_app_sha256 || "";
       }
 
@@ -144,6 +146,8 @@
         promo_bot_enabled: !!document.getElementById("monPromoBotEnabled")?.checked,
         promo_bot_username: (document.getElementById("monPromoBotUser")?.value || "").trim().replace(/^@/, ""),
         promo_campaign_id: (document.getElementById("monPromoCampaignId")?.value || "promo_1").trim() || "promo_1",
+        price_1m: Math.max(1, parseInt(document.getElementById("monPrice1m")?.value || "59", 10) || 59),
+        price_3m: Math.max(1, parseInt(document.getElementById("monPrice3m")?.value || "149", 10) || 149),
         allowed_app_sha256: document.getElementById("monAllowedSha256")?.value.trim() || "",
         ...(window.__lastMonExtractors ? { extractors: window.__lastMonExtractors } : {})
       });
