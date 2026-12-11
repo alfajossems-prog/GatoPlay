@@ -1104,21 +1104,83 @@ if ("serviceWorker" in navigator) {
 
     <div id="monStatus" style="font-size:13px;margin-bottom:14px;min-height:18px;"></div>
 
-    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><h3 style="margin:0;font-size:14px;color:#38BDF8;text-transform:uppercase;">Cuentas de Usuarios</h3><div style="font-size:12px;color:#94A3B8;margin-top:3px;">Gestiona cuentas, días Premium y códigos usados desde Stats</div></div><a href="dashboard.html#cuentas" style="padding:8px 14px;border-radius:8px;background:#14748E;color:#fff;font-weight:700;text-decoration:none;font-size:12.5px;white-space:nowrap;">Abrir en Stats →</a></div>
+    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;">
+      <h3 style="margin:0 0 12px 0;font-size:14px;color:#14748E;text-transform:uppercase;">ANUNCIOS ESTILO NETFLIX / PRIME (START.IO)</h3>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;">
+        <input id="monAdsEnabled" type="checkbox"> Activar anuncios globalmente
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;">
+        <input id="monTestMode" type="checkbox"> Modo Pruebas (Test Mode)
+      </label>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div>
+          <label style="font-size:12px;opacity:.75;">Start.io App ID</label>
+          <input id="monGameId" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Mid-roll cada (minutos)</label>
+          <input id="monMidrollMin" type="number" min="5" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Placement Intersticial</label>
+          <input id="monInterstitialId" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Placement Rewarded</label>
+          <input id="monRewardedId" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">Cooldown mínimo (min)</label>
+          <input id="monCooldownMin" type="number" min="1" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+      <div>
+        <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">Formato de anuncios</label>
+        <select id="mon-ad-format" style="width:100%;padding:9px 10px;border-radius:8px;background:#0A0B0E;color:#fff;border:1px solid #232730;font-size:13px;">
+          <option value="both">Ambos (Video + Imagen)</option>
+          <option value="video">Solo Videos</option>
+          <option value="image">Solo Imágenes</option>
+        </select>
+      </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:8px;">
+        <label style="display:flex;align-items:center;gap:6px;"><input id="monPreroll" type="checkbox"> Pre-roll al iniciar</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input id="monMidroll" type="checkbox"> Mid-roll durante video</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input id="monRewardedDownload" type="checkbox"> Rewarded para descargas</label>
+      </div>
+    </div>
+
+    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;">
+      <h3 style="margin:0 0 12px 0;font-size:14px;color:#14748E;text-transform:uppercase;">Versión Premium Mensual</h3>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;">
+        <input id="monPremiumEnabled" type="checkbox"> Encender sistema Premium en la app
+      </label>
+<label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:#E2E8F0; margin-top:8px;"><input id="monPremiumForAll" type="checkbox"> Premium para todos (sin anuncios)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label style="font-size:12px;opacity:.75;">Texto de precio</label>
+          <input id="monPremiumPrice" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+        <div>
+          <label style="font-size:12px;opacity:.75;">URL de contacto / pago</label>
+          <input id="monPremiumUrl" type="text" placeholder="https://wa.me/..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        </div>
+      </div>
+    </div>
+
+    <div style="margin:0 0 16px 0;">
+      <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">Huella SHA-256 oficial del APK (opcional, bloquea APKs modificados)</label>
+      <input id="monAllowedSha256" type="text" placeholder="SHA-256 del certificado de firma" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+    </div>
+
+    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><h3 style="margin:0;font-size:13.5px;color:#38BDF8;text-transform:uppercase;">Cuentas y Códigos Premium</h3><div style="font-size:12px;color:#94A3B8;margin-top:3px;">Genera claves con contraseña y gestiona cuentas desde Stats → Cuentas</div></div><a href="dashboard.html#cuentas" style="padding:8px 14px;border-radius:8px;background:#14748E;color:#fff;font-weight:700;text-decoration:none;font-size:12.5px;white-space:nowrap;">Abrir Cuentas →</a></div>
 
     <button type="button" onclick="monSaveConfig()" style="width:100%;padding:12px;border:none;border-radius:10px;background:#0E5A6F;color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:18px;">
       💾 GUARDAR CONFIGURACIÓN EN LA NUBE
     </button>
 
-    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;">
-      <h3 style="margin:0 0 10px 0;font-size:14px;color:#14748E;text-transform:uppercase;">Gestor de Claves Premium</h3>
-      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-        <input id="monLicNote" type="text" placeholder="Nombre o nota del cliente" style="flex:1;min-width:160px;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
-        <input id="monLicDays" type="number" value="30" min="1" style="width:76px;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;" title="Días">
-        <button type="button" onclick="monCreateLicense()" style="padding:8px 14px;border:none;border-radius:8px;background:#14748E;color:#fff;font-weight:700;cursor:pointer;">+ Crear clave</button>
-      </div>
-      <div id="monLicensesList"></div>
-    </div>
+    
   </div>
 </div>
 
@@ -1133,7 +1195,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1796827329"></script>
-<script src="js/cms-monetization.js?v=1796954184"></script>
+<script src="js/cms-monetization.js?v=1796956682"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1796700952"></script>
