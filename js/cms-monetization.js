@@ -88,6 +88,15 @@
         const promoCampEl = document.getElementById("monPromoCampaignId"); if (promoCampEl) promoCampEl.value = d.promo_campaign_id || "promo_1";
         const p1El = document.getElementById("monPrice1m"); if (p1El) p1El.value = Number(d.price_1m) > 0 ? Number(d.price_1m) : 59;
         const p3El = document.getElementById("monPrice3m"); if (p3El) p3El.value = Number(d.price_3m) > 0 ? Number(d.price_3m) : 149;
+        const stEn = document.getElementById("adStartupEnabled"); if (stEn) stEn.checked = !!d.startup_offer_enabled;
+        const stBg = document.getElementById("adStartupBadge"); if (stBg) stBg.value = d.startup_offer_badge || "OFERTA LIMITADA";
+        const stCd = document.getElementById("adStartupCooldownH"); if (stCd) stCd.value = Number(d.startup_offer_cooldown_h) > 0 ? Number(d.startup_offer_cooldown_h) : 12;
+        const stTi = document.getElementById("adStartupTitle"); if (stTi) stTi.value = d.startup_offer_title || "Hazte Premium hoy";
+        const stDe = document.getElementById("adStartupDesc"); if (stDe) stDe.value = d.startup_offer_desc || "Sin anuncios, calidad Full HD 1080p y 20 descargas offline en 2 dispositivos.";
+        const vpEn = document.getElementById("adVideoPromoEnabled"); if (vpEn) vpEn.checked = !!d.video_promo_enabled;
+        const vpMi = document.getElementById("adVideoPromoMin"); if (vpMi) vpMi.value = Number(d.video_promo_min) > 0 ? Number(d.video_promo_min) : 15;
+        const vpTi = document.getElementById("adVideoPromoTitle"); if (vpTi) vpTi.value = d.video_promo_title || "Disfruta esta película sin interrupciones";
+        const vpSu = document.getElementById("adVideoPromoSub"); if (vpSu) vpSu.value = d.video_promo_sub || "Elimina todos los anuncios y activa Full HD + descargas offline.";
         const hashEl = document.getElementById("monAllowedSha256"); if (hashEl) hashEl.value = d.allowed_app_sha256 || "";
       }
 
@@ -148,6 +157,15 @@
         promo_campaign_id: (document.getElementById("monPromoCampaignId")?.value || "promo_1").trim() || "promo_1",
         price_1m: Math.max(1, parseInt(document.getElementById("monPrice1m")?.value || "59", 10) || 59),
         price_3m: Math.max(1, parseInt(document.getElementById("monPrice3m")?.value || "149", 10) || 149),
+        startup_offer_enabled: !!document.getElementById("adStartupEnabled")?.checked,
+        startup_offer_badge: (document.getElementById("adStartupBadge")?.value || "OFERTA LIMITADA").trim(),
+        startup_offer_cooldown_h: Math.max(1, parseInt(document.getElementById("adStartupCooldownH")?.value || "12", 10) || 12),
+        startup_offer_title: (document.getElementById("adStartupTitle")?.value || "Hazte Premium hoy").trim(),
+        startup_offer_desc: (document.getElementById("adStartupDesc")?.value || "").trim(),
+        video_promo_enabled: !!document.getElementById("adVideoPromoEnabled")?.checked,
+        video_promo_min: Math.max(1, parseInt(document.getElementById("adVideoPromoMin")?.value || "15", 10) || 15),
+        video_promo_title: (document.getElementById("adVideoPromoTitle")?.value || "Disfruta esta película sin interrupciones").trim(),
+        video_promo_sub: (document.getElementById("adVideoPromoSub")?.value || "").trim(),
         allowed_app_sha256: document.getElementById("monAllowedSha256")?.value.trim() || "",
         ...(window.__lastMonExtractors ? { extractors: window.__lastMonExtractors } : {})
       });
@@ -284,3 +302,22 @@
     }).join("");
   }
 })();
+
+
+window.switchAgregarSubtab = function (tab) {
+    const isAds = tab === "anuncios";
+    const wTit = document.getElementById("agregarTitulosWrap");
+    const wAds = document.getElementById("agregarAnunciosWrap");
+    const bTit = document.getElementById("btnSubtabTitulos");
+    const bAds = document.getElementById("btnSubtabAnuncios");
+    if (wTit) wTit.style.display = isAds ? "none" : "";
+    if (wAds) wAds.style.display = isAds ? "" : "none";
+    if (bTit) {
+        bTit.style.background = isAds ? "transparent" : "#0E5A6F";
+        bTit.style.color = isAds ? "#94A3B8" : "#FFFFFF";
+    }
+    if (bAds) {
+        bAds.style.background = isAds ? "#0E5A6F" : "transparent";
+        bAds.style.color = isAds ? "#FFFFFF" : "#94A3B8";
+    }
+};

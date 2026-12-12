@@ -308,7 +308,14 @@
             
 
         <!-- 1. BUSCADOR EN VIVO TMDB (PRIORIDAD #1 PARA AGREGAR RÁPIDO) -->
-        <section id="page-agregar" class="cms-page"><div class="admin-card">
+        <section id="page-agregar" class="cms-page">
+      <div id="agregarSubtabBar" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;padding:4px;border-radius:12px;background:#121418;border:1px solid #232730;">
+        <button id="btnSubtabTitulos" type="button" onclick="switchAgregarSubtab('titulos')" style="padding:10px 12px;border-radius:9px;border:none;background:#0E5A6F;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">🎬 Títulos</button>
+        <button id="btnSubtabAnuncios" type="button" onclick="switchAgregarSubtab('anuncios')" style="padding:10px 12px;border-radius:9px;border:none;background:transparent;color:#94A3B8;font-size:13px;font-weight:700;cursor:pointer;">📢 Anuncios</button>
+      </div>
+
+      <div id="agregarTitulosWrap">
+<div class="admin-card">
             <div class="admin-card-header">
                 <div class="admin-card-title">
                     <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -507,7 +514,71 @@
         </div>
 
         <!-- 3. CONTENIDO GUARDADO EN TU NUBE (CON BUSCADOR PROPIO EN VIVO) -->
-        </section>
+        
+      </div>
+
+      <div id="agregarAnunciosWrap" style="display:none;">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div class="admin-card-title">
+              <span>🎁 Ventana de Oferta al Iniciar App</span>
+            </div>
+            <span style="font-size:11px;color:#38BDF8;font-weight:700;">SOLO PLAN GRATIS</span>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#E2E8F0;margin-bottom:12px;">
+            <input id="adStartupEnabled" type="checkbox"> Activar ventana emergente de oferta al abrir Gato Play
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 110px;gap:10px;margin-bottom:10px;">
+            <div>
+              <label style="font-size:12px;opacity:.75;">Insignia superior</label>
+              <input id="adStartupBadge" type="text" class="admin-input" value="OFERTA LIMITADA" placeholder="OFERTA LIMITADA">
+            </div>
+            <div>
+              <label style="font-size:12px;opacity:.75;">Cada (horas)</label>
+              <input id="adStartupCooldownH" type="number" min="1" max="168" class="admin-input" value="12" placeholder="12">
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:12px;opacity:.75;">Título de la oferta</label>
+            <input id="adStartupTitle" type="text" class="admin-input" value="Hazte Premium hoy" placeholder="Ej: Promo de fin de semana">
+          </div>
+          <div>
+            <label style="font-size:12px;opacity:.75;">Descripción corta</label>
+            <textarea id="adStartupDesc" rows="2" class="admin-input" style="resize:vertical;" placeholder="Sin anuncios, Full HD 1080p y 20 descargas offline.">Sin anuncios, calidad Full HD 1080p y 20 descargas offline en 2 dispositivos.</textarea>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div class="admin-card-title">
+              <span>🎬 Anuncio de Ventas en Video</span>
+            </div>
+            <span style="font-size:11px;color:#38BDF8;font-weight:700;">1 POR VIDEO · GRATIS</span>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#E2E8F0;margin-bottom:12px;">
+            <input id="adVideoPromoEnabled" type="checkbox"> Mostrar anuncio propio de Premium durante la reproducción
+          </label>
+          <div style="display:grid;grid-template-columns:120px 1fr;gap:10px;margin-bottom:10px;">
+            <div>
+              <label style="font-size:12px;opacity:.75;">Minuto</label>
+              <input id="adVideoPromoMin" type="number" min="1" max="120" class="admin-input" value="15" placeholder="15">
+            </div>
+            <div>
+              <label style="font-size:12px;opacity:.75;">Titular en reproductor</label>
+              <input id="adVideoPromoTitle" type="text" class="admin-input" value="Disfruta esta película sin interrupciones" placeholder="Disfruta sin anuncios">
+            </div>
+          </div>
+          <div>
+            <label style="font-size:12px;opacity:.75;">Subtítulo (se acompaña del precio en vivo)</label>
+            <input id="adVideoPromoSub" type="text" class="admin-input" value="Elimina todos los anuncios y activa Full HD + descargas offline." placeholder="Elimina todos los anuncios...">
+          </div>
+        </div>
+
+        <button type="button" onclick="monSaveConfig()" style="width:100%;padding:13px;border-radius:12px;border:none;background:#14748E;color:#fff;font-size:14px;font-weight:800;letter-spacing:.02em;cursor:pointer;margin-bottom:18px;">
+          GUARDAR CAMPAÑAS DE ANUNCIOS EN LA NUBE
+        </button>
+      </div>
+    </section>
 <section id="page-catalogo" class="cms-page active"><div class="admin-card">
             <div class="admin-card-header">
                 <div class="admin-card-title">
@@ -1223,7 +1294,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1796827329"></script>
-<script src="js/cms-monetization.js?v=1797033013"></script>
+<script src="js/cms-monetization.js?v=1797034034"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1796700952"></script>
