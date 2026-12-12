@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "1.0.15",
+  "versionCode": 17,
+  "versionName": "1.0.17",
   "changelog": "Se agregaron más opciones y se mejoró el diseño",
   "apkUrl": "https://github.com/alfajossems-prog/GatoPlay/releases/latest/download/GatoPlay_Hibrido.apk",
   "forceUpdate": true
