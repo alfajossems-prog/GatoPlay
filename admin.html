@@ -732,6 +732,7 @@
                         <select id="cfgHeroMode" class="admin-input">
                             <option value="recent">Recién Agregadas</option>
                             <option value="premiere">Películas de Estreno</option>
+                            <option value="tmdb_top">Más Destacados TMDB</option>
                             <option value="featured">Destacadas</option>
                         </select>
                     </div>
@@ -746,21 +747,41 @@
                         </select>
                     </div>
                 </div>
-                <div style="margin:10px 0 12px 0;">
-                                <span class="field-label">Año de Estreno (para Películas de Estreno)</span>
-                                <select id="cfgHeroYear" class="admin-input">
-                                    <option value="current">Año en curso (Automático)</option>
-                                    <option value="2026">2026</option>
-                                    <option value="2025">2025</option>
-                                    <option value="2024">2024</option>
-                                    <option value="2023">2023</option>
-                                    <option value="2022">2022</option>
-                                    <option value="2021">2021</option>
-                                    <option value="2020">2020</option>
-                                </select>
-                            </div>
-                            <button type="button" id="btnSaveHeroCfg" class="btn-cyan" style="width:100%;" onclick="saveHeroConfig()">Guardar Configuración de Portada</button>
-                            <p id="heroSaveFeedback" style="font-size:12px; margin-top:8px; min-height:16px; color:#38BDF8;"></p>
+                <div class="form-grid" style="margin:10px 0 12px 0;">
+                    <div>
+                        <span class="field-label">Año (Estreno / Destacados TMDB)</span>
+                        <select id="cfgHeroYear" class="admin-input">
+                            <option value="current">Año en curso (Automático)</option>
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                            <option value="2020">2020</option>
+                            <option value="2019">2019</option>
+                            <option value="2018">2018</option>
+                        </select>
+                    </div>
+                    <div>
+                        <span class="field-label">Tiempo de Cambio</span>
+                        <select id="cfgHeroTimer" class="admin-input">
+                            <option value="3000">3 segundos</option>
+                            <option value="5000" selected>5 segundos</option>
+                            <option value="7000">7 segundos</option>
+                            <option value="10000">10 segundos</option>
+                            <option value="15000">15 segundos</option>
+                            <option value="0">Manual (Sin cambio)</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="button" id="btnSaveHeroCfg" class="btn-cyan" style="width:100%;" onclick="saveHeroConfig()">Guardar Configuración de Portada</button>
+                <p id="heroSaveFeedback" style="font-size:12px; margin-top:8px; min-height:16px; color:#38BDF8;"></p>
+                <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-glass);">
+                    <span class="field-label" style="margin-bottom:6px;">Buscador Inteligente (Regiones y Actores)</span>
+                    <button type="button" id="btnSyncSearchMeta" class="btn-outline" style="width:100%; padding:10px 12px;" onclick="syncCatalogSearchMetadata()">Indexar títulos en inglés/regiones y actores (TMDB)</button>
+                    <p id="searchMetaSyncFeedback" style="font-size:12px; margin-top:8px; min-height:16px; color:#94A3B8;"></p>
+                </div>
             </div>
         </div>
     </div>
@@ -1043,7 +1064,7 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1796700952"></script>
+<script src="js/cms-core.js?v=1797091150"></script>
 <script src="js/cms-servers.js?v=1796700952"></script>
 
 

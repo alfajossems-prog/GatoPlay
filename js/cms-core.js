@@ -228,14 +228,21 @@ const STORAGE_KEY = "gatoplay_catalog_db";
             updateApiKeysStatusUI();
         }
 
+        function syncHeroConfigUI() {
+            const sc = (currentDb && currentDb.site_config) ? currentDb.site_config : {};
+            const modeEl = document.getElementById("cfgHeroMode");
+            const cntEl = document.getElementById("cfgHeroCount");
+            const yrEl = document.getElementById("cfgHeroYear");
+            const tmEl = document.getElementById("cfgHeroTimer");
+            if (modeEl) modeEl.value = sc.hero_mode || "recent";
+            if (cntEl) cntEl.value = String(sc.hero_count || 5);
+            if (yrEl) yrEl.value = String(sc.hero_year || "current");
+            if (tmEl) tmEl.value = String(sc.hero_timer !== undefined ? sc.hero_timer : 5000);
+        }
+
         function openHeroSettingsModal() {
             updateApiKeysStatusUI();
-            if (currentDb.site_config) {
-                document.getElementById("cfgHeroMode").value = currentDb.site_config.hero_mode || "recent";
-                document.getElementById("cfgHeroCount").value = String(currentDb.site_config.hero_count || 5);
-        const yrEl = document.getElementById("cfgHeroYear");
-        if (yrEl) yrEl.value = String(currentDb.site_config.hero_year || "current");
-            }
+            syncHeroConfigUI();
             document.getElementById("heroSettingsModal").classList.remove("hidden");
         }
 
@@ -835,6 +842,130 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             box.innerHTML = lines.join("");
         }
 
+        async function fetchTmdbSearchMetadata(itemId, type, currentTitle) {
+            const apiKey = (localStorage.getItem("tmdb_api_key") || DEFAULT_TMDB_KEY || "").trim();
+            const m = String(itemId || "").trim().match(/(\d+)$/);
+            if (!apiKey || !m) return null;
+            const endpoint = String(type || "").toLowerCase() === "series" ? "tv" : "movie";
+            try {
+                const url = `https://api.themoviedb.org/3/${endpoint}/${m[1]}?api_key=${encodeURIComponent(apiKey)}&language=es-MX&append_to_response=alternative_titles,translations,credits`;
+                const r = await fetch(url);
+                if (!r.ok) return null;
+                const d = await r.json();
+                const original_title = String(d.original_title || d.original_name || "").trim();
+
+                const seen = new Set();
+                const normKey = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+                const mainKey = normKey(currentTitle || d.title || d.name || "");
+                const alt_titles = [];
+                const pushAlt = (val) => {
+                    const s = String(val || "").trim();
+                    const k = normKey(s);
+                    if (!s || !k || k === mainKey || seen.has(k)) return;
+                    seen.add(k);
+                    alt_titles.push(s);
+                };
+
+                pushAlt(original_title);
+                pushAlt(d.title || d.name);
+
+                const altRaw = d.alternative_titles ? (d.alternative_titles.titles || d.alternative_titles.results || []) : [];
+                const prioRegions = new Set(["US", "ES", "MX", "AR", "CO", "CL", "PE", "GB", "CA", "FR", "DE", "IT", "BR", "JP", "KR"]);
+                altRaw.filter(x => prioRegions.has(String(x.iso_3166_1 || "").toUpperCase())).forEach(x => pushAlt(x.title));
+                const trRaw = d.translations && Array.isArray(d.translations.translations) ? d.translations.translations : [];
+                trRaw.forEach(tr => {
+                    const td = tr && tr.data ? tr.data : {};
+                    const lang = String(tr.iso_639_1 || "").toLowerCase();
+                    if (lang === "es" || lang === "en" || prioRegions.has(String(tr.iso_3166_1 || "").toUpperCase())) {
+                        pushAlt(td.title || td.name);
+                    }
+                });
+                altRaw.forEach(x => pushAlt(x.title));
+
+                const castRaw = d.credits && Array.isArray(d.credits.cast) ? d.credits.cast : [];
+                const cast = castRaw.map(c => String(c && c.name || "").trim()).filter(Boolean).slice(0, 15);
+
+                return {
+                    original_title,
+                    alt_titles: alt_titles.slice(0, 25),
+                    cast
+                };
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function syncCatalogSearchMetadata() {
+            const btn = document.getElementById("btnSyncSearchMeta");
+            const fb = document.getElementById("searchMetaSyncFeedback");
+            const ghToken = (localStorage.getItem("gh_token") || "").trim();
+            if (!ghToken) {
+                if (fb) { fb.style.color = "#F87171"; fb.textContent = "❌ Inicia sesión con tu GitHub Token para sincronizar."; }
+                return;
+            }
+            const { owner, repo } = inferGithubRepoFromUrl();
+            const repoApi = `https://api.github.com/repos/${owner}/${repo}`;
+            if (btn) btn.disabled = true;
+            if (fb) { fb.style.color = "#38BDF8"; fb.textContent = "Leyendo catálogo actual desde GitHub..."; }
+
+            try {
+                const fresh = await fetchFreshCatalog(repoApi, ghToken);
+                const items = Array.isArray(fresh.db.items) ? fresh.db.items : [];
+                const pending = items.filter(it =>
+                    /(\d+)$/.test(String(it.tmdb_id || it.id || "")) &&
+                    (!Array.isArray(it.alt_titles) || !Array.isArray(it.cast) || it.cast.length === 0)
+                );
+                if (!pending.length) {
+                    if (fb) { fb.style.color = "#34D399"; fb.textContent = `✅ Todos los títulos disponibles (${items.length}) ya tienen nombres regionales y actores.`; }
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+
+                let done = 0;
+                let updated = 0;
+                for (let i = 0; i < pending.length; i += 5) {
+                    const batch = pending.slice(i, i + 5);
+                    if (fb) { fb.style.color = "#38BDF8"; fb.textContent = `Indexando títulos disponibles en tu app: ${done}/${pending.length}...`; }
+                    await Promise.all(batch.map(async (it) => {
+                        const meta = await fetchTmdbSearchMetadata(it.tmdb_id || it.id, it.type, it.title);
+                        if (meta) {
+                            if (meta.original_title) it.original_title = meta.original_title;
+                            it.alt_titles = meta.alt_titles;
+                            it.cast = meta.cast;
+                            updated += 1;
+                        }
+                        done += 1;
+                    }));
+                }
+
+                if (fb) { fb.style.color = "#38BDF8"; fb.textContent = `Guardando ${updated} títulos indexados en la nube...`; }
+                const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(fresh.db))));
+                const putRes = await fetch(`${repoApi}/contents/catalogo.json`, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `token ${ghToken}`,
+                        "Accept": "application/vnd.github.v3+json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: `feat(cms): indexar titulos regionales y reparto (${updated} titulos)`,
+                        content: contentB64,
+                        sha: fresh.sha
+                    })
+                });
+                if (!putRes.ok) throw new Error("GitHub HTTP " + putRes.status);
+                currentDb = fresh.db;
+                syncLocalCache();
+                renderAdminList();
+                if (fb) { fb.style.color = "#34D399"; fb.textContent = `✅ Listo: ${updated} títulos de tu catálogo actualizados con nombres por región y actores.`; }
+            } catch (err) {
+                if (fb) { fb.style.color = "#F87171"; fb.textContent = "❌ Error sincronizando: " + err.message; }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+        window.syncCatalogSearchMetadata = syncCatalogSearchMetadata;
+
         async function saveItemToCatalog() {
             const type = document.getElementById("fType").value;
             const title = document.getElementById("fTitle").value.trim();
@@ -842,6 +973,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
 
             const itemId = document.getElementById("fId").value.trim() || ("id_" + Date.now());
             const qualityVal = document.getElementById("fQuality").value.trim() || "1080p";
+            const prevItem = (currentDb.items || []).find(i => String(i.id) === String(itemId)) || null;
 
             const newItem = {
                 id: itemId,
@@ -856,9 +988,24 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                 poster: document.getElementById("fPoster").value.trim(),
                 backdrop: document.getElementById("fBackdrop").value.trim() || document.getElementById("fPoster").value.trim(),
                 logo: (document.getElementById("fLogo") ? document.getElementById("fLogo").value.trim() : ""),
-        subtitle: (document.getElementById("fSubtitle") ? document.getElementById("fSubtitle").value.trim() : ""),
+                subtitle: (document.getElementById("fSubtitle") ? document.getElementById("fSubtitle").value.trim() : ""),
                 synopsis: document.getElementById("fSynopsis").value.trim()
             };
+            if (prevItem) {
+                if (prevItem.hidden) newItem.hidden = true;
+                if (prevItem.createdBy) newItem.createdBy = prevItem.createdBy;
+                if (prevItem.original_title) newItem.original_title = prevItem.original_title;
+                if (Array.isArray(prevItem.alt_titles)) newItem.alt_titles = prevItem.alt_titles;
+                if (Array.isArray(prevItem.cast)) newItem.cast = prevItem.cast;
+            }
+            if (!Array.isArray(newItem.alt_titles) || !Array.isArray(newItem.cast) || newItem.cast.length === 0) {
+                const searchMeta = await fetchTmdbSearchMetadata(itemId, type, title);
+                if (searchMeta) {
+                    if (searchMeta.original_title) newItem.original_title = searchMeta.original_title;
+                    newItem.alt_titles = searchMeta.alt_titles;
+                    newItem.cast = searchMeta.cast;
+                }
+            }
 
             if (type === "series") {
                 newItem.seasons = Object.keys(draftSeasonsMap).map(sNum => ({
@@ -1030,15 +1177,24 @@ function collectServerInputs(defaultQuality, targetContainerId) {
 
             renderAdminList();
             updateApiKeysStatusUI();
+            syncHeroConfigUI();
         }
 
         function renderAdminList() {
             const allItems = currentDb.items || [];
             document.getElementById("catalogCount").textContent = allItems.length;
 
-            const filterQ = (document.getElementById("savedCatalogSearch").value || "").trim().toLowerCase();
+            const normCms = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+            const filterQ = normCms(document.getElementById("savedCatalogSearch").value || "");
             const filtered = filterQ
-                ? allItems.filter(i => (i.title || "").toLowerCase().includes(filterQ) || String(i.year || "").includes(filterQ))
+                ? allItems.filter(i => {
+                    const haystack = [
+                        i.title, i.original_title, i.year,
+                        ...(Array.isArray(i.alt_titles) ? i.alt_titles : []),
+                        ...(Array.isArray(i.cast) ? i.cast : [])
+                    ].map(normCms).join(" ");
+                    return haystack.includes(filterQ);
+                })
                 : allItems;
 
             const box = document.getElementById("adminCatalogList");
@@ -1117,6 +1273,43 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             const currentQ = document.getElementById("tmdbQuery").value.trim();
             if (currentQ.length >= 2) searchTmdb(currentQ);
 
+        async function fetchTmdbTopIdsForYear(yearStr) {
+  const apiKey = (localStorage.getItem("tmdb_api_key") || DEFAULT_TMDB_KEY || "").trim();
+  if (!apiKey) return [];
+  const targetYear = yearStr === "current" ? String(new Date().getFullYear()) : String(yearStr);
+  const urls = [
+    `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(apiKey)}&language=es-MX&sort_by=popularity.desc&primary_release_year=${encodeURIComponent(targetYear)}&page=1`,
+    `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(apiKey)}&language=es-MX&sort_by=popularity.desc&primary_release_year=${encodeURIComponent(targetYear)}&page=2`,
+    `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(apiKey)}&language=es-MX&sort_by=popularity.desc&primary_release_year=${encodeURIComponent(targetYear)}&page=3`,
+    `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(apiKey)}&language=es-MX&sort_by=popularity.desc&primary_release_year=${encodeURIComponent(targetYear)}&page=4`,
+    `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(apiKey)}&language=es-MX&sort_by=popularity.desc&primary_release_year=${encodeURIComponent(targetYear)}&page=5`,
+    `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(apiKey)}&language=es-MX&sort_by=popularity.desc&first_air_date_year=${encodeURIComponent(targetYear)}&page=1`,
+    `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(apiKey)}&language=es-MX&sort_by=popularity.desc&first_air_date_year=${encodeURIComponent(targetYear)}&page=2`,
+    `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(apiKey)}&language=es-MX&sort_by=popularity.desc&first_air_date_year=${encodeURIComponent(targetYear)}&page=3`
+  ];
+  const combined = [];
+  const responses = await Promise.allSettled(urls.map(u => fetch(u).then(r => r.ok ? r.json() : null)));
+  responses.forEach(res => {
+    if (res.status === "fulfilled" && res.value && Array.isArray(res.value.results)) {
+      res.value.results.forEach(item => {
+        if (item && item.id) {
+          combined.push({ id: "tmdb_" + item.id, pop: Number(item.popularity || 0) });
+        }
+      });
+    }
+  });
+  combined.sort((a, b) => b.pop - a.pop);
+  const seen = new Set();
+  const ranked = [];
+  combined.forEach(x => {
+    if (!seen.has(x.id)) {
+      seen.add(x.id);
+      ranked.push(x.id);
+    }
+  });
+  return ranked;
+}
+
         async function saveHeroConfig() {
   const btn = document.getElementById("btnSaveHeroCfg");
   const fb = document.getElementById("heroSaveFeedback");
@@ -1124,16 +1317,42 @@ function collectServerInputs(defaultQuality, targetContainerId) {
   const hero_count = Number(document.getElementById("cfgHeroCount").value || 5);
   const yrEl = document.getElementById("cfgHeroYear");
   const hero_year = yrEl ? yrEl.value : "current";
+  const tmEl = document.getElementById("cfgHeroTimer");
+  const hero_timer = tmEl ? Number(tmEl.value) : 5000;
 
   if (btn) btn.disabled = true;
-  if (fb) { fb.style.color = "#38BDF8"; fb.textContent = "Guardando configuración en la nube..."; }
 
-  currentDb.site_config = Object.assign(currentDb.site_config || {}, { hero_mode, hero_count, hero_year });
-  const ok = await pushDatabaseToCloudAndServer({ siteConfig: { hero_mode, hero_count, hero_year } });
+  const siteCfgPatch = { hero_mode, hero_count, hero_year, hero_timer };
+  let tmdbMatchMsg = "";
+
+  if (hero_mode === "tmdb_top") {
+    const resolvedYear = hero_year === "current" ? String(new Date().getFullYear()) : hero_year;
+    if (fb) { fb.style.color = "#38BDF8"; fb.textContent = `Cruzando más destacados de TMDB (${resolvedYear}) con tu catálogo...`; }
+    try {
+      const tmdbRanked = await fetchTmdbTopIdsForYear(hero_year);
+      const catalogKeys = new Set();
+      (currentDb.items || []).forEach(it => {
+        if (it.hidden) return;
+        catalogKeys.add(String(it.id));
+        const m = String(it.tmdb_id || it.id || "").match(/(\d+)$/);
+        if (m) catalogKeys.add("tmdb_" + m[1]);
+      });
+      const matched = tmdbRanked.filter(id => catalogKeys.has(id));
+      siteCfgPatch.hero_tmdb_ids = matched;
+      siteCfgPatch.hero_tmdb_year = resolvedYear;
+      tmdbMatchMsg = ` (${matched.length} títulos disponibles en tu app para ${resolvedYear})`;
+    } catch (_) {
+      siteCfgPatch.hero_tmdb_ids = [];
+    }
+  }
+
+  if (fb) { fb.style.color = "#38BDF8"; fb.textContent = "Guardando configuración en la nube..."; }
+  currentDb.site_config = Object.assign(currentDb.site_config || {}, siteCfgPatch);
+  const ok = await pushDatabaseToCloudAndServer({ siteConfig: siteCfgPatch });
 
   if (btn) btn.disabled = false;
   if (ok) {
-    if (fb) { fb.style.color = "#34D399"; fb.textContent = "✅ Configuración de portada guardada en la nube."; }
+    if (fb) { fb.style.color = "#34D399"; fb.textContent = `✅ Portada guardada en la nube${tmdbMatchMsg}.`; }
   } else {
     if (fb) { fb.style.color = "#F87171"; fb.textContent = "❌ No se pudo guardar. Intenta de nuevo."; }
   }
