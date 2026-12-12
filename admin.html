@@ -542,9 +542,24 @@
             <label style="font-size:12px;opacity:.75;">Título de la oferta</label>
             <input id="adStartupTitle" type="text" class="admin-input" value="Hazte Premium hoy" placeholder="Ej: Promo de fin de semana">
           </div>
-          <div>
+          <div style="margin-bottom:10px;">
             <label style="font-size:12px;opacity:.75;">Descripción corta</label>
             <textarea id="adStartupDesc" rows="2" class="admin-input" style="resize:vertical;" placeholder="Sin anuncios, Full HD 1080p y 20 descargas offline.">Sin anuncios, calidad Full HD 1080p y 20 descargas offline en 2 dispositivos.</textarea>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:12px;opacity:.75;">URL de imagen / banner (opcional)</label>
+            <input id="adStartupImage" type="url" class="admin-input" placeholder="https://.../banner.jpg" oninput="previewAdImg('adStartupImage','adStartupImgPrev')">
+            <img id="adStartupImgPrev" src="" alt="" style="display:none;width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #232730;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="font-size:12px;opacity:.75;">Texto del botón</label>
+              <input id="adStartupCta" type="text" class="admin-input" value="Aprovechar oferta" placeholder="Aprovechar oferta">
+            </div>
+            <div>
+              <label style="font-size:12px;opacity:.75;">Link (vacío = Telegram)</label>
+              <input id="adStartupUrl" type="url" class="admin-input" placeholder="Vacío = Telegram">
+            </div>
           </div>
         </div>
 
@@ -568,9 +583,24 @@
               <input id="adVideoPromoTitle" type="text" class="admin-input" value="Disfruta esta película sin interrupciones" placeholder="Disfruta sin anuncios">
             </div>
           </div>
-          <div>
+          <div style="margin-bottom:10px;">
             <label style="font-size:12px;opacity:.75;">Subtítulo (se acompaña del precio en vivo)</label>
             <input id="adVideoPromoSub" type="text" class="admin-input" value="Elimina todos los anuncios y activa Full HD + descargas offline." placeholder="Elimina todos los anuncios...">
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:12px;opacity:.75;">URL de imagen en reproductor (opcional)</label>
+            <input id="adVideoPromoImage" type="url" class="admin-input" placeholder="https://.../anuncio-video.jpg" oninput="previewAdImg('adVideoPromoImage','adVideoImgPrev')">
+            <img id="adVideoImgPrev" src="" alt="" style="display:none;width:100%;max-height:110px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #232730;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="font-size:12px;opacity:.75;">Texto del botón</label>
+              <input id="adVideoPromoCta" type="text" class="admin-input" value="Quitar anuncios ahora" placeholder="Quitar anuncios ahora">
+            </div>
+            <div>
+              <label style="font-size:12px;opacity:.75;">Link (vacío = Telegram)</label>
+              <input id="adVideoPromoUrl" type="url" class="admin-input" placeholder="Vacío = Telegram">
+            </div>
           </div>
         </div>
 
@@ -1294,7 +1324,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1796827329"></script>
-<script src="js/cms-monetization.js?v=1797034034"></script>
+<script src="js/cms-monetization.js?v=1797038299"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1796700952"></script>

@@ -97,6 +97,16 @@
         const vpMi = document.getElementById("adVideoPromoMin"); if (vpMi) vpMi.value = Number(d.video_promo_min) > 0 ? Number(d.video_promo_min) : 15;
         const vpTi = document.getElementById("adVideoPromoTitle"); if (vpTi) vpTi.value = d.video_promo_title || "Disfruta esta película sin interrupciones";
         const vpSu = document.getElementById("adVideoPromoSub"); if (vpSu) vpSu.value = d.video_promo_sub || "Elimina todos los anuncios y activa Full HD + descargas offline.";
+        const stImg = document.getElementById("adStartupImage"); if (stImg) stImg.value = d.startup_offer_image || "";
+        const stCta = document.getElementById("adStartupCta"); if (stCta) stCta.value = d.startup_offer_cta || "Aprovechar oferta";
+        const stUrl = document.getElementById("adStartupUrl"); if (stUrl) stUrl.value = d.startup_offer_url || "";
+        const vpImg = document.getElementById("adVideoPromoImage"); if (vpImg) vpImg.value = d.video_promo_image || "";
+        const vpCta = document.getElementById("adVideoPromoCta"); if (vpCta) vpCta.value = d.video_promo_cta || "Quitar anuncios ahora";
+        const vpUrl = document.getElementById("adVideoPromoUrl"); if (vpUrl) vpUrl.value = d.video_promo_url || "";
+        if (typeof window.previewAdImg === "function") {
+            window.previewAdImg("adStartupImage", "adStartupImgPrev");
+            window.previewAdImg("adVideoPromoImage", "adVideoImgPrev");
+        }
         const hashEl = document.getElementById("monAllowedSha256"); if (hashEl) hashEl.value = d.allowed_app_sha256 || "";
       }
 
@@ -166,6 +176,12 @@
         video_promo_min: Math.max(1, parseInt(document.getElementById("adVideoPromoMin")?.value || "15", 10) || 15),
         video_promo_title: (document.getElementById("adVideoPromoTitle")?.value || "Disfruta esta película sin interrupciones").trim(),
         video_promo_sub: (document.getElementById("adVideoPromoSub")?.value || "").trim(),
+        startup_offer_image: (document.getElementById("adStartupImage")?.value || "").trim(),
+        startup_offer_cta: (document.getElementById("adStartupCta")?.value || "Aprovechar oferta").trim(),
+        startup_offer_url: (document.getElementById("adStartupUrl")?.value || "").trim(),
+        video_promo_image: (document.getElementById("adVideoPromoImage")?.value || "").trim(),
+        video_promo_cta: (document.getElementById("adVideoPromoCta")?.value || "Quitar anuncios ahora").trim(),
+        video_promo_url: (document.getElementById("adVideoPromoUrl")?.value || "").trim(),
         allowed_app_sha256: document.getElementById("monAllowedSha256")?.value.trim() || "",
         ...(window.__lastMonExtractors ? { extractors: window.__lastMonExtractors } : {})
       });
@@ -319,5 +335,20 @@ window.switchAgregarSubtab = function (tab) {
     if (bAds) {
         bAds.style.background = isAds ? "#0E5A6F" : "transparent";
         bAds.style.color = isAds ? "#FFFFFF" : "#94A3B8";
+    }
+};
+
+
+window.previewAdImg = function (inputId, imgId) {
+    const inp = document.getElementById(inputId);
+    const img = document.getElementById(imgId);
+    if (!inp || !img) return;
+    const url = (inp.value || "").trim();
+    if (/^https?:\/\//i.test(url)) {
+        img.src = url;
+        img.style.display = "block";
+    } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
     }
 };
