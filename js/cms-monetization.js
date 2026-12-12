@@ -16,6 +16,7 @@
   }
 
   function setStatus(msg, isError = false) {
+    const adSt = document.getElementById("adCampaignSaveStatus"); if (adSt) { adSt.textContent = String(msg || ""); adSt.style.color = isError ? "#F87171" : "#38BDF8"; }
     const el = document.getElementById("monStatus");
     if (!el) return;
     el.textContent = msg;
@@ -106,6 +107,7 @@
         if (typeof window.previewAdImg === "function") {
             window.previewAdImg("adStartupImage", "adStartupImgPrev");
             window.previewAdImg("adVideoPromoImage", "adVideoImgPrev");
+        window._monConfigLoaded = true;
         }
         const hashEl = document.getElementById("monAllowedSha256"); if (hashEl) hashEl.value = d.allowed_app_sha256 || "";
       }
@@ -335,6 +337,13 @@ window.switchAgregarSubtab = function (tab) {
     if (bAds) {
         bAds.style.background = isAds ? "#0E5A6F" : "transparent";
         bAds.style.color = isAds ? "#FFFFFF" : "#94A3B8";
+    }
+    if (isAds && !window._monConfigLoaded && typeof window.monLoadAll === "function") {
+        const adSt = document.getElementById("adCampaignSaveStatus");
+        if (adSt) { adSt.style.color = "#38BDF8"; adSt.textContent = "Cargando configuración actual..."; }
+        window.monLoadAll().then(() => {
+            if (adSt && adSt.textContent === "Cargando configuración actual...") adSt.textContent = "";
+        });
     }
 };
 
