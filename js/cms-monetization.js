@@ -352,3 +352,68 @@ window.previewAdImg = function (inputId, imgId) {
         img.style.display = "none";
     }
 };
+
+
+window.uploadCmsAdImage = async function (fileInput, urlInputId, prevImgId, slot, statusId) {
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const st = document.getElementById(statusId);
+    const setSt = (msg, err) => {
+        if (!st) return;
+        st.textContent = msg;
+        st.style.color = err ? "#F87171" : "#38BDF8";
+        st.style.display = "block";
+    };
+
+    try {
+        setSt("Comprimiendo imagen...", false);
+        const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 1080;
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    const c = document.createElement("canvas");
+                    c.width = Math.round(img.width * scale);
+                    c.height = Math.round(img.height * scale);
+                    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                    resolve(c.toDataURL("image/jpeg", 0.85));
+                };
+                img.onerror = () => reject(new Error("No se pudo leer la imagen"));
+                img.src = reader.result;
+            };
+            reader.onerror = () => reject(new Error("Error leyendo archivo"));
+            reader.readAsDataURL(file);
+        });
+
+        let pass = sessionStorage.getItem("gato_cms_ad_pass") || localStorage.getItem("gato_cms_pass") || "";
+        if (!pass) {
+            pass = prompt("Contraseña de Gato CMS para subir la imagen:") || "";
+            pass = pass.trim();
+            if (!pass) { setSt("Subida cancelada.", true); return; }
+        }
+
+        setSt("Subiendo a la nube...", false);
+        const res = await fetch("https://gato-uploader.josseanm.workers.dev/cms/upload-ad-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pass, base64: dataUrl, slot, ext: "jpg" })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok || !j.url) {
+            if (res.status === 401) sessionStorage.removeItem("gato_cms_ad_pass");
+            throw new Error(j.error || "Error al subir imagen");
+        }
+
+        sessionStorage.setItem("gato_cms_ad_pass", pass);
+        const inp = document.getElementById(urlInputId);
+        if (inp) inp.value = j.url;
+        if (typeof window.previewAdImg === "function") window.previewAdImg(urlInputId, prevImgId);
+        setSt("✓ Imagen subida. Pulsa «Guardar campañas» para aplicar.", false);
+    } catch (e) {
+        setSt("✗ " + (e.message || e), true);
+    } finally {
+        fileInput.value = "";
+    }
+};

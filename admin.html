@@ -547,8 +547,13 @@
             <textarea id="adStartupDesc" rows="2" class="admin-input" style="resize:vertical;" placeholder="Sin anuncios, Full HD 1080p y 20 descargas offline.">Sin anuncios, calidad Full HD 1080p y 20 descargas offline en 2 dispositivos.</textarea>
           </div>
           <div style="margin-bottom:10px;">
-            <label style="font-size:12px;opacity:.75;">URL de imagen / banner (opcional)</label>
-            <input id="adStartupImage" type="url" class="admin-input" placeholder="https://.../banner.jpg" oninput="previewAdImg('adStartupImage','adStartupImgPrev')">
+            <label style="font-size:12px;opacity:.75;">Imagen / banner (opcional)</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="adStartupImage" type="url" class="admin-input" style="flex:1;min-width:0;" placeholder="https://.../banner.jpg" oninput="previewAdImg('adStartupImage','adStartupImgPrev')">
+              <input id="adStartupFile" type="file" accept="image/*" style="display:none;" onchange="uploadCmsAdImage(this,'adStartupImage','adStartupImgPrev','startup','adStartupUploadSt')">
+              <button type="button" onclick="document.getElementById('adStartupFile').click()" style="padding:10px 12px;border-radius:8px;border:1px solid #14748E;background:#0E5A6F;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">📤 Subir</button>
+            </div>
+            <div id="adStartupUploadSt" style="font-size:11.5px;color:#38BDF8;margin-top:4px;display:none;"></div>
             <img id="adStartupImgPrev" src="" alt="" style="display:none;width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #232730;">
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -588,8 +593,13 @@
             <input id="adVideoPromoSub" type="text" class="admin-input" value="Elimina todos los anuncios y activa Full HD + descargas offline." placeholder="Elimina todos los anuncios...">
           </div>
           <div style="margin-bottom:10px;">
-            <label style="font-size:12px;opacity:.75;">URL de imagen en reproductor (opcional)</label>
-            <input id="adVideoPromoImage" type="url" class="admin-input" placeholder="https://.../anuncio-video.jpg" oninput="previewAdImg('adVideoPromoImage','adVideoImgPrev')">
+            <label style="font-size:12px;opacity:.75;">Imagen en reproductor (opcional)</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="adVideoPromoImage" type="url" class="admin-input" style="flex:1;min-width:0;" placeholder="https://.../anuncio-video.jpg" oninput="previewAdImg('adVideoPromoImage','adVideoImgPrev')">
+              <input id="adVideoFile" type="file" accept="image/*" style="display:none;" onchange="uploadCmsAdImage(this,'adVideoPromoImage','adVideoImgPrev','video','adVideoUploadSt')">
+              <button type="button" onclick="document.getElementById('adVideoFile').click()" style="padding:10px 12px;border-radius:8px;border:1px solid #14748E;background:#0E5A6F;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">📤 Subir</button>
+            </div>
+            <div id="adVideoUploadSt" style="font-size:11.5px;color:#38BDF8;margin-top:4px;display:none;"></div>
             <img id="adVideoImgPrev" src="" alt="" style="display:none;width:100%;max-height:110px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #232730;">
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -1324,7 +1334,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1796827329"></script>
-<script src="js/cms-monetization.js?v=1797038299"></script>
+<script src="js/cms-monetization.js?v=1797039198"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1796700952"></script>
