@@ -1089,8 +1089,12 @@
       }
       box.innerHTML = list.map((l) => {
         const stLabel = l.status === "active" ? "Activa" : l.status === "used" ? "Usada" : "Desactivada";
+        const isPromo = Boolean(l.is_promo) || String(l.note || "").trim().toUpperCase().startsWith("BOT_PROMO");
         const exp = (l.expires_at || "").slice(0, 10) || "—";
         const who = l.email ? ` · Usado por ${escU(l.email)}` : "";
+        const metaLine = (isPromo && l.status !== "used")
+          ? `${escU(l.note || "BOT_PROMO")} · ${l.days || 30} días al activar · Sin caducidad · Solo cuentas nuevas (no acumulable)`
+          : `${escU(l.note || "Sin nota")} · ${l.days || 30} días · Vence ${escU(exp)}${who}`;
         const jsCode = JSON.stringify(l.code);
         return `
           <div class="lic-row">
@@ -1099,7 +1103,7 @@
                 <span class="lic-row-code">${escU(l.code)}</span>
                 <span class="lic-status ${escU(l.status)}">${stLabel}</span>
               </div>
-              <div class="lic-row-meta">${escU(l.note || "Sin nota")} · ${l.days || 30} días · Vence ${escU(exp)}${who}</div>
+              <div class="lic-row-meta">${metaLine}</div>
             </div>
             <div class="lic-row-btns">
               <button type="button" class="lic-mini-btn" onclick='copyTextCode(${jsCode})'>Copiar</button>
