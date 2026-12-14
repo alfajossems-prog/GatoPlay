@@ -450,15 +450,23 @@
 
             <!-- TEMPORADAS Y CAPÍTULOS PARA SERIE -->
             <div id="adminSeriesEpisodes" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-glass);">
-                <span style="font-size:13px; font-weight:800; color:var(--brand-accent); display:block; margin-bottom:10px;">Temporadas y Capítulos</span>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                    <span style="font-size:13px; font-weight:800; color:var(--brand-accent);">Temporadas y Capítulos</span>
+                    <button type="button" id="btnAddSeasonTab" onclick="addDraftSeason()" style="display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:8px; background:#0E5A6F; border:1px solid #14748E; color:#FFFFFF; font-size:12px; font-weight:700; cursor:pointer;">
+                        <span>+</span><span>Nueva Temporada</span>
+                    </button>
+                </div>
+                <div id="cmsSeasonTabsBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;"></div>
                 <div class="form-grid">
                     <div>
                         <span class="field-label">Temporada</span>
-                        <input type="number" id="epSeasonNum" class="admin-input" value="1">
+                        <select id="epSeasonNum" class="admin-input" onchange="onEpisodeSeasonSelectChange(this.value)">
+                            <option value="1">Temporada 1</option>
+                        </select>
                     </div>
                     <div>
                         <span class="field-label">Capítulo</span>
-                        <input type="number" id="epNum" class="admin-input" value="1">
+                        <input type="number" id="epNum" class="admin-input" min="1" value="1">
                     </div>
                     <div class="form-full">
                         <span class="field-label">Título del Capítulo</span>
@@ -482,11 +490,14 @@
                         <input type="text" id="epSubtitleUrl" class="admin-input" placeholder="https://... (.vtt o .srt) — opcional">
                     </div>
                 </div>
-                <button id="btnAddEpDraft" type="button" class="btn-surface" style="width:100%;" onclick="addEpisodeToDraft()">
-                    <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    <span id="epSubmitLabel">Añadir Capítulo</span>
-                </button>
-                <div id="draftEpisodesPreview" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                    <button id="btnAddEpDraft" type="button" class="btn-surface" style="flex:1;" onclick="addEpisodeToDraft()">
+                        <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span id="epSubmitLabel">Añadir Capítulo</span>
+                    </button>
+                    <button id="btnCancelEpEdit" type="button" class="btn-surface hidden" onclick="cancelEpisodeEdit()" style="padding:0 14px; border-color:#334155; color:#94A3B8;">Cancelar</button>
+                </div>
+                <div id="draftEpisodesPreview" style="margin-top:12px; display:flex; flex-direction:column; gap:8px;"></div>
             </div>
 
             <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
@@ -1064,7 +1075,7 @@
     </div>
   </div>
 </div>
-<script src="js/cms-core.js?v=1797091150"></script>
+<script src="js/cms-core.js?v=1797259890"></script>
 <script src="js/cms-servers.js?v=1796700952"></script>
 
 
