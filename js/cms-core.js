@@ -125,7 +125,8 @@ const STORAGE_KEY = "gatoplay_catalog_db";
             site_config: { site_name: "GATO<b>PLAY</b>", accent_color: "#00c2ff", hero_mode: "recent", hero_count: 5 },
             items: []
         };
-        let draftSeasonsMap = {};
+        let draftSeasonsMap = { 1: [] };
+        let activeDraftSeason = 1;
         let editingEpisodeRef = null;
         let liveSearchTimer = null;
 
@@ -659,10 +660,100 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             }
         }
 
+        function ensureDraftSeason(sNum) {
+            const s = Math.max(1, Number(sNum) || 1);
+            if (!Array.isArray(draftSeasonsMap[s])) draftSeasonsMap[s] = [];
+            return s;
+        }
+
+        function getNextEpisodeNumber(sNum) {
+            const list = draftSeasonsMap[Number(sNum)] || [];
+            if (!list.length) return 1;
+            const maxEp = list.reduce((mx, ep) => Math.max(mx, Number(ep.episode_number) || 0), 0);
+            return maxEp + 1;
+        }
+
+        function syncSeasonSelectorOptions(selectedSeason) {
+            const sel = document.getElementById("epSeasonNum");
+            if (!sel) return;
+            if (!Object.keys(draftSeasonsMap).length) draftSeasonsMap[1] = [];
+            const target = ensureDraftSeason(selectedSeason || activeDraftSeason || 1);
+            const seasons = Object.keys(draftSeasonsMap)
+                .map(n => Number(n))
+                .filter(n => n > 0)
+                .sort((a, b) => a - b);
+
+            sel.innerHTML = seasons
+                .map(s => `<option value="${s}">Temporada ${s}</option>`)
+                .join("");
+            sel.value = String(target);
+        }
+
+        function selectDraftSeason(sNum, opts = {}) {
+            const target = ensureDraftSeason(sNum);
+            activeDraftSeason = target;
+            syncSeasonSelectorOptions(target);
+            if (!opts.keepEpNum && !editingEpisodeRef) {
+                const epNumEl = document.getElementById("epNum");
+                if (epNumEl) epNumEl.value = getNextEpisodeNumber(target);
+            }
+            renderDraftEpisodes();
+        }
+
+        function addDraftSeason() {
+            const existing = Object.keys(draftSeasonsMap).map(n => Number(n)).filter(n => n > 0);
+            const nextSeason = existing.length ? Math.max(...existing) + 1 : 1;
+            draftSeasonsMap[nextSeason] = [];
+            editingEpisodeRef = null;
+            setEpisodeComposerMode(false);
+
+            const epTitleEl = document.getElementById("epTitle");
+            if (epTitleEl) epTitleEl.value = "";
+            const epSubEl = document.getElementById("epSubtitleUrl");
+            if (epSubEl) epSubEl.value = "";
+            const epBox = document.getElementById("epDynamicServersContainer");
+            if (epBox) {
+                epBox.innerHTML = "";
+                addEpServerInputRow("VOE", "", "1080p");
+            }
+
+            selectDraftSeason(nextSeason);
+            const epNumEl = document.getElementById("epNum");
+            if (epNumEl) epNumEl.value = 1;
+        }
+
+        function removeEmptyDraftSeason(sNum) {
+            const s = Number(sNum);
+            const list = draftSeasonsMap[s] || [];
+            if (list.length > 0) return;
+            const keys = Object.keys(draftSeasonsMap).map(Number).sort((a, b) => a - b);
+            if (keys.length <= 1) return;
+            delete draftSeasonsMap[s];
+            const remaining = Object.keys(draftSeasonsMap).map(Number).sort((a, b) => a - b);
+            const fallback = remaining[remaining.length - 1] || 1;
+            selectDraftSeason(fallback);
+        }
+
+        function onEpisodeSeasonSelectChange(val) {
+            const target = ensureDraftSeason(val);
+            if (!editingEpisodeRef) {
+                selectDraftSeason(target);
+                return;
+            }
+            const epNumEl = document.getElementById("epNum");
+            if (epNumEl) {
+                if (target === Number(editingEpisodeRef.season)) {
+                    epNumEl.value = Number(editingEpisodeRef.episode) || 1;
+                } else {
+                    epNumEl.value = getNextEpisodeNumber(target);
+                }
+            }
+        }
+
         function addEpisodeToDraft() {
-            const sNum = Number(document.getElementById("epSeasonNum").value || 1);
-            const eNum = Number(document.getElementById("epNum").value || 1);
-            const eTitle = document.getElementById("epTitle").value.trim() || `Episodio ${eNum}`;
+            const sNum = ensureDraftSeason(document.getElementById("epSeasonNum")?.value || activeDraftSeason || 1);
+            const eNum = Math.max(1, Number(document.getElementById("epNum")?.value || 1));
+            const eTitle = (document.getElementById("epTitle")?.value || "").trim() || `Episodio ${eNum}`;
             const epServers = collectServerInputs((document.getElementById("fQuality")?.value || "1080p").trim(), "epDynamicServersContainer")
                 .map(s => ({ server: s.name, name: s.name, quality: s.quality, format: "MP4", url: s.url }));
             const eSub = (document.getElementById("epSubtitleUrl")?.value || "").trim();
@@ -680,15 +771,17 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             };
 
             if (prevRef) {
-                const oldList = draftSeasonsMap[prevRef.season];
+                const oldSeason = Number(prevRef.season);
+                const oldList = draftSeasonsMap[oldSeason];
                 if (oldList) {
-                    const oldIdx = oldList.findIndex(x => Number(x.episode_number) === prevRef.episode);
+                    const oldIdx = oldList.findIndex(x => Number(x.episode_number) === Number(prevRef.episode));
                     if (oldIdx >= 0) oldList.splice(oldIdx, 1);
-                    if (!oldList.length) delete draftSeasonsMap[prevRef.season];
+                    if (!oldList.length && oldSeason !== sNum && Object.keys(draftSeasonsMap).length > 1) {
+                        delete draftSeasonsMap[oldSeason];
+                    }
                 }
             }
 
-            if (!draftSeasonsMap[sNum]) draftSeasonsMap[sNum] = [];
             const list = draftSeasonsMap[sNum];
             const existingEpIdx = list.findIndex(x => Number(x.episode_number) === eNum);
             if (existingEpIdx >= 0) {
@@ -699,22 +792,35 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             list.sort((a, b) => Number(a.episode_number) - Number(b.episode_number));
 
             editingEpisodeRef = null;
-            document.getElementById("epNum").value = eNum + 1;
-            document.getElementById("epTitle").value = "";
-            const epBox = document.getElementById("epDynamicServersContainer"); if (epBox) { epBox.innerHTML = ""; addEpServerInputRow("VOE", "", "1080p"); }
-            if (document.getElementById("epSubtitleUrl")) document.getElementById("epSubtitleUrl").value = "";
+            activeDraftSeason = sNum;
+            syncSeasonSelectorOptions(sNum);
+            const epNumEl = document.getElementById("epNum");
+            if (epNumEl) epNumEl.value = getNextEpisodeNumber(sNum);
+            const epTitleEl = document.getElementById("epTitle");
+            if (epTitleEl) epTitleEl.value = "";
+            const epBox = document.getElementById("epDynamicServersContainer");
+            if (epBox) {
+                epBox.innerHTML = "";
+                addEpServerInputRow("VOE", "", "1080p");
+            }
+            const epSubEl = document.getElementById("epSubtitleUrl");
+            if (epSubEl) epSubEl.value = "";
             setEpisodeComposerMode(false);
             renderDraftEpisodes();
         }
 
         function removeDraftEpisode(sNum, eNum) {
-            if (editingEpisodeRef && Number(editingEpisodeRef.season) === Number(sNum) && Number(editingEpisodeRef.episode) === Number(eNum)) {
+            const s = Number(sNum);
+            if (editingEpisodeRef && Number(editingEpisodeRef.season) === s && Number(editingEpisodeRef.episode) === Number(eNum)) {
                 editingEpisodeRef = null;
                 setEpisodeComposerMode(false);
             }
-            if (!draftSeasonsMap[sNum]) return;
-            draftSeasonsMap[sNum] = draftSeasonsMap[sNum].filter(ep => Number(ep.episode_number) !== Number(eNum));
-            if (!draftSeasonsMap[sNum].length) delete draftSeasonsMap[sNum];
+            if (!draftSeasonsMap[s]) return;
+            draftSeasonsMap[s] = draftSeasonsMap[s].filter(ep => Number(ep.episode_number) !== Number(eNum));
+            if (activeDraftSeason === s && !editingEpisodeRef) {
+                const epNumEl = document.getElementById("epNum");
+                if (epNumEl) epNumEl.value = getNextEpisodeNumber(s);
+            }
             renderDraftEpisodes();
         }
 
@@ -804,40 +910,84 @@ function collectServerInputs(defaultQuality, targetContainerId) {
         }
 
         function renderDraftEpisodes() {
+            const tabsBar = document.getElementById("cmsSeasonTabsBar");
             const box = document.getElementById("draftEpisodesPreview");
+            if (!Object.keys(draftSeasonsMap).length) draftSeasonsMap[1] = [];
+            const seasons = Object.keys(draftSeasonsMap).map(Number).filter(n => n > 0).sort((a, b) => a - b);
+            if (!seasons.includes(Number(activeDraftSeason))) {
+                activeDraftSeason = seasons[0] || 1;
+            }
+            syncSeasonSelectorOptions(activeDraftSeason);
+
+            if (tabsBar) {
+                tabsBar.innerHTML = seasons.map(s => {
+                    const count = (draftSeasonsMap[s] || []).length;
+                    const isActive = Number(s) === Number(activeDraftSeason);
+                    const bg = isActive ? "#0E5A6F" : "#121418";
+                    const border = isActive ? "#38BDF8" : "#232730";
+                    const color = isActive ? "#FFFFFF" : "#94A3B8";
+                    return `<button type="button" onclick="selectDraftSeason(${s})" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:9px; background:${bg}; border:1px solid ${border}; color:${color}; font-size:12px; font-weight:700; cursor:pointer;">
+                        <span>Temporada ${s}</span>
+                        <span style="padding:1px 6px; border-radius:999px; background:rgba(0,0,0,0.3); font-size:10.5px;">${count}</span>
+                    </button>`;
+                }).join("");
+            }
+
+            if (!box) return;
+            const currentEps = (draftSeasonsMap[activeDraftSeason] || [])
+                .slice()
+                .sort((a, b) => Number(a.episode_number) - Number(b.episode_number));
+
             const lines = [];
-            Object.keys(draftSeasonsMap).sort((a, b) => Number(a) - Number(b)).forEach(s => {
-                draftSeasonsMap[s].sort((a, b) => Number(a.episode_number) - Number(b.episode_number)).forEach(ep => {
-                    const hasSub = !!(ep.subtitle && String(ep.subtitle).trim());
-                    const ccBadge = hasSub
-                        ? `<span style="background:rgba(20,116,142,0.22); color:#38bdf8; border:1px solid #14748E; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; white-space:nowrap;">CC ✓</span>`
-                        : `<span style="background:#181B22; color:#64748B; border:1px solid #232730; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:600; white-space:nowrap;">Sin CC</span>`;
-                    const serverCount = Array.isArray(ep.servers) ? ep.servers.length : (ep.url ? 1 : 0);
-                    const srvBadge = `<span style="background:rgba(14,90,111,0.22); color:#7DD3FC; border:1px solid #14748E; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; white-space:nowrap;">${serverCount} servidor${serverCount === 1 ? "" : "es"}</span>`;
-                    const videoUrl = (ep.servers && ep.servers[0] && ep.servers[0].url) ? ep.servers[0].url : (ep.url || "");
-                    lines.push(`
-                        <div class="ep-card" style="flex-direction:column; align-items:stretch; gap:8px;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;">
-                                <div class="ep-meta" style="min-width:0; flex:1;">
-                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                        <h4 style="margin:0;">T${s} • Cap ${ep.episode_number}: ${escapeAttr(ep.title)}</h4>
-                                        ${ccBadge}
-                                        ${srvBadge}
-                                    </div>
-                                    <p style="margin:4px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeAttr(videoUrl)}</p>
+            const canRemoveSeason = currentEps.length === 0 && seasons.length > 1;
+            lines.push(`
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 2px;">
+                    <span style="font-size:12px; font-weight:700; color:#94A3B8;">Temporada ${activeDraftSeason} • ${currentEps.length} capítulo${currentEps.length === 1 ? "" : "s"}</span>
+                    ${canRemoveSeason ? `<button type="button" onclick="removeEmptyDraftSeason(${activeDraftSeason})" style="background:transparent; border:1px solid #334155; color:#94A3B8; border-radius:7px; padding:3px 9px; font-size:11px; cursor:pointer;">Eliminar temporada vacía</button>` : ""}
+                </div>
+            `);
+
+            if (!currentEps.length) {
+                lines.push(`
+                    <div style="padding:14px; border-radius:10px; background:#121418; border:1px dashed #232730; color:#64748B; font-size:12px; text-align:center;">
+                        Sin capítulos en Temporada ${activeDraftSeason}. Agrega enlaces arriba y pulsa <b>Añadir Capítulo</b>.
+                    </div>
+                `);
+                box.innerHTML = lines.join("");
+                return;
+            }
+
+            currentEps.forEach(ep => {
+                const s = activeDraftSeason;
+                const hasSub = !!(ep.subtitle && String(ep.subtitle).trim());
+                const ccBadge = hasSub
+                    ? `<span style="background:rgba(20,116,142,0.22); color:#38bdf8; border:1px solid #14748E; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; white-space:nowrap;">CC ✓</span>`
+                    : `<span style="background:#181B22; color:#64748B; border:1px solid #232730; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:600; white-space:nowrap;">Sin CC</span>`;
+                const serverCount = Array.isArray(ep.servers) ? ep.servers.length : (ep.url ? 1 : 0);
+                const srvBadge = `<span style="background:rgba(14,90,111,0.22); color:#7DD3FC; border:1px solid #14748E; padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; white-space:nowrap;">${serverCount} servidor${serverCount === 1 ? "" : "es"}</span>`;
+                const videoUrl = (ep.servers && ep.servers[0] && ep.servers[0].url) ? ep.servers[0].url : (ep.url || "");
+                lines.push(`
+                    <div class="ep-card" style="flex-direction:column; align-items:stretch; gap:8px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;">
+                            <div class="ep-meta" style="min-width:0; flex:1;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <h4 style="margin:0;">T${s} • Cap ${ep.episode_number}: ${escapeAttr(ep.title)}</h4>
+                                    ${ccBadge}
+                                    ${srvBadge}
                                 </div>
-                                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                                    <button type="button" title="Editar capítulo" onclick="editarCapituloDraft(${s}, ${ep.episode_number})" style="background:#181B22; color:#38bdf8; border:1px solid #232730; border-radius:8px; padding:6px 9px; font-size:13px; cursor:pointer;">✎</button><button type="button" onclick="toggleEpSubEditor(${s}, ${ep.episode_number})" title="Subtítulo del capítulo" style="height:32px; padding:0 9px; border-radius:8px; border:1px solid ${hasSub ? '#14748E' : '#2A303C'}; background:${hasSub ? 'rgba(14,90,111,0.25)' : '#121418'}; color:${hasSub ? '#38bdf8' : '#CBD5E1'}; font-size:11px; font-weight:700; cursor:pointer;">CC</button>
-                                    <button type="button" class="btn-icon-sq del" onclick="removeDraftEpisode(${s}, ${ep.episode_number})">${SVG_TRASH}</button>
-                                </div>
+                                <p style="margin:4px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeAttr(videoUrl)}</p>
                             </div>
-                            <div id="epSubEditor_${s}_${ep.episode_number}" style="display:none; gap:6px; align-items:center; padding-top:8px; border-top:1px solid #232730;">
-                                <input type="text" id="epSubInput_${s}_${ep.episode_number}" class="admin-input" value="${escapeAttr(ep.subtitle || "")}" placeholder="URL .srt / .vtt para T${s} Cap ${ep.episode_number}" style="flex:1; min-width:0; padding:7px 9px; font-size:12px;" onchange="updateDraftEpSubtitle(${s}, ${ep.episode_number}, this.value)">
-                                <button type="button" onclick="buscarSubtituloEnTarjeta(${s}, ${ep.episode_number}, this)" style="background:#0E5A6F; color:#fff; border:1px solid #14748E; border-radius:7px; padding:7px 10px; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap;">Auto</button>
+                            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                <button type="button" title="Editar o mover de temporada" onclick="editarCapituloDraft(${s}, ${ep.episode_number})" style="background:#181B22; color:#38bdf8; border:1px solid #232730; border-radius:8px; padding:6px 9px; font-size:13px; cursor:pointer;">✎</button><button type="button" onclick="toggleEpSubEditor(${s}, ${ep.episode_number})" title="Subtítulo del capítulo" style="height:32px; padding:0 9px; border-radius:8px; border:1px solid ${hasSub ? '#14748E' : '#2A303C'}; background:${hasSub ? 'rgba(14,90,111,0.25)' : '#121418'}; color:${hasSub ? '#38bdf8' : '#CBD5E1'}; font-size:11px; font-weight:700; cursor:pointer;">CC</button>
+                                <button type="button" class="btn-icon-sq del" onclick="removeDraftEpisode(${s}, ${ep.episode_number})">${SVG_TRASH}</button>
                             </div>
                         </div>
-                    `);
-                });
+                        <div id="epSubEditor_${s}_${ep.episode_number}" style="display:none; gap:6px; align-items:center; padding-top:8px; border-top:1px solid #232730;">
+                            <input type="text" id="epSubInput_${s}_${ep.episode_number}" class="admin-input" value="${escapeAttr(ep.subtitle || "")}" placeholder="URL .srt / .vtt para T${s} Cap ${ep.episode_number}" style="flex:1; min-width:0; padding:7px 9px; font-size:12px;" onchange="updateDraftEpSubtitle(${s}, ${ep.episode_number}, this.value)">
+                            <button type="button" onclick="buscarSubtituloEnTarjeta(${s}, ${ep.episode_number}, this)" style="background:#0E5A6F; color:#fff; border:1px solid #14748E; border-radius:7px; padding:7px 10px; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap;">Auto</button>
+                        </div>
+                    </div>
+                `);
             });
             box.innerHTML = lines.join("");
         }
@@ -1008,10 +1158,28 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             }
 
             if (type === "series") {
-                newItem.seasons = Object.keys(draftSeasonsMap).map(sNum => ({
-                    season_number: Number(sNum),
-                    episodes: draftSeasonsMap[sNum]
-                }));
+                newItem.seasons = Object.keys(draftSeasonsMap)
+                    .map(sNum => ({
+                        season_number: Number(sNum),
+                        episodes: (draftSeasonsMap[sNum] || [])
+                            .slice()
+                            .sort((a, b) => Number(a.episode_number) - Number(b.episode_number))
+                            .map(ep => {
+                                const srvs = Array.isArray(ep.servers) && ep.servers.length
+                                    ? ep.servers
+                                    : (ep.url ? [{ server: detectServerName(ep.url), name: detectServerName(ep.url), quality: ep.quality || qualityVal || "1080p", format: "MP4", url: ep.url }] : []);
+                                return {
+                                    episode_number: Number(ep.episode_number),
+                                    title: String(ep.title || `Episodio ${ep.episode_number}`).trim(),
+                                    duration: ep.duration || "45 min",
+                                    subtitle: String(ep.subtitle || "").trim(),
+                                    url: (srvs[0] && srvs[0].url) ? srvs[0].url : (ep.url || ""),
+                                    servers: srvs
+                                };
+                            })
+                    }))
+                    .filter(s => s.season_number > 0 && s.episodes.length > 0)
+                    .sort((a, b) => a.season_number - b.season_number);
                 if (!newItem.seasons.length) return alert("Agrega al menos 1 capítulo a la serie.");
             } else {
                 const servers = collectServerInputs(qualityVal);
@@ -1076,10 +1244,17 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             if (item.type === "series") {
                 draftSeasonsMap = {};
                 editingEpisodeRef = null;
-                (item.seasons || []).forEach(s => {
-                    draftSeasonsMap[s.season_number] = [...(s.episodes || [])];
+                setEpisodeComposerMode(false);
+                const sortedSeasons = [...(item.seasons || [])].sort(
+                    (a, b) => Number(a.season_number || a.season || 1) - Number(b.season_number || b.season || 1)
+                );
+                sortedSeasons.forEach(s => {
+                    const sKey = Number(s.season_number || s.season || 1);
+                    draftSeasonsMap[sKey] = [...(s.episodes || [])];
                 });
-                renderDraftEpisodes();
+                if (!Object.keys(draftSeasonsMap).length) draftSeasonsMap[1] = [];
+                const firstSeason = Number(Object.keys(draftSeasonsMap).sort((a, b) => Number(a) - Number(b))[0]) || 1;
+                selectDraftSeason(firstSeason);
             } else {
                 resetServersUI(item.servers || []);
             }
@@ -1106,10 +1281,11 @@ function collectServerInputs(defaultQuality, targetContainerId) {
         document.querySelectorAll("[id*=subStatus i],[id*=subtitleStatus i]").forEach(el => el.textContent = "");
             document.getElementById("fFeatured").checked = false;
             resetServersUI();
-            draftSeasonsMap = {};
+            draftSeasonsMap = { 1: [] };
+            activeDraftSeason = 1;
             editingEpisodeRef = null;
             setEpisodeComposerMode(false);
-            renderDraftEpisodes();
+            selectDraftSeason(1);
             checkIfIdExists("");
         }
 
@@ -1485,11 +1661,14 @@ async function buscarSubtituloWyzie(tmdbId) {
 
 function editarCapituloDraft(sNum, eNum) {
     try {
-        const list = draftSeasonsMap[sNum] || [];
+        const targetS = ensureDraftSeason(sNum);
+        const list = draftSeasonsMap[targetS] || [];
         const ep = list.find(x => Number(x.episode_number) === Number(eNum));
         if (!ep) return;
 
-        document.getElementById("epSeasonNum").value = Number(sNum) || 1;
+        activeDraftSeason = targetS;
+        syncSeasonSelectorOptions(targetS);
+        document.getElementById("epSeasonNum").value = String(targetS);
         document.getElementById("epNum").value = Number(ep.episode_number) || 1;
         document.getElementById("epTitle").value = ep.title || "";
         document.getElementById("epSubtitleUrl").value = ep.subtitle || "";
@@ -1547,6 +1726,7 @@ function syncSubtitleBoxByType() {
 function setEpisodeComposerMode(isEditing, sNum, eNum) {
     const btn = document.getElementById("btnAddEpDraft");
     const lbl = document.getElementById("epSubmitLabel");
+    const cancelBtn = document.getElementById("btnCancelEpEdit");
     if (!btn || !lbl) return;
 
     if (isEditing) {
@@ -1554,11 +1734,30 @@ function setEpisodeComposerMode(isEditing, sNum, eNum) {
         btn.style.background = "#0E5A6F";
         btn.style.borderColor = "#14748E";
         btn.style.color = "#FFFFFF";
+        if (cancelBtn) cancelBtn.classList.remove("hidden");
     } else {
         lbl.textContent = "Añadir Capítulo";
         btn.style.background = "";
         btn.style.borderColor = "";
         btn.style.color = "";
+        if (cancelBtn) cancelBtn.classList.add("hidden");
+    }
+}
+
+function cancelEpisodeEdit() {
+    editingEpisodeRef = null;
+    setEpisodeComposerMode(false);
+    syncSeasonSelectorOptions(activeDraftSeason);
+    const epNumEl = document.getElementById("epNum");
+    if (epNumEl) epNumEl.value = getNextEpisodeNumber(activeDraftSeason);
+    const epTitleEl = document.getElementById("epTitle");
+    if (epTitleEl) epTitleEl.value = "";
+    const epSubEl = document.getElementById("epSubtitleUrl");
+    if (epSubEl) epSubEl.value = "";
+    const epBox = document.getElementById("epDynamicServersContainer");
+    if (epBox) {
+        epBox.innerHTML = "";
+        addEpServerInputRow("VOE", "", "1080p");
     }
 }
 
