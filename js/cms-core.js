@@ -53,69 +53,103 @@ const SVG_EYE_ON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" 
 if (!localStorage.getItem("gh_repo") || localStorage.getItem("gh_repo") === "GatoPlay") { localStorage.setItem("gh_repo", "gatoplay-db"); }
 /* Lógica principal de Gato CMS */
 
-(function() {
-    const EXP_KEY = "gato_cms_auth_exp";
-    const HASH_KEY = "gato_cms_auth_hash";
-    const ALLOWED_HASHES = ["4c8a863e100d943d5e8df79449bf683678d4168d38368338504fcfc01a9d3572", "23384a56a74c20a474ed46afe2de42dc220c0055f07199bef4e9ad653ce17024"];
-    const exp = Number(localStorage.getItem(EXP_KEY) || 0);
-    const savedHash = localStorage.getItem(HASH_KEY) || "";
-    if (ALLOWED_HASHES.includes(savedHash) && Date.now() < exp) {
-        document.getElementById("gatoCmsLoginGate")?.classList.add("unlocked");
-    }
-})();
+const CMS_AUTH_VER = "v2";
+const CMS_WORKER_BASE = "https://gato-uploader.josseanm.workers.dev";
 
-async function _sha256Hex(text) {
-    const data = new TextEncoder().encode(text);
-    const buf = await crypto.subtle.digest("SHA-256", data);
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+function clearGatoCmsSession() {
+    [
+        "gato_cms_auth_hash",
+        "gato_cms_auth_exp",
+        "gato_cms_auth_ver",
+        "gato_admin_pass",
+        "gato_worker_pass",
+        "gato_admin_name",
+        "gh_token"
+    ].forEach((k) => localStorage.removeItem(k));
+    document.getElementById("gatoCmsLoginGate")?.classList.remove("unlocked");
 }
 
-async function syncPanelConfigFromWorker(pass) {
-    if (!pass) return;
+async function syncPanelConfigFromWorker(pass, silent = false) {
+    const cleanPass = String(pass || "").trim();
+    if (!cleanPass) return { ok: false, status: 400, error: "Ingresa tu contraseña." };
     try {
-        const res = await fetch("https://gato-uploader.josseanm.workers.dev/panel-config", {
+        const res = await fetch(`${CMS_WORKER_BASE}/panel-config`, {
             method: "GET",
-            headers: { "X-Panel-Pass": pass.trim() }
+            cache: "no-store",
+            headers: { "X-Panel-Pass": cleanPass }
         });
         if (!res.ok) {
-            alert("Auto-login: Worker respondió HTTP " + res.status + ". Verifica CMS_PASS en Cloudflare.");
-            return;
+            const msg = res.status === 401 || res.status === 403
+                ? "Contraseña incorrecta o acceso revocado."
+                : `Worker respondió HTTP ${res.status}.`;
+            if (!silent) {
+                const errEl = document.getElementById("cmsLoginErr");
+                if (errEl) errEl.textContent = msg;
+            }
+            return { ok: false, status: res.status, error: msg };
         }
         const cfg = await res.json();
         if (!cfg || !cfg.ok) {
-            alert("Auto-login: " + (cfg?.error || "Respuesta inválida del Worker"));
-            return;
+            const msg = cfg?.error || "Respuesta inválida del Worker.";
+            if (!silent) {
+                const errEl = document.getElementById("cmsLoginErr");
+                if (errEl) errEl.textContent = msg;
+            }
+            return { ok: false, status: 500, error: msg };
         }
         if (cfg.ghToken) localStorage.setItem("gh_token", cfg.ghToken);
         if (cfg.tmdbKey) localStorage.setItem("tmdb_api_key", cfg.tmdbKey);
         if (cfg.panelPass) localStorage.setItem("gato_worker_pass", cfg.panelPass);
+        localStorage.setItem("gato_admin_pass", cleanPass);
+        return { ok: true, status: 200, cfg };
     } catch (err) {
-        alert("Auto-login error de red: " + err.message);
+        const msg = "Error de red al validar sesión: " + (err?.message || err);
+        if (!silent) {
+            const errEl = document.getElementById("cmsLoginErr");
+            if (errEl) errEl.textContent = msg;
+        }
+        return { ok: false, status: 0, error: msg };
     }
 }
 
+(async function verifyExistingCmsSession() {
+    const ver = localStorage.getItem("gato_cms_auth_ver") || "";
+    const exp = Number(localStorage.getItem("gato_cms_auth_exp") || 0);
+    const savedPass = (localStorage.getItem("gato_admin_pass") || "").trim();
+    if (ver !== CMS_AUTH_VER || !savedPass || Date.now() >= exp) {
+        clearGatoCmsSession();
+        return;
+    }
+    const check = await syncPanelConfigFromWorker(savedPass, true);
+    if (check.ok) {
+        document.getElementById("gatoCmsLoginGate")?.classList.add("unlocked");
+    } else if (check.status === 401 || check.status === 403) {
+        clearGatoCmsSession();
+    }
+})();
+
 async function handleGatoCmsLogin(ev) {
     ev.preventDefault();
-    const user = (document.getElementById("cmsLoginUser")?.value || "").trim();
-    const pass = document.getElementById("cmsLoginPass")?.value || "";
+    const pass = (document.getElementById("cmsLoginPass")?.value || "").trim();
     const errEl = document.getElementById("cmsLoginErr");
     if (errEl) errEl.textContent = "";
-
-    try {
-        const digest = await _sha256Hex(user + ":" + pass);
-        if (["4c8a863e100d943d5e8df79449bf683678d4168d38368338504fcfc01a9d3572", "23384a56a74c20a474ed46afe2de42dc220c0055f07199bef4e9ad653ce17024"].includes(digest)) {
-            const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-            localStorage.setItem("gato_cms_auth_hash", digest);
-            localStorage.setItem("gato_cms_auth_exp", String(Date.now() + sevenDaysMs));
-            await syncPanelConfigFromWorker(pass);
-            document.getElementById("gatoCmsLoginGate")?.classList.add("unlocked");
-            location.reload();
-        } else {
-            if (errEl) errEl.textContent = "Usuario o contraseña incorrectos.";
-        }
-    } catch (e) {
-        if (errEl) errEl.textContent = "Error al verificar sesión: " + e.message;
+    if (!pass) {
+        if (errEl) errEl.textContent = "Ingresa tu contraseña.";
+        return false;
     }
+
+    const check = await syncPanelConfigFromWorker(pass, false);
+    if (!check.ok) {
+        clearGatoCmsSession();
+        if (errEl) errEl.textContent = check.error || "Contraseña incorrecta.";
+        return false;
+    }
+
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    localStorage.setItem("gato_cms_auth_ver", CMS_AUTH_VER);
+    localStorage.setItem("gato_cms_auth_exp", String(Date.now() + sevenDaysMs));
+    document.getElementById("gatoCmsLoginGate")?.classList.add("unlocked");
+    location.reload();
     return false;
 }
 
