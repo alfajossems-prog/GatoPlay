@@ -55,6 +55,15 @@ if (!localStorage.getItem("gh_repo") || localStorage.getItem("gh_repo") === "Gat
 
 const CMS_AUTH_VER = "v2";
 const CMS_WORKER_BASE = "https://gato-uploader.josseanm.workers.dev";
+const CMS_FAIL_KEY = "gato_cms_fail_count";
+const CMS_LOCK_KEY = "gato_cms_lock_until";
+
+function isGatoCmsSessionValid() {
+    const ver = localStorage.getItem("gato_cms_auth_ver") || "";
+    const exp = Number(localStorage.getItem("gato_cms_auth_exp") || 0);
+    const savedPass = (localStorage.getItem("gato_admin_pass") || "").trim();
+    return Boolean(ver === CMS_AUTH_VER && savedPass && Date.now() < exp);
+}
 
 function clearGatoCmsSession() {
     [
@@ -67,6 +76,11 @@ function clearGatoCmsSession() {
         "gh_token"
     ].forEach((k) => localStorage.removeItem(k));
     document.getElementById("gatoCmsLoginGate")?.classList.remove("unlocked");
+}
+
+function logoutGatoCms() {
+    clearGatoCmsSession();
+    location.reload();
 }
 
 async function syncPanelConfigFromWorker(pass, silent = false) {
@@ -113,13 +127,11 @@ async function syncPanelConfigFromWorker(pass, silent = false) {
 }
 
 (async function verifyExistingCmsSession() {
-    const ver = localStorage.getItem("gato_cms_auth_ver") || "";
-    const exp = Number(localStorage.getItem("gato_cms_auth_exp") || 0);
-    const savedPass = (localStorage.getItem("gato_admin_pass") || "").trim();
-    if (ver !== CMS_AUTH_VER || !savedPass || Date.now() >= exp) {
+    if (!isGatoCmsSessionValid()) {
         clearGatoCmsSession();
         return;
     }
+    const savedPass = (localStorage.getItem("gato_admin_pass") || "").trim();
     const check = await syncPanelConfigFromWorker(savedPass, true);
     if (check.ok) {
         document.getElementById("gatoCmsLoginGate")?.classList.add("unlocked");
@@ -128,11 +140,37 @@ async function syncPanelConfigFromWorker(pass, silent = false) {
     }
 })();
 
+(function initLoginTamperGuard() {
+    const gate = document.getElementById("gatoCmsLoginGate");
+    if (!gate || typeof MutationObserver === "undefined") return;
+    const guard = () => {
+        if (isGatoCmsSessionValid()) return;
+        const el = document.getElementById("gatoCmsLoginGate");
+        if (!el || el.classList.contains("unlocked") || getComputedStyle(el).display === "none") {
+            location.reload();
+        }
+    };
+    new MutationObserver(guard).observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "style"]
+    });
+})();
+
 async function handleGatoCmsLogin(ev) {
     ev.preventDefault();
-    const pass = (document.getElementById("cmsLoginPass")?.value || "").trim();
     const errEl = document.getElementById("cmsLoginErr");
     if (errEl) errEl.textContent = "";
+
+    const lockUntil = Number(localStorage.getItem(CMS_LOCK_KEY) || 0);
+    if (Date.now() < lockUntil) {
+        const mins = Math.ceil((lockUntil - Date.now()) / 60000);
+        if (errEl) errEl.textContent = `Demasiados intentos. Espera ${mins} min.`;
+        return false;
+    }
+
+    const pass = (document.getElementById("cmsLoginPass")?.value || "").trim();
     if (!pass) {
         if (errEl) errEl.textContent = "Ingresa tu contraseña.";
         return false;
@@ -141,10 +179,24 @@ async function handleGatoCmsLogin(ev) {
     const check = await syncPanelConfigFromWorker(pass, false);
     if (!check.ok) {
         clearGatoCmsSession();
-        if (errEl) errEl.textContent = check.error || "Contraseña incorrecta.";
+        if (check.status === 401 || check.status === 403) {
+            const fails = Number(localStorage.getItem(CMS_FAIL_KEY) || 0) + 1;
+            localStorage.setItem(CMS_FAIL_KEY, String(fails));
+            if (fails >= 5) {
+                localStorage.setItem(CMS_LOCK_KEY, String(Date.now() + 5 * 60 * 1000));
+                localStorage.setItem(CMS_FAIL_KEY, "0");
+                if (errEl) errEl.textContent = "Bloqueado 5 minutos por demasiados intentos.";
+            } else if (errEl) {
+                errEl.textContent = `Contraseña incorrecta (${fails}/5 intentos).`;
+            }
+        } else if (errEl) {
+            errEl.textContent = check.error || "No se pudo validar la sesión.";
+        }
         return false;
     }
 
+    localStorage.removeItem(CMS_FAIL_KEY);
+    localStorage.removeItem(CMS_LOCK_KEY);
     const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
     localStorage.setItem("gato_cms_auth_ver", CMS_AUTH_VER);
     localStorage.setItem("gato_cms_auth_exp", String(Date.now() + sevenDaysMs));
@@ -1996,70 +2048,6 @@ document.getElementById("deleteConfirmModal")?.addEventListener("click", (e) => 
 });
 
 
-// === GATO CMS SECURITY PRO ===
-const CMS_FAIL_KEY = "gato_cms_fail_count";
-const CMS_LOCK_KEY = "gato_cms_lock_until";
-
-function isGatoCmsSessionValid() {
-    const exp = Number(localStorage.getItem("gato_cms_auth_exp") || 0);
-    const saved = localStorage.getItem("gato_cms_auth_hash") || "";
-    return Boolean(saved && Date.now() < exp);
-}
-
-function logoutGatoCms() {
-    localStorage.removeItem("gato_cms_auth_hash");
-    localStorage.removeItem("gato_cms_auth_exp");
-    location.reload();
-}
-
-// Envolver handleGatoCmsLogin con bloqueo anti fuerza bruta (5 intentos = 5 min)
-(function wrapLoginSecurity() {
-    const origLogin = window.handleGatoCmsLogin;
-    if (typeof origLogin !== "function") return;
-
-    window.handleGatoCmsLogin = async function(ev) {
-        ev.preventDefault();
-        const errEl = document.getElementById("cmsLoginErr");
-        const lockUntil = Number(localStorage.getItem(CMS_LOCK_KEY) || 0);
-
-        if (Date.now() < lockUntil) {
-            const mins = Math.ceil((lockUntil - Date.now()) / 60000);
-            if (errEl) errEl.textContent = `Demasiados intentos. Espera ${mins} min.`;
-            return false;
-        }
-
-        await origLogin(ev);
-
-        if (isGatoCmsSessionValid()) {
-            localStorage.removeItem(CMS_FAIL_KEY);
-            localStorage.removeItem(CMS_LOCK_KEY);
-        } else {
-            const fails = Number(localStorage.getItem(CMS_FAIL_KEY) || 0) + 1;
-            localStorage.setItem(CMS_FAIL_KEY, String(fails));
-            if (fails >= 5) {
-                localStorage.setItem(CMS_LOCK_KEY, String(Date.now() + 5 * 60 * 1000));
-                localStorage.setItem(CMS_FAIL_KEY, "0");
-                if (errEl) errEl.textContent = "Bloqueado 5 minutos por demasiados intentos.";
-            } else if (errEl) {
-                errEl.textContent = `Datos incorrectos (${fails}/5 intentos).`;
-            }
-        }
-        return false;
-    };
-
-    // Vigilante anti-tampering: si borran u ocultan el modal desde DevTools sin sesión válida, recarga
-    const gate = document.getElementById("gatoCmsLoginGate");
-    if (gate && typeof MutationObserver !== "undefined") {
-        const guard = () => {
-            if (isGatoCmsSessionValid()) return;
-            const el = document.getElementById("gatoCmsLoginGate");
-            if (!el || el.classList.contains("unlocked") || getComputedStyle(el).display === "none") {
-                location.reload();
-            }
-        };
-        new MutationObserver(guard).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
-    }
-})();
 
 
 // === GATO CMS: BUSCADOR MODAL DE SUBTITULOS + NOMBRE VERIFICADO ===
