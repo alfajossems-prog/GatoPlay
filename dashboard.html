@@ -401,10 +401,15 @@
         <span id="kpiDauToday" class="kpi-val">0</span>
         <span id="kpiDauDiff" class="kpi-sub">vs 0 ayer</span>
       </div>
-      <div class="kpi">
+            <div class="kpi">
         <span id="kpiViewsLabel" class="kpi-label">Vistas (Hoy)</span>
         <span id="kpiViewsVal" class="kpi-val">0</span>
         <span id="kpiViewsSub" class="kpi-sub">Reproducciones >2 min</span>
+      </div>
+      <div class="kpi">
+        <span id="kpiStayLabel" class="kpi-label">Permanencia Prom. (Hoy)</span>
+        <span id="kpiStayVal" class="kpi-val">0 min</span>
+        <span id="kpiStaySub" class="kpi-sub">0 min viendo • 0 sesiones</span>
       </div>
       <div class="kpi">
         <span class="kpi-label">Reportes Pendientes</span>
@@ -687,6 +692,16 @@
       }
     }
 
+        function fmtStayDuration(sec) {
+      const s = Math.max(0, Math.round(Number(sec) || 0));
+      if (s < 60) return s + "s";
+      const mins = Math.round(s / 60);
+      if (mins < 60) return mins + " min";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m ? `${h}h ${m}m` : `${h}h`;
+    }
+
     async function loadStats() {
       loadAccountsTabData();
       try {
@@ -705,7 +720,11 @@
 
         const vMap = { today: d.views.today, yesterday: d.views.yesterday, week: d.views.week, month: d.views.month, year: d.views.year };
         $("kpiViewsLabel").textContent = `Vistas (${rangeLabels[currentRange]})`;
-        $("kpiViewsVal").textContent = (vMap[currentRange] || 0).toLocaleString();
+                $("kpiViewsVal").textContent = (vMap[currentRange] || 0).toLocaleString();
+        const u = d.usage || {};
+        if ($("kpiStayLabel")) $("kpiStayLabel").textContent = `Permanencia Prom. (${rangeLabels[currentRange]})`;
+        if ($("kpiStayVal")) $("kpiStayVal").textContent = fmtStayDuration(u.range_avg_sec || 0);
+        if ($("kpiStaySub")) $("kpiStaySub").textContent = `${fmtStayDuration(u.range_watch_avg_sec || 0)} viendo • ${(u.range_sessions || 0).toLocaleString()} sesiones`;
                 $("kpiReports").textContent = d.reports.length;
         const uninst = d.devices.uninstalled_est || 0;
         const totDev = d.devices.total || 0;
@@ -714,18 +733,18 @@
         $("kpiRetention").textContent = `>14d sin ping • Retención ${retPct}%`;
 
         // Desglose por periodo
-        const periods = [
-          { lbl: "Hoy", dau: d.devices.dau_today, v: d.views.today },
-          { lbl: "Ayer", dau: d.devices.dau_yesterday, v: d.views.yesterday },
-          { lbl: "7 Días", dau: d.devices.dau_week, v: d.views.week },
-          { lbl: "Este Mes", dau: d.devices.dau_month, v: d.views.month },
-          { lbl: "Este Año", dau: d.devices.dau_year, v: d.views.year }
+                const periods = [
+          { lbl: "Hoy", dau: d.devices.dau_today, v: d.views.today, avg: u.today_avg_sec || 0 },
+          { lbl: "Ayer", dau: d.devices.dau_yesterday, v: d.views.yesterday, avg: u.yesterday_avg_sec || 0 },
+          { lbl: "7 Días", dau: d.devices.dau_week, v: d.views.week, avg: u.week_avg_sec || 0 },
+          { lbl: "Este Mes", dau: d.devices.dau_month, v: d.views.month, avg: u.month_avg_sec || 0 },
+          { lbl: "Este Año", dau: d.devices.dau_year, v: d.views.year, avg: u.year_avg_sec || 0 }
         ];
         $("periodGrid").innerHTML = periods.map(p => `
           <div class="period-box">
             <div class="p-lbl">${p.lbl}</div>
             <div class="p-num">${p.dau.toLocaleString()}</div>
-            <div class="p-sub">${p.v.toLocaleString()} vistas</div>
+            <div class="p-sub">${p.v.toLocaleString()} vistas • ${fmtStayDuration(p.avg)}/usr</div>
           </div>
         `).join("");
 
@@ -742,7 +761,7 @@
         }).join("") : `<p class="muted" style="margin:auto;">Sin datos de reproducciones en los últimos 7 días.</p>`;
 
         // Top 10
-        $("topTitleHeader").textContent = `Top 10 Más Vistos (${rangeLabels[currentRange]})`;
+        $("topTitleHeader").textContent = `Títulos Más Vistos (${rangeLabels[currentRange]})`;
         const tops = d.top_titles || [];
         const maxTop = Math.max(1, ...tops.map(x => x.total));
         $("topList").innerHTML = tops.length ? tops.map((t, i) => `
@@ -754,7 +773,7 @@
               <div class="muted">${t.type === 'series' ? 'Serie' : 'Película'}</div>
               <div class="prog-track"><div class="prog-fill" style="width:${Math.round((t.total / maxTop) * 100)}%"></div></div>
             </div>
-            <div class="top-views">${t.total}</div>
+            <div class="top-views" style="white-space:nowrap;">${t.total} <span style="font-size:11px;font-weight:500;opacity:.75;">vistas</span></div>
           </div>
         `).join("") : `<p class="muted">Sin reproducciones registradas en este periodo.</p>`;
 
