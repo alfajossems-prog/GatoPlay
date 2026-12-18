@@ -577,6 +577,14 @@
               <input id="adStartupUrl" type="url" class="admin-input" placeholder="Vacío = Telegram">
             </div>
           </div>
+          <div style="margin-top:10px;">
+            <label style="font-size:12px;opacity:.75;">Mostrar ventana inicial a</label>
+            <select id="adStartupAudience" class="admin-input">
+              <option value="free">Solo usuarios Gratis (Free)</option>
+              <option value="free_std">Gratis y Estándar (invitar a subir a Premium)</option>
+              <option value="all">Todos los usuarios</option>
+            </select>
+          </div>
         </div>
 
         <div class="admin-card">
@@ -1311,22 +1319,66 @@ if ("serviceWorker" in navigator) {
       </div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid #232730;">
         <div style="font-size:12px;color:#38BDF8;font-weight:700;text-transform:uppercase;margin-bottom:8px;">Precios de Planes y Bot de Telegram</div>
+
+        <div style="font-size:11.5px;color:#CBD5E1;font-weight:700;margin-bottom:6px;">⭐ Plan Estándar (1 dispositivo · 10 descargas · Cast TV)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
           <div>
-            <label style="font-size:12px;opacity:.75;">Precio 1 Mes (MXN)</label>
+            <label style="font-size:12px;opacity:.75;">Estándar 1 Mes (MXN)</label>
+            <input id="monPriceStd1m" type="number" min="1" step="1" value="29" placeholder="29" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;font-weight:700;">
+          </div>
+          <div>
+            <label style="font-size:12px;opacity:.75;">Estándar 3 Meses (MXN)</label>
+            <input id="monPriceStd3m" type="number" min="1" step="1" value="69" placeholder="69" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;font-weight:700;">
+          </div>
+        </div>
+
+        <div style="font-size:11.5px;color:#38BDF8;font-weight:700;margin-bottom:6px;">💎 Plan Premium (3 dispositivos · 15 descargas Turbo · Cast TV)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div>
+            <label style="font-size:12px;opacity:.75;">Premium 1 Mes (MXN)</label>
             <input id="monPrice1m" type="number" min="1" step="1" value="59" placeholder="59" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;font-weight:700;">
           </div>
           <div>
-            <label style="font-size:12px;opacity:.75;">Precio 3 Meses (MXN)</label>
-            <input id="monPrice3m" type="number" min="1" step="1" value="149" placeholder="149" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;font-weight:700;">
+            <label style="font-size:12px;opacity:.75;">Premium 3 Meses (MXN)</label>
+            <input id="monPrice3m" type="number" min="1" step="1" value="139" placeholder="139" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;font-weight:700;">
           </div>
         </div>
+
+        <div style="padding:10px;border:1px solid #1E293B;border-radius:8px;background:#121418;margin-bottom:12px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#38BDF8;font-weight:700;margin-bottom:8px;">
+            <input id="monDiscountEnabled" type="checkbox"> Activar descuento temporal (App + Bot)
+          </label>
+          <div style="display:grid;grid-template-columns:100px 1fr;gap:8px;margin-bottom:8px;">
+            <div>
+              <label style="font-size:11.5px;opacity:.75;">% Desc.</label>
+              <input id="monDiscountPercent" type="number" min="0" max="80" step="1" value="0" placeholder="15" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;font-weight:700;">
+            </div>
+            <div>
+              <label style="font-size:11.5px;opacity:.75;">Etiqueta de promoción</label>
+              <input id="monDiscountLabel" type="text" placeholder="OFERTA ESPECIAL" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11.5px;opacity:.75;">Válido hasta (vacío = hasta desactivar)</label>
+            <input id="monDiscountEndsAt" type="date" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+          </div>
+        </div>
+
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#E2E8F0;margin-bottom:10px;">
           <input id="monPromoBotEnabled" type="checkbox"> Activar promoción de 30 días en Bot de Telegram
         </label>
-        <div style="margin-bottom:10px;">
-          <label style="font-size:12px;opacity:.75;">Usuario del Bot (sin @)</label>
-          <input id="monPromoBotUser" type="text" placeholder="GatoPlaySeller_bot" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
+            <label style="font-size:12px;opacity:.75;">Plan de la promo 30d</label>
+            <select id="monPromoTier" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+              <option value="standard">Estándar (recomendado)</option>
+              <option value="premium">Premium</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;opacity:.75;">Usuario del Bot (sin @)</label>
+            <input id="monPromoBotUser" type="text" placeholder="GatoPlaySeller_bot" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+          </div>
         </div>
         <div>
           <label style="font-size:12px;opacity:.75;">Ronda de promoción</label>
@@ -1335,13 +1387,39 @@ if ("serviceWorker" in navigator) {
             <button type="button" onclick="monBumpPromoRound()" style="padding:0 14px;border:1px solid #14748E;border-radius:8px;background:#0E5A6F;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">Nueva ronda</button>
           </div>
         </div>
-        <div style="font-size:11.5px;color:#94A3B8;margin-top:6px;">Los precios se reflejan automáticamente en el bot al guardar. Cada dispositivo solo puede reclamar 1 código por ronda.</div>
+        <div style="font-size:11.5px;color:#94A3B8;margin-top:6px;">Los precios y descuentos se reflejan automáticamente en la app y el bot al guardar.</div>
       </div>
     </div>
 
-    <div style="margin:0 0 16px 0;">
-      <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">Huella SHA-256 oficial del APK (opcional, bloquea APKs modificados)</label>
-      <input id="monAllowedSha256" type="text" placeholder="SHA-256 del certificado de firma" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+    <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;">
+      <h3 style="margin:0 0 10px 0;font-size:13.5px;color:#38BDF8;text-transform:uppercase;">Seguridad y Aviso Oficial (gatoplay.icu)</h3>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#E2E8F0;margin-bottom:10px;">
+        <input id="monSecNoticeEnabled" type="checkbox" checked> Mostrar aviso de descarga oficial al instalar o actualizar
+      </label>
+      <div style="margin-bottom:8px;">
+        <label style="font-size:12px;opacity:.75;">Título del aviso oficial</label>
+        <input id="monSecNoticeTitle" type="text" value="Verificación de app oficial" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+      </div>
+      <div style="margin-bottom:8px;">
+        <label style="font-size:12px;opacity:.75;">Mensaje de seguridad (servido desde CMS a diálogo nativo Kotlin)</label>
+        <textarea id="monSecNoticeBody" rows="4" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;font-family:inherit;font-size:12.5px;resize:vertical;">Por tu seguridad y la protección de tu cuenta, utiliza GatoPlay únicamente si fue descargada desde nuestro sitio oficial: gatoplay.icu.
+
+Las versiones modificadas o descargadas de sitios externos pueden contener software malicioso o fallar al reproducir. Si obtuviste este archivo en otro lugar, desinstálalo y descarga la versión oficial en gatoplay.icu.</textarea>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px;opacity:.75;">Versión del aviso</label>
+        <div style="display:flex;gap:8px;">
+          <input id="monSecNoticeVer" type="number" min="1" value="1" readonly style="flex:1;min-width:0;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#38BDF8;font-weight:700;">
+          <button type="button" onclick="monBumpSecNoticeVer()" style="padding:0 14px;border:1px solid #14748E;border-radius:8px;background:#0E5A6F;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">Volver a mostrar a todos</button>
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">Huella SHA-256 oficial del APK (bloquea APKs modificados)</label>
+        <input id="monAllowedSha256" type="text" placeholder="SHA-256 del certificado de firma" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:#CBD5E1;">
+        <input id="monStrictSig" type="checkbox"> Exigir firma obligatoria en el servidor (activar solo cuando todos usen el APK nuevo)
+      </label>
     </div>
 
     <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><h3 style="margin:0;font-size:13.5px;color:#38BDF8;text-transform:uppercase;">Cuentas y Códigos Premium</h3><div style="font-size:12px;color:#94A3B8;margin-top:3px;">Genera claves con contraseña y gestiona cuentas desde Stats → Cuentas</div></div><a href="dashboard.html#cuentas" style="padding:8px 14px;border-radius:8px;background:#14748E;color:#fff;font-weight:700;text-decoration:none;font-size:12.5px;white-space:nowrap;">Abrir Cuentas →</a></div>
@@ -1365,7 +1443,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1796827329"></script>
-<script src="js/cms-monetization.js?v=1797041111"></script>
+<script src="js/cms-monetization.js?v=1797617881"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1796700952"></script>

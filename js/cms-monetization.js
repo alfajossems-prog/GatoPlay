@@ -87,8 +87,21 @@
         const promoEnEl = document.getElementById("monPromoBotEnabled"); if (promoEnEl) promoEnEl.checked = !!d.promo_bot_enabled;
         const promoUserEl = document.getElementById("monPromoBotUser"); if (promoUserEl) promoUserEl.value = String(d.promo_bot_username || "").replace(/^@/, "");
         const promoCampEl = document.getElementById("monPromoCampaignId"); if (promoCampEl) promoCampEl.value = d.promo_campaign_id || "promo_1";
+        const ps1El = document.getElementById("monPriceStd1m"); if (ps1El) ps1El.value = Number(d.price_std_1m) > 0 ? Number(d.price_std_1m) : 29;
+        const ps3El = document.getElementById("monPriceStd3m"); if (ps3El) ps3El.value = Number(d.price_std_3m) > 0 ? Number(d.price_std_3m) : 69;
         const p1El = document.getElementById("monPrice1m"); if (p1El) p1El.value = Number(d.price_1m) > 0 ? Number(d.price_1m) : 59;
-        const p3El = document.getElementById("monPrice3m"); if (p3El) p3El.value = Number(d.price_3m) > 0 ? Number(d.price_3m) : 149;
+        const p3El = document.getElementById("monPrice3m"); if (p3El) p3El.value = Number(d.price_3m) > 0 ? Number(d.price_3m) : 139;
+        const ptEl = document.getElementById("monPromoTier"); if (ptEl) ptEl.value = (d.promo_tier === "premium") ? "premium" : "standard";
+        const deEl = document.getElementById("monDiscountEnabled"); if (deEl) deEl.checked = !!d.discount_enabled;
+        const dpEl = document.getElementById("monDiscountPercent"); if (dpEl) dpEl.value = Number(d.discount_percent) > 0 ? Number(d.discount_percent) : 0;
+        const dlEl = document.getElementById("monDiscountLabel"); if (dlEl) dlEl.value = d.discount_label || "OFERTA ESPECIAL";
+        const dtEl = document.getElementById("monDiscountEndsAt"); if (dtEl) dtEl.value = String(d.discount_ends_at || "").slice(0, 10);
+        const saEl = document.getElementById("adStartupAudience"); if (saEl) saEl.value = d.startup_offer_audience || "free";
+        const snEn = document.getElementById("monSecNoticeEnabled"); if (snEn) snEn.checked = (d.security_notice_enabled !== false);
+        const snTi = document.getElementById("monSecNoticeTitle"); if (snTi) snTi.value = d.security_notice_title || "Verificación de app oficial";
+        const snBo = document.getElementById("monSecNoticeBody"); if (snBo && d.security_notice_body) snBo.value = d.security_notice_body;
+        const snVe = document.getElementById("monSecNoticeVer"); if (snVe) snVe.value = Number(d.security_notice_ver) > 0 ? Number(d.security_notice_ver) : 1;
+        const ssEl = document.getElementById("monStrictSig"); if (ssEl) ssEl.checked = !!d.strict_sig_enforcement;
         const stEn = document.getElementById("adStartupEnabled"); if (stEn) stEn.checked = !!d.startup_offer_enabled;
         const stBg = document.getElementById("adStartupBadge"); if (stBg) stBg.value = d.startup_offer_badge || "OFERTA LIMITADA";
         const stCd = document.getElementById("adStartupCooldownH"); if (stCd) stCd.value = Number(d.startup_offer_cooldown_h) > 0 ? Number(d.startup_offer_cooldown_h) : 12;
@@ -167,8 +180,21 @@
         promo_bot_enabled: !!document.getElementById("monPromoBotEnabled")?.checked,
         promo_bot_username: (document.getElementById("monPromoBotUser")?.value || "").trim().replace(/^@/, ""),
         promo_campaign_id: (document.getElementById("monPromoCampaignId")?.value || "promo_1").trim() || "promo_1",
+        price_std_1m: Math.max(1, parseInt(document.getElementById("monPriceStd1m")?.value || "29", 10) || 29),
+        price_std_3m: Math.max(1, parseInt(document.getElementById("monPriceStd3m")?.value || "69", 10) || 69),
         price_1m: Math.max(1, parseInt(document.getElementById("monPrice1m")?.value || "59", 10) || 59),
-        price_3m: Math.max(1, parseInt(document.getElementById("monPrice3m")?.value || "149", 10) || 149),
+        price_3m: Math.max(1, parseInt(document.getElementById("monPrice3m")?.value || "139", 10) || 139),
+        promo_tier: (document.getElementById("monPromoTier")?.value === "premium") ? "premium" : "standard",
+        discount_enabled: !!document.getElementById("monDiscountEnabled")?.checked,
+        discount_percent: Math.max(0, Math.min(80, parseInt(document.getElementById("monDiscountPercent")?.value || "0", 10) || 0)),
+        discount_label: (document.getElementById("monDiscountLabel")?.value || "OFERTA ESPECIAL").trim(),
+        discount_ends_at: (document.getElementById("monDiscountEndsAt")?.value || "").trim() ? ((document.getElementById("monDiscountEndsAt").value.trim()) + "T23:59:59Z") : "",
+        startup_offer_audience: (document.getElementById("adStartupAudience")?.value || "free"),
+        security_notice_enabled: document.getElementById("monSecNoticeEnabled") ? !!document.getElementById("monSecNoticeEnabled").checked : true,
+        security_notice_title: (document.getElementById("monSecNoticeTitle")?.value || "Verificación de app oficial").trim(),
+        security_notice_body: (document.getElementById("monSecNoticeBody")?.value || "").trim(),
+        security_notice_ver: Math.max(1, parseInt(document.getElementById("monSecNoticeVer")?.value || "1", 10) || 1),
+        strict_sig_enforcement: !!document.getElementById("monStrictSig")?.checked,
         startup_offer_enabled: !!document.getElementById("adStartupEnabled")?.checked,
         startup_offer_badge: (document.getElementById("adStartupBadge")?.value || "OFERTA LIMITADA").trim(),
         startup_offer_cooldown_h: Math.max(1, parseInt(document.getElementById("adStartupCooldownH")?.value || "12", 10) || 12),
@@ -192,6 +218,14 @@
     } catch (e) {
       setStatus("❌ " + e.message, true);
     }
+  };
+
+  window.monBumpSecNoticeVer = function () {
+    const el = document.getElementById("monSecNoticeVer");
+    if (!el) return;
+    const next = Math.max(1, parseInt(el.value || "1", 10) || 1) + 1;
+    el.value = String(next);
+    setStatus("Versión del aviso subida a v" + next + ". Pulsa GUARDAR para volver a mostrarlo a todos.");
   };
 
   window.monBumpPromoRound = function () {

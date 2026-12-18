@@ -591,12 +591,18 @@
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="pill" onclick="applyLicPreset('BOT_PROMO', 30)">🎁 Promo Bot (30d)</button>
-          <button type="button" class="pill" onclick="applyLicPreset('VENTA_1M', 30)">💳 Venta 1 Mes ($59)</button>
-          <button type="button" class="pill" onclick="applyLicPreset('VENTA_3M', 90)">💎 Venta 3 Meses ($149)</button>
+          <button type="button" class="pill" onclick="applyLicPreset('BOT_PROMO', 30, 'standard')">🎁 Promo Bot (30d)</button>
+          <button type="button" class="pill" onclick="applyLicPreset('VENTA_STD_1M', 30, 'standard')">⭐ Estándar 1M ($29)</button>
+          <button type="button" class="pill" onclick="applyLicPreset('VENTA_STD_3M', 90, 'standard')">⭐ Estándar 3M ($69)</button>
+          <button type="button" class="pill" onclick="applyLicPreset('VENTA_1M', 30, 'premium')">💎 Premium 1M ($59)</button>
+          <button type="button" class="pill" onclick="applyLicPreset('VENTA_3M', 90, 'premium')">💎 Premium 3M ($139)</button>
         </div>
-        <div class="lic-form-grid">
+        <div class="lic-form-grid" style="grid-template-columns:minmax(160px,1fr) 132px 86px auto;">
           <input id="licGenNote" type="text" class="lic-input" placeholder="Nombre o nota del cliente (opcional)" />
+          <select id="licGenTier" class="lic-input" title="Plan del código">
+            <option value="standard">⭐ Estándar (1 disp.)</option>
+            <option value="premium" selected>💎 Premium (3 disp.)</option>
+          </select>
           <input id="licGenDays" type="number" class="lic-input" value="30" min="1" max="3650" title="Días de membresía" />
           <button type="button" class="btn btn-primary lic-create-btn" style="height:42px;padding:0 16px;border-radius:10px;" onclick="openCreateLicenseModal()">+ Generar código</button>
         </div>
@@ -967,11 +973,13 @@
     let __usersData = [];
     let __usersFilter = "all";
     let __licensesData = [];
-    function applyLicPreset(tag, days) {
+    function applyLicPreset(tag, days, tier) {
       const n = document.getElementById("licGenNote");
       const dy = document.getElementById("licGenDays");
+      const tr = document.getElementById("licGenTier");
       if (n) n.value = tag;
       if (dy) dy.value = String(days);
+      if (tr && tier) tr.value = tier;
     }
     let __licFilter = "active";
 
@@ -1049,7 +1057,7 @@
         const r = await fetch(WORKER + "/admin/licenses/create", {
           method: "POST",
           headers: { "X-Admin-Pass": adminPass, "Content-Type": "application/json" },
-          body: JSON.stringify({ note, days, panel_pass: pass }),
+          body: JSON.stringify({ note, days, tier: (document.getElementById("licGenTier")?.value || "premium"), panel_pass: pass }),
         });
         const data = await r.json().catch(() => ({}));
         if (!r.ok || data.ok === false) {
@@ -1121,6 +1129,7 @@
               <div>
                 <span class="lic-row-code">${escU(l.code)}</span>
                 <span class="lic-status ${escU(l.status)}">${stLabel}</span>
+                <span class="lic-status" style="margin-left:4px;background:${l.tier === "standard" ? "rgba(148,163,184,0.16);color:#E2E8F0;" : "rgba(56,189,248,0.16);color:#38BDF8;"}">${l.tier === "standard" ? "⭐ Estándar" : "💎 Premium"}</span>
               </div>
               <div class="lic-row-meta">${metaLine}</div>
             </div>
