@@ -89,10 +89,10 @@ function getFileUploaderBadge(title) {
   const SVG_PLUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
 
   const WORKER_BASE = "https://gato-uploader.josseanm.workers.dev";
-  const SRV_ORDER = ["vk", "pixeldrain", "voe", "streamtape", "mixdrop", "doodstream"];
-  const SRV_LABELS = { vk: "VK Video", pixeldrain: "Pixeldrain", voe: "VOE", streamtape: "Streamtape", mixdrop: "Mixdrop", doodstream: "Dood" };
-  const SRV_SHORT = { vk: "VK", pixeldrain: "P", voe: "V", streamtape: "S", mixdrop: "M", doodstream: "D" };
-  const SRV_COLORS = { vk: "#0077ff", pixeldrain: "#8b5cf6", voe: "#0284c7", streamtape: "#10b981", mixdrop: "#f59e0b", doodstream: "#ef4444" };
+  const SRV_ORDER = ["burstcloud", "vk", "pixeldrain", "voe", "streamtape", "mixdrop", "doodstream"];
+  const SRV_LABELS = { burstcloud: "BurstCloud", vk: "VK Video", pixeldrain: "Pixeldrain", voe: "VOE", streamtape: "Streamtape", mixdrop: "Mixdrop", doodstream: "Dood" };
+  const SRV_SHORT = { burstcloud: "BC", vk: "VK", pixeldrain: "P", voe: "V", streamtape: "S", mixdrop: "M", doodstream: "D" };
+  const SRV_COLORS = { burstcloud: "#06b6d4", vk: "#0077ff", pixeldrain: "#8b5cf6", voe: "#0284c7", streamtape: "#10b981", mixdrop: "#f59e0b", doodstream: "#ef4444" };
 
   let activeServersMap = {};
   let allFilesRaw = [];
@@ -261,9 +261,10 @@ function getFileUploaderBadge(title) {
     if (st) st.textContent = "Actualizando...";
 
     try {
-      const [r, vkRes] = await Promise.all([
+      const [r, vkRes, bcRes] = await Promise.all([
         fetch(WORKER_BASE + "/files", { headers: { "X-Panel-Pass": getPass() } }),
         fetch("vk_files.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
+        fetch("burstcloud_files.json?t=" + Date.now(), { cache: "no-store" }).catch(() => null),
       ]);
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Error al consultar servidores");
@@ -274,6 +275,17 @@ function getFileUploaderBadge(title) {
         try {
           const vkArr = await vkRes.json();
           if (Array.isArray(vkArr)) vkIncoming = vkArr;
+        } catch (_) {}
+      }
+      let bcIncoming = [];
+      if (bcRes && bcRes.ok) {
+        try {
+          const bcArr = await bcRes.json();
+          if (Array.isArray(bcArr)) {
+            bcIncoming = bcArr
+              .filter(x => x && (x.embed || x.url))
+              .map(x => ({ ...x, embed: x.embed || x.url, server: "burstcloud" }));
+          }
         } catch (_) {}
       }
 
@@ -298,6 +310,9 @@ function getFileUploaderBadge(title) {
       if (vkIncoming.length > 0) {
         byServer.set("vk", vkIncoming);
       }
+      if (bcIncoming.length > 0) {
+        byServer.set("burstcloud", bcIncoming);
+      }
 
       const merged = [];
       for (const list of byServer.values()) merged.push(...list);
@@ -320,10 +335,10 @@ function getFileUploaderBadge(title) {
 
   window.msRenderFiles = function() {
     const groups = groupFiles(allFilesRaw);
-    const activeSrvs = SRV_ORDER.filter(k => k === "vk" || activeServersMap[k]);
+    const activeSrvs = SRV_ORDER.filter(k => k === "burstcloud" || k === "vk" || activeServersMap[k]);
     const catSet = getCatalogEmbedSet();
     const q = (document.getElementById("msSearchInput")?.value || "").toLowerCase().trim();
-    const isIncomplete = (g) => activeSrvs.some(s => s !== "pixeldrain" && s !== "vk" && !g.servers[s]);
+    const isIncomplete = (g) => activeSrvs.some(s => s !== "pixeldrain" && s !== "vk" && s !== "burstcloud" && !g.servers[s]);
     const isPublished = (g) => Object.values(g.servers).some(f => catSet.has(f.embed));
 
     const counts = { all: groups.length, incomplete: groups.filter(isIncomplete).length, unpublished: groups.filter(g => !isPublished(g)).length };
@@ -395,7 +410,7 @@ function getFileUploaderBadge(title) {
           const pctTxt = qTask.pct > 0 ? ` (${qTask.pct}%)` : "";
           return `<button type="button" class="ms-srv-pill missing" disabled style="border-style:solid;border-color:#10b981;color:#10b981;opacity:0.95;">En cola${pctTxt}</button>`;
         }
-        if (s === "pixeldrain" || s === "vk") return "";
+        if (s === "pixeldrain" || s === "vk" || s === "burstcloud") return "";
         const nonPixelAvail = Object.values(g.servers).find(x => x.server !== "pixeldrain");
         if (!nonPixelAvail) return "";
         const bestSrc = (s === "mixdrop" && g.servers.streamtape) ? g.servers.streamtape : nonPixelAvail;
@@ -412,6 +427,7 @@ function getFileUploaderBadge(title) {
               ${pub ? '<span class="ms-tag ms-tag-ok">En Catálogo</span>' : '<span class="ms-tag ms-tag-new">Sin publicar</span>'}
               ${sizeTxt ? '<span>' + sizeTxt + '</span>' : ''}
               ${getFileUploaderBadge(g.displayTitle)}
+              ${g.servers.burstcloud && g.servers.burstcloud.account ? `<span class="ms-tag" style="background:rgba(6,182,212,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.32);">BC: ${g.servers.burstcloud.account}</span>` : ""}
               ${lowSize ? '<span class="ms-tag ms-tag-warn">Archivo pequeño</span>' : ''}
             </div>
           </div>
@@ -520,7 +536,8 @@ function getFileUploaderBadge(title) {
     const byKey = {};
     list.forEach(item => {
         const k = (item.server || "").toLowerCase();
-        if (k.includes("voe")) byKey.voe = item.embed || "";
+        if (k.includes("burstcloud")) byKey.burstcloud = item.embed || "";
+        else if (k.includes("voe")) byKey.voe = item.embed || "";
         else if (k.includes("pixeldrain")) byKey.pixeldrain = item.embed || "";
         else if (k.includes("vk")) byKey.vk = item.embed || "";
         else if (k.includes("mixdrop")) byKey.mixdrop = item.embed || "";
@@ -529,6 +546,7 @@ function getFileUploaderBadge(title) {
     });
 
     const fixedSlots = [
+        { name: "BurstCloud", url: byKey.burstcloud || "", quality: "1080p" },
         { name: "VOE", url: byKey.voe || "", quality: "1080p" },
         { name: "Pixeldrain", url: byKey.pixeldrain || "", quality: "1080p" },
         { name: "VK Video", url: byKey.vk || "", quality: "1080p" },

@@ -643,13 +643,14 @@ async function searchTmdb(customQuery) {
     const low = rawName.toLowerCase();
     const normalized = low.includes("voe") ? "VOE"
       : low.includes("mixdrop") ? "Mixdrop"
+      : (low.includes("burstcloud") || low.includes("vidcache")) ? "BurstCloud"
       : low.includes("pixeldrain") ? "Pixeldrain"
                 : low.includes("vk") ? "VK Video"
                 : low.includes("dood") ? "Doodstream"
                 : low.includes("streamtape") ? "Streamtape"
       : rawName;
 
-    const opts = ["VK Video", "VOE", "Streamtape", "Pixeldrain", "Mixdrop", "Doodstream"];
+    const opts = ["BurstCloud", "VK Video", "VOE", "Streamtape", "Pixeldrain", "Mixdrop", "Doodstream"];
     if (normalized && !opts.includes(normalized)) opts.push(normalized);
     const optionsHtml = opts.map(o =>
       `<option value="${escapeAttr(o)}"${o === normalized ? " selected" : ""}>${escapeAttr(o)}</option>`
@@ -683,6 +684,7 @@ function removeServerInputRow(btn) {
 
 function detectServerName(url) {
     const s = String(url || "").toLowerCase();
+    if (s.includes("burstcloud") || s.includes("vidcache")) return "BurstCloud";
     if (s.includes("pixeldrain")) return "Pixeldrain";
     if (s.includes("mixdrop")) return "Mixdrop";
     if (s.includes("dood")) return "Doodstream";
