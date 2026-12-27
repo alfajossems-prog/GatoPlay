@@ -202,52 +202,187 @@
     .dash-subtab.active .dash-subtab-badge { background: rgba(10, 11, 14, 0.35); color: #7DD3FC; }
 
     /* Generador de códigos Premium */
-    .lic-form-grid {
-      display: grid; grid-template-columns: 1fr 96px auto; gap: 8px; align-items: center;
+    /* === CENTRO DE CÓDIGOS Y LICENCIAS PRO === */
+    .lic-header-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 12px; margin-bottom: 14px;
     }
-    @media (max-width: 640px) {
-      .lic-form-grid { grid-template-columns: 1fr 86px; }
-      .lic-form-grid .lic-create-btn { grid-column: 1 / -1; width: 100%; justify-content: center; }
+    .lic-kpi-pills {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .lic-kpi-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: #141821; border: 1px solid #232730; color: #CBD5E1;
+    }
+    .lic-kpi-pill.is-stock { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.32); color: #34D399; }
+    .lic-kpi-pill.is-assigned { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.32); color: #FBBF24; }
+    .lic-kpi-pill.is-used { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.32); color: #38BDF8; }
+
+    .lic-stock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .lic-stock-card {
+      background: #10131A;
+      border: 1px solid #232730;
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 6px;
+      min-width: 0;
+    }
+    .lic-stock-card.lvl-ok { border-color: rgba(16,185,129,0.28); }
+    .lic-stock-card.lvl-low { border-color: rgba(245,158,11,0.38); background: rgba(245,158,11,0.05); }
+    .lic-stock-card.lvl-zero { border-color: rgba(239,68,68,0.42); background: rgba(239,68,68,0.06); }
+    .lic-stock-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12px; font-weight: 700; color: #E2E8F0;
+    }
+    .lic-stock-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .lvl-ok .lic-stock-dot { background: #10B981; }
+    .lvl-low .lic-stock-dot { background: #F59E0B; }
+    .lvl-zero .lic-stock-dot { background: #EF4444; }
+    .lic-stock-num-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+    }
+    .lic-stock-num { font-size: 22px; font-weight: 800; line-height: 1; color: #F8FAFC; }
+    .lvl-low .lic-stock-num { color: #FBBF24; }
+    .lvl-zero .lic-stock-num { color: #F87171; }
+    .lic-stock-sub { font-size: 11px; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lic-stock-quick {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px;
+    }
+    .lic-qbtn {
+      padding: 6px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+      background: #181D27; border: 1px solid #2A3140; color: #E2E8F0; cursor: pointer;
+      text-align: center;
+    }
+    .lic-qbtn.primary {
+      background: rgba(20,116,142,0.22); border-color: rgba(56,189,248,0.36); color: #38BDF8;
+    }
+
+    .lic-gen-box {
+      background: #0F1218;
+      border: 1px solid #232730;
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .lic-gen-title {
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+      color: #94A3B8; margin-bottom: 10px;
+    }
+    .lic-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      width: 100%;
+    }
+    .lic-field {
+      display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    }
+    .lic-field.span-2 { grid-column: 1 / -1; }
+    .lic-field label {
+      font-size: 11px; font-weight: 700; color: #94A3B8; letter-spacing: .02em;
     }
     .lic-input {
-      height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 13.5px; outline: none; width: 100%;
+      width: 100%; min-width: 0; box-sizing: border-box;
+      background: #161A22; border: 1px solid #262C38; color: #F8FAFC;
+      border-radius: 10px; padding: 10px 11px; font-size: 13px; outline: none;
+      height: 41px;
     }
     .lic-input:focus { border-color: #38BDF8; }
+    .lic-create-btn {
+      width: 100%; height: 43px; border-radius: 11px; font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      grid-column: 1 / -1; margin-top: 2px;
+    }
+    @media (min-width: 760px) {
+      .lic-form-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 0.7fr); }
+      .lic-field.span-2 { grid-column: span 2; }
+      .lic-create-btn { grid-column: span 2; align-self: end; margin-top: 0; height: 41px; }
+    }
+
     .lic-created-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 12px 14px; border-radius: 12px;
-      background: rgba(14, 90, 111, 0.22); border: 1px solid rgba(56, 189, 248, 0.45);
+      display: flex; flex-direction: column; gap: 10px;
+      background: rgba(20, 116, 142, 0.14); border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 13px; padding: 12px 13px; margin-bottom: 14px;
+    }
+    .lic-created-banner.hidden { display: none; }
+    .lic-created-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     }
     .lic-created-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 17px; font-weight: 800; letter-spacing: .08em; color: #7DD3FC;
+      font-size: 17px; font-weight: 800; letter-spacing: 0.08em; color: #38BDF8;
     }
-    .lic-list { display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; }
+    .lic-created-batch {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px; line-height: 1.6; color: #E2E8F0;
+      background: rgba(10,11,14,0.6); border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 9px; padding: 8px 10px; max-height: 130px; overflow-y: auto;
+      white-space: pre-wrap; word-break: break-all;
+    }
+    .lic-created-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .lic-filters-bar {
+      display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px;
+    }
+    .lic-search-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) 136px; gap: 8px;
+    }
+    @media (max-width: 460px) {
+      .lic-search-row { grid-template-columns: 1fr; }
+    }
+    .lic-filter-pills {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .lic-filter-pills .pill {
+      padding: 6px 11px; font-size: 12px;
+    }
+
+    .lic-list {
+      display: flex; flex-direction: column; gap: 9px;
+      max-height: 460px; overflow-y: auto; padding-right: 2px;
+    }
     .lic-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 11px 12px; border-radius: 11px; background: var(--bg); border: 1px solid var(--border);
+      background: #10131A; border: 1px solid #232730; border-radius: 13px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
     }
+    .lic-row-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .lic-row-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
     .lic-row-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13.5px; font-weight: 700; color: #38BDF8; letter-spacing: .05em;
+      font-size: 14.5px; font-weight: 800; color: #38BDF8; letter-spacing: 0.05em;
     }
-    .lic-row-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .lic-row-meta { font-size: 12px; color: #94A3B8; line-height: 1.45; word-break: break-word; }
+    .lic-row-meta b { color: #E2E8F0; }
     .lic-status {
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 2px 7px;
-      border-radius: 999px; margin-left: 6px;
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
     }
     .lic-status.active { background: rgba(16, 185, 129, 0.16); color: #34D399; }
+    .lic-status.assigned { background: rgba(245, 158, 11, 0.16); color: #FBBF24; }
     .lic-status.used { background: rgba(56, 189, 248, 0.16); color: #7DD3FC; }
     .lic-status.revoked { background: rgba(239, 68, 68, 0.16); color: #FCA5A5; }
-    .lic-row-btns { display: flex; gap: 6px; align-items: center; }
+    .lic-status.tier-std { background: rgba(148,163,184,0.16); color: #E2E8F0; }
+    .lic-status.tier-prem { background: rgba(20,116,142,0.28); color: #38BDF8; }
+    .lic-row-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .lic-mini-btn {
-      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      background: #181D27; border: 1px solid #2A3140; color: #E2E8F0; cursor: pointer;
     }
-    .lic-mini-btn.danger { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #FCA5A5; }
-
-    /* Modal contraseña del panel */
+    .lic-mini-btn.accent {
+      background: rgba(20,116,142,0.2); border-color: rgba(56,189,248,0.34); color: #38BDF8;
+    }
+    .lic-mini-btn.danger {
+      background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: #FCA5A5;
+    }
     .lic-modal-backdrop {
       position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 18px;
@@ -576,47 +711,115 @@
 <!-- GATO_PANE_STATS_END --></div>
     <!-- GATO_USERS_PANEL_HTML_START -->
     <div id="dashPaneAccounts" class="hidden">
-      <!-- 1. GENERADOR DE CÓDIGOS PREMIUM (ARRIBA) -->
+      <!-- 1. CENTRO DE CÓDIGOS Y STOCK SINCRONIZADO -->
       <section class="card">
-        <div class="users-toolbar">
+        <div class="lic-header-bar">
           <div>
-            <div class="card-title">Generador de Códigos Premium</div>
-            <div class="muted">Requiere confirmar la contraseña del panel para crear cada clave nueva</div>
+            <div class="card-title">Centro de Códigos y Licencias</div>
+            <div class="muted">Stock sincronizado en vivo con GatoPlaySeller_bot y alertas de canje en Telegram</div>
           </div>
-          <div class="pills" id="licFilterPills">
-            <button type="button" class="pill active" onclick="setLicFilter('active', this)">Activas</button>
-            <button type="button" class="pill" onclick="setLicFilter('used', this)">Usadas</button>
-            <button type="button" class="pill" onclick="setLicFilter('all', this)">Todas</button>
+          <div class="lic-kpi-pills">
+            <span id="licKpiAvail" class="lic-kpi-pill is-stock">En stock: 0</span>
+            <span id="licKpiAssigned" class="lic-kpi-pill is-assigned">Entregadas: 0</span>
+            <span id="licKpiUsed" class="lic-kpi-pill is-used">Canjeadas: 0</span>
+            <button type="button" class="btn btn-primary" style="padding:5px 11px;font-size:12px;" onclick="loadLicensesPanel()">↻ Sincronizar</button>
           </div>
         </div>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="pill" onclick="applyLicPreset('BOT_PROMO', 30, 'standard')">🎁 Promo Bot (30d)</button>
-          <button type="button" class="pill" onclick="applyLicPreset('VENTA_STD_1M', 30, 'standard')">⭐ Estándar 1M ($29)</button>
-          <button type="button" class="pill" onclick="applyLicPreset('VENTA_STD_3M', 90, 'standard')">⭐ Estándar 3M ($69)</button>
-          <button type="button" class="pill" onclick="applyLicPreset('VENTA_1M', 30, 'premium')">💎 Premium 1M ($59)</button>
-          <button type="button" class="pill" onclick="applyLicPreset('VENTA_3M', 90, 'premium')">💎 Premium 3M ($139)</button>
-        </div>
-        <div class="lic-form-grid" style="grid-template-columns:minmax(160px,1fr) 132px 86px auto;">
-          <input id="licGenNote" type="text" class="lic-input" placeholder="Nombre o nota del cliente (opcional)" />
-          <select id="licGenTier" class="lic-input" title="Plan del código">
-            <option value="standard">⭐ Estándar (1 disp.)</option>
-            <option value="premium" selected>💎 Premium (3 disp.)</option>
-          </select>
-          <input id="licGenDays" type="number" class="lic-input" value="30" min="1" max="3650" title="Días de membresía" />
-          <button type="button" class="btn btn-primary lic-create-btn" style="height:42px;padding:0 16px;border-radius:10px;" onclick="openCreateLicenseModal()">+ Generar código</button>
+        <!-- TABLERO SEMÁFORO DE STOCK POR PLAN -->
+        <div id="licStockGrid" class="lic-stock-grid">
+          <div class="muted">Calculando inventario...</div>
         </div>
 
+        <!-- GENERADOR RÁPIDO Y POR LOTES (100% RESPONSIVE) -->
+        <div class="lic-gen-box">
+          <div class="lic-gen-title">Generador rápido y por lotes</div>
+          <div class="lic-form-grid">
+            <div class="lic-field span-2">
+              <label for="licGenPreset">Destino / Catálogo</label>
+              <select id="licGenPreset" class="lic-input" onchange="onLicPresetSelect(this.value)">
+                <option value="VENTA_STD_1M">⭐ Stock Bot · Estándar 1 Mes (30d)</option>
+                <option value="VENTA_STD_3M">⭐ Stock Bot · Estándar 3 Meses (90d)</option>
+                <option value="VENTA_1M" selected>💎 Stock Bot · Premium 1 Mes (30d)</option>
+                <option value="VENTA_3M">💎 Stock Bot · Premium 3 Meses (90d)</option>
+                <option value="BOT_PROMO">🎁 Stock Bot · Promo 30 días</option>
+                <option value="CUSTOM">✏️ Venta directa / Regalo (Personalizado)</option>
+              </select>
+            </div>
+
+            <div class="lic-field">
+              <label for="licGenTier">Plan</label>
+              <select id="licGenTier" class="lic-input">
+                <option value="standard">⭐ Estándar (1 disp.)</option>
+                <option value="premium" selected>💎 Premium (3 disp.)</option>
+              </select>
+            </div>
+
+            <div class="lic-field">
+              <label for="licGenDays">Días</label>
+              <input id="licGenDays" type="number" class="lic-input" value="30" min="1" max="3650" />
+            </div>
+
+            <div class="lic-field">
+              <label for="licGenCount">Cantidad (Lote)</label>
+              <select id="licGenCount" class="lic-input">
+                <option value="1" selected>1 código</option>
+                <option value="3">Lote x3</option>
+                <option value="5">Lote x5</option>
+                <option value="10">Lote x10</option>
+                <option value="20">Lote x20</option>
+              </select>
+            </div>
+
+            <div class="lic-field">
+              <label for="licGenNote">Etiqueta o cliente</label>
+              <input id="licGenNote" type="text" class="lic-input" value="VENTA_1M" placeholder="Ej. VENTA_1M o nombre cliente" />
+            </div>
+
+            <button type="button" class="btn btn-primary lic-create-btn" onclick="openCreateLicenseModal()">+ Generar código(s)</button>
+          </div>
+        </div>
+
+        <!-- RESULTADO DE CÓDIGO / LOTE RECIÉN CREADO -->
         <div id="licCreatedBox" class="lic-created-banner hidden">
-          <div>
-            <div style="font-size:11px;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;">Nuevo código listo</div>
-            <div id="licCreatedCodeText" class="lic-created-code">GP-XXXX-XXXX</div>
+          <div class="lic-created-head">
+            <div>
+              <div id="licCreatedTitle" style="font-size:11px;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;">Código listo</div>
+              <div id="licCreatedCodeText" class="lic-created-code">GP-XXXX-XXXX</div>
+            </div>
+            <div class="lic-created-actions">
+              <button type="button" class="btn btn-primary" style="padding:7px 12px;font-size:12.5px;" onclick="copyLastCreatedCodes()">Copiar</button>
+              <button type="button" class="lic-mini-btn accent" onclick="copyLastCreatedClientMsg()">Msg cliente</button>
+            </div>
           </div>
-          <button type="button" class="btn btn-primary" onclick="copyTextCode(document.getElementById('licCreatedCodeText').textContent)">Copiar código</button>
+          <div id="licCreatedBatchList" class="lic-created-batch hidden"></div>
+        </div>
+
+        <!-- BUSCADOR Y FILTROS COMBINADOS -->
+        <div class="lic-filters-bar">
+          <div class="lic-search-row">
+            <input id="licSearchInput" type="search" class="lic-input" placeholder="Buscar código GP-..., correo, cliente o etiqueta..." oninput="onLicSearchInput(this.value)" />
+            <select id="licTagFilter" class="lic-input" onchange="onLicTagFilterChange(this.value)">
+              <option value="all">Todos los planes</option>
+              <option value="BOT_PROMO">🎁 Promo Bot</option>
+              <option value="VENTA_STD_1M">⭐ Estándar 1M</option>
+              <option value="VENTA_STD_3M">⭐ Estándar 3M</option>
+              <option value="VENTA_1M">💎 Premium 1M</option>
+              <option value="VENTA_3M">💎 Premium 3M</option>
+              <option value="CUSTOM">✏️ Personalizados</option>
+            </select>
+          </div>
+          <div class="lic-filter-pills" id="licFilterPills">
+            <button type="button" class="pill active" data-mode="stock" onclick="setLicFilter('stock', this)">En Stock</button>
+            <button type="button" class="pill" data-mode="assigned" onclick="setLicFilter('assigned', this)">Entregadas</button>
+            <button type="button" class="pill" data-mode="used" onclick="setLicFilter('used', this)">Canjeadas</button>
+            <button type="button" class="pill" data-mode="revoked" onclick="setLicFilter('revoked', this)">Revocadas</button>
+            <button type="button" class="pill" data-mode="all" onclick="setLicFilter('all', this)">Todas</button>
+          </div>
         </div>
 
         <div id="licListContainer" class="lic-list">
-          <div class="muted">Cargando claves Premium...</div>
+          <div class="muted">Cargando inventario de códigos...</div>
         </div>
       </section>
 
@@ -973,15 +1176,7 @@
     let __usersData = [];
     let __usersFilter = "all";
     let __licensesData = [];
-    function applyLicPreset(tag, days, tier) {
-      const n = document.getElementById("licGenNote");
-      const dy = document.getElementById("licGenDays");
-      const tr = document.getElementById("licGenTier");
-      if (n) n.value = tag;
-      if (dy) dy.value = String(days);
-      if (tr && tier) tr.value = tier;
-    }
-    let __licFilter = "active";
+let __licFilter = "active";
 
     function escU(str) {
       return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1012,23 +1207,96 @@
       await Promise.all([loadLicensesPanel(), loadUsersPanel()]);
     }
 
+    const LIC_PRESETS = {
+      BOT_PROMO:    { note: "BOT_PROMO",    days: 30, tier: "standard", label: "Promo Bot 30d",  icon: "🎁" },
+      VENTA_STD_1M: { note: "VENTA_STD_1M", days: 30, tier: "standard", label: "Estándar 1M",    icon: "⭐" },
+      VENTA_STD_3M: { note: "VENTA_STD_3M", days: 90, tier: "standard", label: "Estándar 3M",    icon: "⭐" },
+      VENTA_1M:     { note: "VENTA_1M",     days: 30, tier: "premium",  label: "Premium 1M",     icon: "💎" },
+      VENTA_3M:     { note: "VENTA_3M",     days: 90, tier: "premium",  label: "Premium 3M",     icon: "💎" },
+    };
+    let __licSearchQuery = "";
+    let __licTagFilter = "all";
+    let __licStockSummary = null;
+    let __licLastCreated = [];
+    __licFilter = "stock";
+
     function copyTextCode(code) {
       const text = String(code || "").trim();
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast("Código copiado: " + text)).catch(() => showToast(text));
+        navigator.clipboard.writeText(text).then(() => showToast("Copiado al portapapeles")).catch(() => showToast(text));
       } else {
         showToast("Código: " + text);
       }
     }
 
+    function buildClientLicenseMessage(lic) {
+      const tierTxt = lic.tier === "standard" ? "Estándar" : "Premium";
+      const daysTxt = lic.days || 30;
+      return `🎬 *GatoPlay ${tierTxt} (${daysTxt} días)*\n\nTu código de activación es:\n*${lic.code}*\n\nCómo activarlo:\n1. Abre la app *GatoPlay*\n2. Ve a *Ajustes → Mi cuenta*\n3. Pega tu código en *Canjear código Premium* y toca *Activar*.`;
+    }
+
+    function copyClientMessageForCode(code) {
+      const lic = __licensesData.find((x) => x.code === code) || { code, tier: "premium", days: 30 };
+      copyTextCode(buildClientLicenseMessage(lic));
+    }
+
+    function copyLastCreatedCodes() {
+      if (!__licLastCreated.length) return;
+      copyTextCode(__licLastCreated.map((x) => x.code).join("\n"));
+    }
+
+    function copyLastCreatedClientMsg() {
+      if (!__licLastCreated.length) return;
+      copyTextCode(buildClientLicenseMessage(__licLastCreated[0]));
+    }
+
+    function onLicPresetSelect(val) {
+      const noteEl = document.getElementById("licGenNote");
+      const tierEl = document.getElementById("licGenTier");
+      const daysEl = document.getElementById("licGenDays");
+      const p = LIC_PRESETS[val];
+      if (p) {
+        if (noteEl) noteEl.value = p.note;
+        if (tierEl) tierEl.value = p.tier;
+        if (daysEl) daysEl.value = String(p.days);
+      } else {
+        if (noteEl && LIC_PRESETS[noteEl.value.trim().toUpperCase()]) noteEl.value = "";
+      }
+    }
+
+    function applyLicPreset(note, days, tier) {
+      const presetEl = document.getElementById("licGenPreset");
+      const noteEl = document.getElementById("licGenNote");
+      const daysEl = document.getElementById("licGenDays");
+      const tierEl = document.getElementById("licGenTier");
+      const key = String(note || "").trim().toUpperCase();
+      if (presetEl) presetEl.value = LIC_PRESETS[key] ? key : "CUSTOM";
+      if (noteEl) noteEl.value = note || "";
+      if (daysEl) daysEl.value = String(days || 30);
+      if (tierEl) tierEl.value = tier || "premium";
+    }
+
+    function quickRestockTag(tagKey, qty) {
+      const p = LIC_PRESETS[tagKey];
+      if (!p) return;
+      applyLicPreset(p.note, p.days, p.tier);
+      const countEl = document.getElementById("licGenCount");
+      if (countEl) countEl.value = String(qty || 1);
+      openCreateLicenseModal();
+    }
+
     function openCreateLicenseModal() {
       const days = Math.max(1, parseInt(document.getElementById("licGenDays")?.value, 10) || 30);
+      const count = Math.max(1, Math.min(25, parseInt(document.getElementById("licGenCount")?.value, 10) || 1));
+      const tier = document.getElementById("licGenTier")?.value === "standard" ? "Estándar" : "Premium";
       const note = (document.getElementById("licGenNote")?.value || "").trim();
       const summary = document.getElementById("licPassSummary");
       const err = document.getElementById("licPassErr");
       const input = document.getElementById("licPassInput");
-      if (summary) summary.textContent = `Código por ${days} ${days === 1 ? "día" : "días"}${note ? " · " + note : ""}`;
+      if (summary) {
+        summary.textContent = `${count > 1 ? "Lote de " + count + " códigos" : "1 código"} · ${tier} · ${days} ${days === 1 ? "día" : "días"}${note ? " · " + note : ""}`;
+      }
       if (err) { err.textContent = ""; err.classList.add("hidden"); }
       if (input) input.value = "";
       document.getElementById("licPassModal")?.classList.remove("hidden");
@@ -1044,6 +1312,8 @@
     async function confirmCreateLicense() {
       const pass = (document.getElementById("licPassInput")?.value || "").trim();
       const days = Math.max(1, parseInt(document.getElementById("licGenDays")?.value, 10) || 30);
+      const count = Math.max(1, Math.min(25, parseInt(document.getElementById("licGenCount")?.value, 10) || 1));
+      const tier = document.getElementById("licGenTier")?.value || "premium";
       const note = (document.getElementById("licGenNote")?.value || "").trim();
       const err = document.getElementById("licPassErr");
       const btn = document.getElementById("licPassSubmitBtn");
@@ -1051,28 +1321,43 @@
         if (err) { err.textContent = "Ingresa la contraseña del panel."; err.classList.remove("hidden"); }
         return;
       }
-      if (btn) { btn.disabled = true; btn.textContent = "Creando..."; }
+      if (btn) { btn.disabled = true; btn.textContent = count > 1 ? `Creando x${count}...` : "Creando..."; }
       if (err) err.classList.add("hidden");
       try {
         const r = await fetch(WORKER + "/admin/licenses/create", {
           method: "POST",
           headers: { "X-Admin-Pass": adminPass, "Content-Type": "application/json" },
-          body: JSON.stringify({ note, days, tier: (document.getElementById("licGenTier")?.value || "premium"), panel_pass: pass }),
+          body: JSON.stringify({ note, days, tier, count, panel_pass: pass }),
         });
         const data = await r.json().catch(() => ({}));
         if (!r.ok || data.ok === false) {
           throw new Error(data.error || "No se pudo crear el código");
         }
         closeCreateLicenseModal();
-        const noteEl = document.getElementById("licGenNote");
-        if (noteEl) noteEl.value = "";
-        const code = data.license?.code || "";
-        if (code) {
+        const createdList = Array.isArray(data.licenses) && data.licenses.length
+          ? data.licenses
+          : (data.license ? [data.license] : []);
+        __licLastCreated = createdList;
+        if (createdList.length) {
+          const titleEl = document.getElementById("licCreatedTitle");
           const codeTxt = document.getElementById("licCreatedCodeText");
-          if (codeTxt) codeTxt.textContent = code;
+          const batchEl = document.getElementById("licCreatedBatchList");
+          if (createdList.length === 1) {
+            if (titleEl) titleEl.textContent = "Nuevo código listo";
+            if (codeTxt) codeTxt.textContent = createdList[0].code;
+            if (batchEl) batchEl.classList.add("hidden");
+          } else {
+            if (titleEl) titleEl.textContent = `Lote creado (${createdList.length} códigos sincronizados)`;
+            if (codeTxt) codeTxt.textContent = `${createdList[0].code}  (+${createdList.length - 1} más)`;
+            if (batchEl) {
+              batchEl.textContent = createdList.map((x) => x.code).join("\n");
+              batchEl.classList.remove("hidden");
+            }
+          }
           document.getElementById("licCreatedBox")?.classList.remove("hidden");
-          showToast("Código creado: " + code);
+          showToast(data.message || `Creado(s): ${createdList.length}`);
         }
+        if (data.stock) __licStockSummary = data.stock;
         await loadLicensesPanel();
       } catch (e) {
         if (err) { err.textContent = e.message; err.classList.remove("hidden"); }
@@ -1088,12 +1373,100 @@
       renderLicensesPanel();
     }
 
+    function onLicSearchInput(v) {
+      __licSearchQuery = String(v || "").trim().toLowerCase();
+      renderLicensesPanel();
+    }
+
+    function onLicTagFilterChange(v) {
+      __licTagFilter = String(v || "all");
+      renderLicensesPanel();
+    }
+
+    function _licEffectiveState(l) {
+      if (l.status === "used") return "used";
+      if (l.status === "revoked") return "revoked";
+      const assigned = Boolean(l.is_assigned || l.assigned_at || l.bound_email || l.bound_device_id || l.bound_tg_id);
+      return assigned ? "assigned" : "stock";
+    }
+
+    function _computeClientStockFallback(arr) {
+      const byTag = {};
+      Object.keys(LIC_PRESETS).forEach((k) => { byTag[k] = { available: 0, assigned: 0, used: 0 }; });
+      const totals = { available: 0, assigned: 0, used: 0, revoked: 0, all: arr.length };
+      arr.forEach((l) => {
+        const eff = _licEffectiveState(l);
+        if (eff === "stock") totals.available++;
+        else if (eff === "assigned") totals.assigned++;
+        else if (eff === "used") totals.used++;
+        else if (eff === "revoked") totals.revoked++;
+        const up = String(l.note || "").trim().toUpperCase();
+        const tag = Object.keys(LIC_PRESETS).find((k) => up.startsWith(k));
+        if (tag) {
+          if (eff === "stock") byTag[tag].available++;
+          else if (eff === "assigned") byTag[tag].assigned++;
+          else if (eff === "used") byTag[tag].used++;
+        }
+      });
+      return { by_tag: byTag, totals };
+    }
+
+    function renderLicStockDashboard() {
+      const grid = document.getElementById("licStockGrid");
+      const st = __licStockSummary || _computeClientStockFallback(__licensesData);
+      const t = st.totals || { available: 0, assigned: 0, used: 0, revoked: 0, all: __licensesData.length };
+      const kAv = document.getElementById("licKpiAvail");
+      const kAs = document.getElementById("licKpiAssigned");
+      const kUs = document.getElementById("licKpiUsed");
+      if (kAv) kAv.textContent = "En stock: " + t.available;
+      if (kAs) kAs.textContent = "Entregadas: " + t.assigned;
+      if (kUs) kUs.textContent = "Canjeadas: " + t.used;
+
+      const pills = document.querySelectorAll("#licFilterPills .pill");
+      const pillLabels = {
+        stock: `En Stock (${t.available})`,
+        assigned: `Entregadas (${t.assigned})`,
+        used: `Canjeadas (${t.used})`,
+        revoked: `Revocadas (${t.revoked})`,
+        all: `Todas (${t.all})`,
+      };
+      pills.forEach((p) => {
+        const m = p.getAttribute("data-mode");
+        if (m && pillLabels[m]) p.textContent = pillLabels[m];
+      });
+
+      if (!grid) return;
+      grid.innerHTML = Object.entries(LIC_PRESETS).map(([key, meta]) => {
+        const row = (st.by_tag && st.by_tag[key]) || { available: 0, assigned: 0, used: 0 };
+        const lvl = row.available === 0 ? "lvl-zero" : (row.available < 3 ? "lvl-low" : "lvl-ok");
+        const statusTxt = row.available === 0 ? "Agotado" : (row.available < 3 ? "Stock bajo" : "Óptimo");
+        return `
+          <div class="lic-stock-card ${lvl}">
+            <div class="lic-stock-top">
+              <span>${meta.icon} ${meta.label}</span>
+              <span class="lic-stock-dot" title="${statusTxt}"></span>
+            </div>
+            <div class="lic-stock-num-row">
+              <span class="lic-stock-num">${row.available}</span>
+              <span class="lic-stock-sub">${row.assigned} entreg. · ${row.used} usad.</span>
+            </div>
+            <div class="lic-stock-quick">
+              <button type="button" class="lic-qbtn" onclick="quickRestockTag('${key}', 1)">+1</button>
+              <button type="button" class="lic-qbtn primary" onclick="quickRestockTag('${key}', 5)">+5</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     async function loadLicensesPanel() {
       const box = document.getElementById("licListContainer");
       if (!box) return;
       try {
         const res = await api("/admin/licenses");
         __licensesData = Array.isArray(res.licenses) ? res.licenses : [];
+        __licStockSummary = res.stock || null;
+        renderLicStockDashboard();
         renderLicensesPanel();
       } catch (e) {
         if (e.message !== "UNAUTHORIZED") {
@@ -1102,41 +1475,74 @@
       }
     }
 
+    function _fmtLicDate(val) {
+      if (!val) return "";
+      const d = typeof val === "number" ? new Date(val) : new Date(String(val));
+      if (isNaN(d.getTime())) return String(val).slice(0, 10);
+      return d.toLocaleString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
     function renderLicensesPanel() {
       const box = document.getElementById("licListContainer");
       if (!box) return;
+      renderLicStockDashboard();
       const list = __licensesData.filter((l) => {
-        if (__licFilter === "active") return l.status === "active";
-        if (__licFilter === "used") return l.status === "used";
+        const eff = _licEffectiveState(l);
+        if (__licFilter !== "all" && eff !== __licFilter) return false;
+        if (__licTagFilter !== "all") {
+          const up = String(l.note || "").trim().toUpperCase();
+          const matchedTag = Object.keys(LIC_PRESETS).find((k) => up.startsWith(k)) || "CUSTOM";
+          if (matchedTag !== __licTagFilter) return false;
+        }
+        if (__licSearchQuery) {
+          const hay = [l.code, l.note, l.email, l.user_name, l.bound_email, l.created_by].join(" ").toLowerCase();
+          if (!hay.includes(__licSearchQuery)) return false;
+        }
         return true;
       });
       if (!list.length) {
-        box.innerHTML = '<div class="muted">No hay códigos en esta categoría.</div>';
+        box.innerHTML = '<div class="muted" style="padding:14px;text-align:center;">No hay códigos que coincidan con este filtro.</div>';
         return;
       }
       box.innerHTML = list.map((l) => {
-        const stLabel = l.status === "active" ? "Activa" : l.status === "used" ? "Usada" : "Desactivada";
-        const isPromo = Boolean(l.is_promo) || String(l.note || "").trim().toUpperCase().startsWith("BOT_PROMO");
-        const exp = (l.expires_at || "").slice(0, 10) || "—";
-        const who = l.email ? ` · Usado por ${escU(l.email)}` : "";
-        const metaLine = (isPromo && l.status !== "used")
-          ? `${escU(l.note || "BOT_PROMO")} · ${l.days || 30} días al activar · Sin caducidad · Solo cuentas nuevas (no acumulable)`
-          : `${escU(l.note || "Sin nota")} · ${l.days || 30} días · Vence ${escU(exp)}${who}`;
+        const eff = _licEffectiveState(l);
+        const stClass = eff === "stock" ? "active" : eff;
+        const stLabel = eff === "stock" ? "En Stock" : eff === "assigned" ? "Entregada" : eff === "used" ? "Canjeada" : "Revocada";
+        const tierCls = l.tier === "standard" ? "tier-std" : "tier-prem";
+        const tierLabel = l.tier === "standard" ? "⭐ Estándar" : "💎 Premium";
+        const createdTxt = l.created_at ? _fmtLicDate(l.created_at) : "";
+        let detailLine = `<b>${escU(l.note || "Manual")}</b> · ${l.days || 30} días`;
+        if (eff === "stock") {
+          detailLine += ` · Disponible para bot/venta${createdTxt ? " · Creada " + escU(createdTxt) : ""}`;
+        } else if (eff === "assigned") {
+          const toWho = l.bound_email || (l.bound_tg_id ? "Telegram #" + l.bound_tg_id : "comprador");
+          detailLine += ` · Entregada a <b>${escU(toWho)}</b> (pendiente de canje)`;
+        } else if (eff === "used") {
+          const who = l.email ? `<b>${escU(l.email)}</b>` : "usuario";
+          const when = l.used_at ? ` · ${escU(_fmtLicDate(l.used_at))}` : "";
+          const exp = l.expires_at ? ` · Vence ${escU(String(l.expires_at).slice(0, 10))}` : "";
+          detailLine += ` · Canjeada por ${who}${when}${exp}`;
+        } else {
+          detailLine += createdTxt ? ` · Creada ${escU(createdTxt)}` : "";
+        }
         const jsCode = JSON.stringify(l.code);
         return `
           <div class="lic-row">
-            <div style="min-width:0;">
-              <div>
-                <span class="lic-row-code">${escU(l.code)}</span>
-                <span class="lic-status ${escU(l.status)}">${stLabel}</span>
-                <span class="lic-status" style="margin-left:4px;background:${l.tier === "standard" ? "rgba(148,163,184,0.16);color:#E2E8F0;" : "rgba(56,189,248,0.16);color:#38BDF8;"}">${l.tier === "standard" ? "⭐ Estándar" : "💎 Premium"}</span>
+            <div class="lic-row-head">
+              <span class="lic-row-code">${escU(l.code)}</span>
+              <div class="lic-row-badges">
+                <span class="lic-status ${stClass}">${stLabel}</span>
+                <span class="lic-status ${tierCls}">${tierLabel}</span>
               </div>
-              <div class="lic-row-meta">${metaLine}</div>
             </div>
+            <div class="lic-row-meta">${detailLine}</div>
             <div class="lic-row-btns">
               <button type="button" class="lic-mini-btn" onclick='copyTextCode(${jsCode})'>Copiar</button>
+              ${eff !== "used" && eff !== "revoked"
+                ? `<button type="button" class="lic-mini-btn accent" onclick='copyClientMessageForCode(${jsCode})'>Msg cliente</button>`
+                : ""}
               ${l.status !== "used"
-                ? `<button type="button" class="lic-mini-btn ${l.status === "active" ? "danger" : ""}" onclick='toggleLicenseAdmin(${jsCode})'>${l.status === "active" ? "Desactivar" : "Reactivar"}</button>`
+                ? `<button type="button" class="lic-mini-btn ${l.status === "active" ? "danger" : ""}" onclick='toggleLicenseAdmin(${jsCode})'>${l.status === "active" ? "Revocar" : "Reactivar"}</button>`
                 : ""}
             </div>
           </div>
