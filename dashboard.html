@@ -691,7 +691,11 @@
           <div class="card-title">Monitor de Salud de Enlaces</div>
           <div class="muted">Escanea tu catálogo en vivo y detecta enlaces caídos (404 / timeout)</div>
         </div>
-        <button id="btnScanLinks" class="btn btn-primary btn-sm">Escanear Catálogo</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button id="btnScanLinks" class="btn btn-primary btn-sm">Escanear Catálogo</button>
+              <button id="btnRecoverVoe" class="btn btn-ghost btn-sm" data-limit="50">Clonar VOE (50)</button>
+              <button id="btnBackupBurst" class="btn btn-ghost btn-sm" data-limit="10">Respaldar BurstCloud (10)</button>
+            </div>
       </div>
       <div id="scanStatus" class="muted">Pulsa "Escanear Catálogo" para verificar Pixeldrain, VOE, Streamtape y Mixdrop.</div>
       <div class="table-wrap hidden" id="scanTableWrap">
@@ -1085,7 +1089,30 @@
       } catch (e) { showToast("Error: " + e.message); }
     };
 
-    $("btnScanLinks").onclick = async () => {
+    async function triggerVpsTask(btnId, action, label) {
+  const btn = $(btnId);
+  const limit = Number(btn?.dataset?.limit || 20);
+  if (!confirm(`¿Enviar orden al VPS: ${label} (lote de ${limit})?`)) return;
+  btn.disabled = true;
+  $("scanStatus").textContent = `Enviando orden "${label}" al VPS...`;
+  try {
+    const res = await api("/admin/vps-task", {
+      method: "POST",
+      body: JSON.stringify({ action, limit })
+    });
+    $("scanStatus").textContent = res.ok
+      ? `✅ Orden encolada (${label}). El VPS la tomará en menos de 1 min y avisará por Telegram.`
+      : `❌ Error: ${res.error || "No se pudo enviar"}`;
+  } catch (e) {
+    $("scanStatus").textContent = "❌ Error de conexión: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+if ($("btnRecoverVoe")) $("btnRecoverVoe").onclick = () => triggerVpsTask("btnRecoverVoe", "recover_voe", "Clonar VOE");
+if ($("btnBackupBurst")) $("btnBackupBurst").onclick = () => triggerVpsTask("btnBackupBurst", "backup_burstcloud", "Respaldar BurstCloud");
+
+$("btnScanLinks").onclick = async () => {
       const btn = $("btnScanLinks");
       btn.disabled = true;
       $("scanStatus").textContent = "Descargando catálogo y verificando enlaces...";
