@@ -1488,15 +1488,24 @@ let __licFilter = "active";
       renderLicStockDashboard();
       const list = __licensesData.filter((l) => {
         const eff = _licEffectiveState(l);
+        if (__licSearchQuery) {
+          const hay = [
+            l.code,
+            l.note,
+            l.email,
+            l.user_name,
+            l.bound_email,
+            l.bound_tg_id,
+            l.sale_plan,
+            l.created_by,
+          ].join(" ").toLowerCase();
+          return hay.includes(__licSearchQuery);
+        }
         if (__licFilter !== "all" && eff !== __licFilter) return false;
         if (__licTagFilter !== "all") {
           const up = String(l.note || "").trim().toUpperCase();
           const matchedTag = Object.keys(LIC_PRESETS).find((k) => up.startsWith(k)) || "CUSTOM";
           if (matchedTag !== __licTagFilter) return false;
-        }
-        if (__licSearchQuery) {
-          const hay = [l.code, l.note, l.email, l.user_name, l.bound_email, l.created_by].join(" ").toLowerCase();
-          if (!hay.includes(__licSearchQuery)) return false;
         }
         return true;
       });
