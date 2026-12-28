@@ -758,3 +758,206 @@ body.gato-light .cms-tile-left b { color: #0F172A; }
   color: #CBD5E1;
 }
 /* === END GATO CMS KEEP-ALIVE CATALOG FILTERS & DOTS === */
+
+/* === GATO CMS DYNAMIC AD CAMPAIGNS === */
+.ad-badge-info {
+  font-size: 11px;
+  color: #38BDF8;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ad-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #E2E8F0;
+  margin-bottom: 10px;
+}
+.ad-check-row-spaced {
+  margin-top: 10px;
+  margin-bottom: 6px;
+}
+.ad-helper-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: #94A3B8;
+  line-height: 1.4;
+}
+.ad-field-label {
+  display: block;
+  font-size: 11.5px;
+  color: #94A3B8;
+  margin-bottom: 4px;
+}
+.ad-field-group {
+  margin-bottom: 10px;
+}
+.ad-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ad-add-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.ad-type-select {
+  flex: 1;
+  min-width: 0;
+}
+.ad-btn-add {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #14748E;
+  background: #0E5A6F;
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ad-camp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ad-camp-empty {
+  text-align: center;
+  font-size: 12.5px;
+  color: #94A3B8;
+  padding: 18px 10px;
+  border: 1px dashed rgba(148, 163, 184, 0.24);
+  border-radius: 12px;
+}
+.ad-camp-card {
+  background: rgba(10, 11, 14, 0.72);
+  border: 1px solid #232730;
+  border-radius: 14px;
+  padding: 12px;
+}
+.ad-camp-card.is-disabled {
+  opacity: 0.65;
+}
+.ad-camp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.ad-camp-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #E0F2FE;
+  background: rgba(20, 116, 142, 0.28);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.ad-camp-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ad-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #CBD5E1;
+  cursor: pointer;
+}
+.ad-btn-del-camp {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(220, 38, 38, 0.16);
+  color: #FCA5A5;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ad-img-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ad-img-input {
+  flex: 1;
+  min-width: 0;
+}
+.ad-btn-upload {
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1px solid #14748E;
+  background: #0E5A6F;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ad-btn-del-img {
+  padding: 10px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(220, 38, 38, 0.16);
+  color: #FCA5A5;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ad-upload-status {
+  font-size: 11.5px;
+  color: #38BDF8;
+  margin-top: 4px;
+}
+.ad-upload-status:empty {
+  display: none;
+}
+.ad-img-preview {
+  display: block;
+  width: 100%;
+  max-height: 125px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-top: 8px;
+  border: 1px solid #232730;
+}
+.ad-img-preview.is-hidden {
+  display: none;
+}
+.ad-file-hidden {
+  display: none;
+}
+.ad-btn-save-cloud {
+  width: 100%;
+  padding: 13px;
+  border-radius: 12px;
+  border: none;
+  background: #14748E;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  margin-bottom: 18px;
+}
+.ad-save-status {
+  font-size: 12px;
+  text-align: center;
+  color: #38BDF8;
+  min-height: 18px;
+  margin-top: -10px;
+  margin-bottom: 14px;
+}
+/* === END GATO CMS DYNAMIC AD CAMPAIGNS === */

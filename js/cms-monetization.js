@@ -102,26 +102,10 @@
         const snBo = document.getElementById("monSecNoticeBody"); if (snBo && d.security_notice_body) snBo.value = d.security_notice_body;
         const snVe = document.getElementById("monSecNoticeVer"); if (snVe) snVe.value = Number(d.security_notice_ver) > 0 ? Number(d.security_notice_ver) : 1;
         const ssEl = document.getElementById("monStrictSig"); if (ssEl) ssEl.checked = !!d.strict_sig_enforcement;
-        const stEn = document.getElementById("adStartupEnabled"); if (stEn) stEn.checked = !!d.startup_offer_enabled;
-        const stBg = document.getElementById("adStartupBadge"); if (stBg) stBg.value = d.startup_offer_badge || "OFERTA LIMITADA";
-        const stCd = document.getElementById("adStartupCooldownH"); if (stCd) stCd.value = Number(d.startup_offer_cooldown_h) > 0 ? Number(d.startup_offer_cooldown_h) : 12;
-        const stTi = document.getElementById("adStartupTitle"); if (stTi) stTi.value = d.startup_offer_title || "Hazte Premium hoy";
-        const stDe = document.getElementById("adStartupDesc"); if (stDe) stDe.value = d.startup_offer_desc || "Sin anuncios, calidad Full HD 1080p y 20 descargas offline en 2 dispositivos.";
-        const vpEn = document.getElementById("adVideoPromoEnabled"); if (vpEn) vpEn.checked = !!d.video_promo_enabled;
-        const vpMi = document.getElementById("adVideoPromoMin"); if (vpMi) vpMi.value = Number(d.video_promo_min) > 0 ? Number(d.video_promo_min) : 15;
-        const vpTi = document.getElementById("adVideoPromoTitle"); if (vpTi) vpTi.value = d.video_promo_title || "Disfruta esta película sin interrupciones";
-        const vpSu = document.getElementById("adVideoPromoSub"); if (vpSu) vpSu.value = d.video_promo_sub || "Elimina todos los anuncios y activa Full HD + descargas offline.";
-        const stImg = document.getElementById("adStartupImage"); if (stImg) stImg.value = d.startup_offer_image || "";
-        const stCta = document.getElementById("adStartupCta"); if (stCta) stCta.value = d.startup_offer_cta || "Aprovechar oferta";
-        const stUrl = document.getElementById("adStartupUrl"); if (stUrl) stUrl.value = d.startup_offer_url || "";
-        const vpImg = document.getElementById("adVideoPromoImage"); if (vpImg) vpImg.value = d.video_promo_image || "";
-        const vpCta = document.getElementById("adVideoPromoCta"); if (vpCta) vpCta.value = d.video_promo_cta || "Quitar anuncios ahora";
-        const vpUrl = document.getElementById("adVideoPromoUrl"); if (vpUrl) vpUrl.value = d.video_promo_url || "";
-        if (typeof window.previewAdImg === "function") {
-            window.previewAdImg("adStartupImage", "adStartupImgPrev");
-            window.previewAdImg("adVideoPromoImage", "adVideoImgPrev");
-        window._monConfigLoaded = true;
+        if (typeof window.adCampHydrateFromConfig === "function") {
+          window.adCampHydrateFromConfig(d);
         }
+        window._monConfigLoaded = true;
         const hashEl = document.getElementById("monAllowedSha256"); if (hashEl) hashEl.value = d.allowed_app_sha256 || "";
       }
 
@@ -189,27 +173,12 @@
         discount_percent: Math.max(0, Math.min(80, parseInt(document.getElementById("monDiscountPercent")?.value || "0", 10) || 0)),
         discount_label: (document.getElementById("monDiscountLabel")?.value || "OFERTA ESPECIAL").trim(),
         discount_ends_at: (document.getElementById("monDiscountEndsAt")?.value || "").trim() ? ((document.getElementById("monDiscountEndsAt").value.trim()) + "T23:59:59Z") : "",
-        startup_offer_audience: (document.getElementById("adStartupAudience")?.value || "free"),
         security_notice_enabled: document.getElementById("monSecNoticeEnabled") ? !!document.getElementById("monSecNoticeEnabled").checked : true,
         security_notice_title: (document.getElementById("monSecNoticeTitle")?.value || "Verificación de app oficial").trim(),
         security_notice_body: (document.getElementById("monSecNoticeBody")?.value || "").trim(),
         security_notice_ver: Math.max(1, parseInt(document.getElementById("monSecNoticeVer")?.value || "1", 10) || 1),
         strict_sig_enforcement: !!document.getElementById("monStrictSig")?.checked,
-        startup_offer_enabled: !!document.getElementById("adStartupEnabled")?.checked,
-        startup_offer_badge: (document.getElementById("adStartupBadge")?.value || "OFERTA LIMITADA").trim(),
-        startup_offer_cooldown_h: Math.max(1, parseInt(document.getElementById("adStartupCooldownH")?.value || "12", 10) || 12),
-        startup_offer_title: (document.getElementById("adStartupTitle")?.value || "Hazte Premium hoy").trim(),
-        startup_offer_desc: (document.getElementById("adStartupDesc")?.value || "").trim(),
-        video_promo_enabled: !!document.getElementById("adVideoPromoEnabled")?.checked,
-        video_promo_min: Math.max(1, parseInt(document.getElementById("adVideoPromoMin")?.value || "15", 10) || 15),
-        video_promo_title: (document.getElementById("adVideoPromoTitle")?.value || "Disfruta esta película sin interrupciones").trim(),
-        video_promo_sub: (document.getElementById("adVideoPromoSub")?.value || "").trim(),
-        startup_offer_image: (document.getElementById("adStartupImage")?.value || "").trim(),
-        startup_offer_cta: (document.getElementById("adStartupCta")?.value || "Aprovechar oferta").trim(),
-        startup_offer_url: (document.getElementById("adStartupUrl")?.value || "").trim(),
-        video_promo_image: (document.getElementById("adVideoPromoImage")?.value || "").trim(),
-        video_promo_cta: (document.getElementById("adVideoPromoCta")?.value || "Quitar anuncios ahora").trim(),
-        video_promo_url: (document.getElementById("adVideoPromoUrl")?.value || "").trim(),
+        ...((typeof window.adCampBuildPayload === "function") ? window.adCampBuildPayload(existingCfg) : {}),
         allowed_app_sha256: document.getElementById("monAllowedSha256")?.value.trim() || "",
         ...(window.__lastMonExtractors ? { extractors: window.__lastMonExtractors } : {})
       });
@@ -219,6 +188,457 @@
       setStatus("❌ " + e.message, true);
     }
   };
+
+  // === GESTOR DINÁMICO DE CAMPAÑAS DE ANUNCIOS ===
+  let adCampaigns = [];
+
+  const AD_TYPE_META = {
+    video_spot: { label: "🎬 Video Spot (BurstCloud / MP4)" },
+    video_card: { label: "🖼️ Video · Tarjeta con Imagen" },
+    banner: { label: "📌 Banner en App" },
+    startup: { label: "🎁 Ventana al Iniciar App" }
+  };
+
+  function _escAd(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function _newAdCampaign(type) {
+    const t = AD_TYPE_META[type] ? type : "video_spot";
+    const id = "ad_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+    if (t === "startup") {
+      return {
+        id, type: "startup", enabled: true,
+        badge: "OFERTA LIMITADA", cooldown_h: 12, audience: "free",
+        title: "Hazte Premium hoy",
+        subtitle: "Sin anuncios, calidad Full HD 1080p y 20 descargas offline en 2 dispositivos.",
+        image: "", video_url: "", cta: "Aprovechar oferta", url: "",
+        duration_sec: 15, placement: "home", offline_cache: false
+      };
+    }
+    if (t === "banner") {
+      return {
+        id, type: "banner", enabled: true,
+        placement: "both", audience: "free",
+        title: "Disfruta Gato Play sin anuncios",
+        subtitle: "Activa Estándar o Premium y descarga tus títulos favoritos.",
+        image: "", video_url: "", cta: "Ver planes", url: "",
+        duration_sec: 0, badge: "", cooldown_h: 12, offline_cache: false
+      };
+    }
+    if (t === "video_card") {
+      return {
+        id, type: "video_card", enabled: true,
+        duration_sec: 15, offline_cache: true, audience: "free",
+        title: "Disfruta esta película sin interrupciones",
+        subtitle: "Elimina todos los anuncios y activa Full HD + descargas offline.",
+        image: "", video_url: "", cta: "Quitar anuncios ahora", url: "",
+        badge: "", cooldown_h: 12, placement: "both"
+      };
+    }
+    return {
+      id, type: "video_spot", enabled: true,
+      duration_sec: 15, offline_cache: true, audience: "free",
+      title: "Spot promocional",
+      subtitle: "Pásate a Estándar o Premium para ver sin pausas.",
+      image: "", video_url: "", cta: "Suscribirse", url: "",
+      badge: "", cooldown_h: 12, placement: "both"
+    };
+  }
+
+  function _normalizeAdCampaign(raw) {
+    const base = _newAdCampaign(raw && raw.type);
+    const r = (raw && typeof raw === "object") ? raw : {};
+    return {
+      id: String(r.id || base.id).trim() || base.id,
+      type: AD_TYPE_META[r.type] ? r.type : base.type,
+      enabled: r.enabled !== false,
+      title: String(r.title ?? base.title).trim(),
+      subtitle: String(r.subtitle ?? r.desc ?? base.subtitle).trim(),
+      image: String(r.image ?? "").trim(),
+      video_url: String(r.video_url ?? "").trim(),
+      cta: String(r.cta ?? base.cta).trim(),
+      url: String(r.url ?? "").trim(),
+      duration_sec: Math.max(5, Math.min(120, parseInt(r.duration_sec ?? base.duration_sec, 10) || 15)),
+      badge: String(r.badge ?? base.badge).trim(),
+      cooldown_h: Math.max(1, Math.min(168, parseInt(r.cooldown_h ?? base.cooldown_h, 10) || 12)),
+      audience: ["free", "free_std", "all"].includes(r.audience) ? r.audience : "free",
+      placement: ["home", "detail", "both"].includes(r.placement) ? r.placement : "both",
+      offline_cache: r.offline_cache !== undefined ? !!r.offline_cache : (base.type === "video_spot" || base.type === "video_card")
+    };
+  }
+
+  window.adCampHydrateFromConfig = function (d) {
+    const cfg = (d && typeof d === "object") ? d : {};
+    const vpEn = document.getElementById("adVideoPromoEnabled");
+    if (vpEn) vpEn.checked = !!cfg.video_promo_enabled;
+    const vpMi = document.getElementById("adVideoPromoMin");
+    if (vpMi) vpMi.value = Number(cfg.video_promo_min) > 0 ? Number(cfg.video_promo_min) : 10;
+    const vpRep = document.getElementById("adVideoPromoRepeatMin");
+    if (vpRep) vpRep.value = Number.isFinite(Number(cfg.video_promo_repeat_min)) ? Math.max(0, Number(cfg.video_promo_repeat_min)) : 20;
+    const offEn = document.getElementById("adOfflineEnabled");
+    if (offEn) offEn.checked = (cfg.offline_ads_enabled !== false);
+
+    if (Array.isArray(cfg.ad_campaigns) && cfg.ad_campaigns.length > 0) {
+      adCampaigns = cfg.ad_campaigns.map(_normalizeAdCampaign);
+    } else {
+      const migrated = [];
+      if (cfg.startup_offer_title || cfg.startup_offer_image || cfg.startup_offer_enabled) {
+        migrated.push(_normalizeAdCampaign({
+          id: "ad_startup_main",
+          type: "startup",
+          enabled: !!cfg.startup_offer_enabled,
+          badge: cfg.startup_offer_badge || "OFERTA LIMITADA",
+          cooldown_h: Number(cfg.startup_offer_cooldown_h) || 12,
+          audience: cfg.startup_offer_audience || "free",
+          title: cfg.startup_offer_title || "Hazte Premium hoy",
+          subtitle: cfg.startup_offer_desc || "",
+          image: cfg.startup_offer_image || "",
+          cta: cfg.startup_offer_cta || "Aprovechar oferta",
+          url: cfg.startup_offer_url || ""
+        }));
+      }
+      if (cfg.video_promo_title || cfg.video_promo_image || cfg.video_promo_enabled) {
+        migrated.push(_normalizeAdCampaign({
+          id: "ad_video_main",
+          type: "video_card",
+          enabled: !!cfg.video_promo_enabled,
+          duration_sec: 15,
+          offline_cache: true,
+          title: cfg.video_promo_title || "Disfruta esta película sin interrupciones",
+          subtitle: cfg.video_promo_sub || "",
+          image: cfg.video_promo_image || "",
+          cta: cfg.video_promo_cta || "Quitar anuncios ahora",
+          url: cfg.video_promo_url || ""
+        }));
+      }
+      adCampaigns = migrated;
+    }
+    window.adCampRender();
+  };
+
+  window.adCampRender = function () {
+    const list = document.getElementById("adCampaignsList");
+    const badge = document.getElementById("adCampCountBadge");
+    if (badge) {
+      const activeCount = adCampaigns.filter(c => c.enabled).length;
+      badge.textContent = `${adCampaigns.length} campaña${adCampaigns.length === 1 ? "" : "s"} · ${activeCount} activa${activeCount === 1 ? "" : "s"}`;
+    }
+    if (!list) return;
+    if (!adCampaigns.length) {
+      list.innerHTML = `<div class="ad-camp-empty">Aún no hay anuncios. Elige un tipo arriba y toca <b>+ Agregar</b>.</div>`;
+      return;
+    }
+
+    list.innerHTML = adCampaigns.map((c, idx) => {
+      const meta = AD_TYPE_META[c.type] || AD_TYPE_META.video_spot;
+      const isVideoSpot = c.type === "video_spot";
+      const isVideoCard = c.type === "video_card";
+      const isBanner = c.type === "banner";
+      const isStartup = c.type === "startup";
+
+      let specificHtml = "";
+      if (isVideoSpot) {
+        specificHtml = `
+          <div class="ad-field-group">
+            <label class="ad-field-label">Link de video (BurstCloud o MP4 directo)</label>
+            <input type="url" class="admin-input" value="${_escAd(c.video_url)}" placeholder="https://www.burstcloud.co/embed/..." oninput="adCampSetField(${idx}, 'video_url', this.value)">
+          </div>
+          <div class="ad-grid-2">
+            <div>
+              <label class="ad-field-label">Duración / saltar tras (seg)</label>
+              <input type="number" min="5" max="120" class="admin-input" value="${c.duration_sec}" oninput="adCampSetField(${idx}, 'duration_sec', Number(this.value) || 15)">
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+              <label class="ad-inline-toggle">
+                <input type="checkbox" ${c.offline_cache ? "checked" : ""} onchange="adCampSetField(${idx}, 'offline_cache', this.checked)"> Guardar offline
+              </label>
+            </div>
+          </div>`;
+      } else if (isVideoCard) {
+        specificHtml = `
+          <div class="ad-grid-2">
+            <div>
+              <label class="ad-field-label">Duración en pantalla (seg)</label>
+              <input type="number" min="5" max="60" class="admin-input" value="${c.duration_sec}" oninput="adCampSetField(${idx}, 'duration_sec', Number(this.value) || 15)">
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+              <label class="ad-inline-toggle">
+                <input type="checkbox" ${c.offline_cache ? "checked" : ""} onchange="adCampSetField(${idx}, 'offline_cache', this.checked)"> Guardar offline
+              </label>
+            </div>
+          </div>`;
+      } else if (isBanner) {
+        specificHtml = `
+          <div class="ad-grid-2">
+            <div>
+              <label class="ad-field-label">Ubicación del banner</label>
+              <select class="admin-input" onchange="adCampSetField(${idx}, 'placement', this.value)">
+                <option value="both" ${c.placement === "both" ? "selected" : ""}>Inicio y Ficha</option>
+                <option value="home" ${c.placement === "home" ? "selected" : ""}>Solo Inicio</option>
+                <option value="detail" ${c.placement === "detail" ? "selected" : ""}>Solo Ficha</option>
+              </select>
+            </div>
+            <div>
+              <label class="ad-field-label">Mostrar banner a</label>
+              <select class="admin-input" onchange="adCampSetField(${idx}, 'audience', this.value)">
+                <option value="free" ${c.audience === "free" ? "selected" : ""}>Solo Gratis (Free)</option>
+                <option value="free_std" ${c.audience === "free_std" ? "selected" : ""}>Gratis y Estándar</option>
+                <option value="all" ${c.audience === "all" ? "selected" : ""}>Todos</option>
+              </select>
+            </div>
+          </div>`;
+      } else if (isStartup) {
+        specificHtml = `
+          <div class="ad-grid-2">
+            <div>
+              <label class="ad-field-label">Insignia superior</label>
+              <input type="text" class="admin-input" value="${_escAd(c.badge)}" placeholder="OFERTA LIMITADA" oninput="adCampSetField(${idx}, 'badge', this.value)">
+            </div>
+            <div>
+              <label class="ad-field-label">Repetir cada (horas)</label>
+              <input type="number" min="1" max="168" class="admin-input" value="${c.cooldown_h}" oninput="adCampSetField(${idx}, 'cooldown_h', Number(this.value) || 12)">
+            </div>
+          </div>
+          <div class="ad-field-group">
+            <label class="ad-field-label">Mostrar ventana inicial a</label>
+            <select class="admin-input" onchange="adCampSetField(${idx}, 'audience', this.value)">
+              <option value="free" ${c.audience === "free" ? "selected" : ""}>Solo usuarios Gratis (Free)</option>
+              <option value="free_std" ${c.audience === "free_std" ? "selected" : ""}>Gratis y Estándar (invitar a Premium)</option>
+              <option value="all" ${c.audience === "all" ? "selected" : ""}>Todos los usuarios</option>
+            </select>
+          </div>`;
+      }
+
+      const imgHasUrl = /^https?:\/\//i.test(c.image || "");
+      return `
+        <div class="ad-camp-card ${c.enabled ? "" : "is-disabled"}">
+          <div class="ad-camp-head">
+            <span class="ad-camp-pill">#${idx + 1} · ${meta.label}</span>
+            <div class="ad-camp-head-actions">
+              <label class="ad-inline-toggle">
+                <input type="checkbox" ${c.enabled ? "checked" : ""} onchange="adCampToggleEnabled(${idx}, this.checked)"> Activo
+              </label>
+              <button type="button" class="ad-btn-del-camp" onclick="adCampRemove(${idx})">🗑️ Eliminar</button>
+            </div>
+          </div>
+
+          <div class="ad-field-group">
+            <label class="ad-field-label">Tipo de anuncio</label>
+            <select class="admin-input" onchange="adCampChangeType(${idx}, this.value)">
+              <option value="video_spot" ${isVideoSpot ? "selected" : ""}>🎬 Video Spot (BurstCloud / MP4)</option>
+              <option value="video_card" ${isVideoCard ? "selected" : ""}>🖼️ Video · Tarjeta con Imagen</option>
+              <option value="banner" ${isBanner ? "selected" : ""}>📌 Banner en App (Catálogo / Ficha)</option>
+              <option value="startup" ${isStartup ? "selected" : ""}>🎁 Ventana al Iniciar App</option>
+            </select>
+          </div>
+
+          ${specificHtml}
+
+          <div class="ad-field-group">
+            <label class="ad-field-label">Titular</label>
+            <input type="text" class="admin-input" value="${_escAd(c.title)}" placeholder="Título del anuncio" oninput="adCampSetField(${idx}, 'title', this.value)">
+          </div>
+
+          <div class="ad-field-group">
+            <label class="ad-field-label">Descripción / Subtítulo</label>
+            <input type="text" class="admin-input" value="${_escAd(c.subtitle)}" placeholder="Descripción corta..." oninput="adCampSetField(${idx}, 'subtitle', this.value)">
+          </div>
+
+          <div class="ad-field-group">
+            <label class="ad-field-label">${isVideoSpot ? "Imagen de respaldo / portada (opcional)" : "Imagen / banner (opcional)"}</label>
+            <div class="ad-img-row">
+              <input id="adCampImgUrl_${idx}" type="url" class="admin-input ad-img-input" value="${_escAd(c.image)}" placeholder="https://.../anuncio.jpg" oninput="adCampSetImageUrl(${idx}, this.value)">
+              <input id="adCampImgFile_${idx}" type="file" accept="image/*" class="ad-file-hidden" onchange="adCampUploadImage(this, ${idx})">
+              <button type="button" class="ad-btn-upload" onclick="document.getElementById('adCampImgFile_${idx}').click()">📤 Subir</button>
+              <button type="button" class="ad-btn-del-img" title="Eliminar imagen" onclick="adCampClearImage(${idx})">🗑️ Img</button>
+            </div>
+            <div id="adCampImgSt_${idx}" class="ad-upload-status"></div>
+            <img id="adCampImgPrev_${idx}" src="${imgHasUrl ? _escAd(c.image) : ""}" alt="" class="ad-img-preview ${imgHasUrl ? "" : "is-hidden"}">
+          </div>
+
+          <div class="ad-grid-2">
+            <div>
+              <label class="ad-field-label">Texto del botón</label>
+              <input type="text" class="admin-input" value="${_escAd(c.cta)}" placeholder="Suscribirse" oninput="adCampSetField(${idx}, 'cta', this.value)">
+            </div>
+            <div>
+              <label class="ad-field-label">Link (vacío = Telegram)</label>
+              <input type="url" class="admin-input" value="${_escAd(c.url)}" placeholder="Vacío = Telegram" oninput="adCampSetField(${idx}, 'url', this.value)">
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+  };
+
+  window.adCampAdd = function () {
+    const sel = document.getElementById("adNewTypeSelect");
+    const type = sel ? sel.value : "video_spot";
+    adCampaigns.unshift(_newAdCampaign(type));
+    window.adCampRender();
+  };
+
+  window.adCampRemove = function (idx) {
+    const item = adCampaigns[idx];
+    if (!item) return;
+    const label = item.title || (AD_TYPE_META[item.type]?.label || "este anuncio");
+    if (!confirm(`¿Eliminar "${label}"?\n\nRecuerda presionar "GUARDAR CAMPAÑAS DE ANUNCIOS EN LA NUBE" para aplicar el cambio.`)) return;
+    adCampaigns.splice(idx, 1);
+    window.adCampRender();
+  };
+
+  window.adCampToggleEnabled = function (idx, checked) {
+    if (!adCampaigns[idx]) return;
+    adCampaigns[idx].enabled = !!checked;
+    window.adCampRender();
+  };
+
+  window.adCampChangeType = function (idx, newType) {
+    if (!adCampaigns[idx] || !AD_TYPE_META[newType]) return;
+    adCampaigns[idx].type = newType;
+    if (newType === "video_spot" || newType === "video_card") {
+      adCampaigns[idx].offline_cache = true;
+    }
+    window.adCampRender();
+  };
+
+  window.adCampSetField = function (idx, field, val) {
+    if (!adCampaigns[idx]) return;
+    adCampaigns[idx][field] = val;
+  };
+
+  window.adCampSetImageUrl = function (idx, val) {
+    if (!adCampaigns[idx]) return;
+    const clean = String(val || "").trim();
+    adCampaigns[idx].image = clean;
+    const prev = document.getElementById(`adCampImgPrev_${idx}`);
+    if (prev) {
+      if (/^https?:\/\//i.test(clean)) {
+        prev.src = clean;
+        prev.classList.remove("is-hidden");
+      } else {
+        prev.src = "";
+        prev.classList.add("is-hidden");
+      }
+    }
+  };
+
+  window.adCampClearImage = function (idx) {
+    if (!adCampaigns[idx]) return;
+    adCampaigns[idx].image = "";
+    const inp = document.getElementById(`adCampImgUrl_${idx}`);
+    if (inp) inp.value = "";
+    const prev = document.getElementById(`adCampImgPrev_${idx}`);
+    if (prev) {
+      prev.src = "";
+      prev.classList.add("is-hidden");
+    }
+    const st = document.getElementById(`adCampImgSt_${idx}`);
+    if (st) st.textContent = "Imagen quitada. Guarda en la nube para confirmar.";
+  };
+
+  window.adCampUploadImage = async function (fileInput, idx) {
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file || !adCampaigns[idx]) return;
+    const st = document.getElementById(`adCampImgSt_${idx}`);
+    const setSt = (msg, isErr) => {
+      if (!st) return;
+      st.textContent = msg;
+      st.style.color = isErr ? "#F87171" : "#38BDF8";
+    };
+    try {
+      setSt("Comprimiendo imagen...", false);
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1080;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL("image/jpeg", 0.85));
+          };
+          img.onerror = () => reject(new Error("No se pudo leer la imagen"));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error("Error leyendo archivo"));
+        reader.readAsDataURL(file);
+      });
+
+      let pass = sessionStorage.getItem("gato_cms_ad_pass") || localStorage.getItem("gato_cms_pass") || "";
+      if (!pass) {
+        pass = (prompt("Contraseña de Gato CMS para subir la imagen:") || "").trim();
+        if (!pass) { setSt("Subida cancelada.", true); return; }
+      }
+
+      setSt("Subiendo a la nube...", false);
+      const slot = `camp_${adCampaigns[idx].type}_${idx + 1}`;
+      const res = await fetch("https://gato-uploader.josseanm.workers.dev/cms/upload-ad-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pass, base64: dataUrl, slot, ext: "jpg" })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok || !j.url) {
+        if (res.status === 401) sessionStorage.removeItem("gato_cms_ad_pass");
+        throw new Error(j.error || "Error al subir imagen");
+      }
+
+      sessionStorage.setItem("gato_cms_ad_pass", pass);
+      const inp = document.getElementById(`adCampImgUrl_${idx}`);
+      if (inp) inp.value = j.url;
+      window.adCampSetImageUrl(idx, j.url);
+      setSt("✓ Imagen subida. Presiona Guardar para publicar.", false);
+    } catch (e) {
+      setSt("❌ " + e.message, true);
+    } finally {
+      fileInput.value = "";
+    }
+  };
+
+  window.adCampBuildPayload = function (existingCfg) {
+    const cleanList = adCampaigns.map(_normalizeAdCampaign);
+    const activeStartup = cleanList.find(c => c.type === "startup" && c.enabled) || cleanList.find(c => c.type === "startup");
+    const activeVideo = cleanList.find(c => (c.type === "video_card" || c.type === "video_spot") && c.enabled)
+      || cleanList.find(c => c.type === "video_card" || c.type === "video_spot");
+
+    const videoEnabled = !!document.getElementById("adVideoPromoEnabled")?.checked;
+    const videoMin = Math.max(1, parseInt(document.getElementById("adVideoPromoMin")?.value || "10", 10) || 10);
+    const repeatRaw = parseInt(document.getElementById("adVideoPromoRepeatMin")?.value ?? "20", 10);
+    const videoRepeatMin = Number.isFinite(repeatRaw) ? Math.max(0, Math.min(180, repeatRaw)) : 20;
+    const offlineAdsEnabled = !!document.getElementById("adOfflineEnabled")?.checked;
+
+    return {
+      ad_campaigns: cleanList,
+      video_promo_enabled: videoEnabled,
+      video_promo_min: videoMin,
+      video_promo_repeat_min: videoRepeatMin,
+      offline_ads_enabled: offlineAdsEnabled,
+      // Espejo compatible para versiones previas de la app
+      startup_offer_enabled: !!(activeStartup && activeStartup.enabled),
+      startup_offer_badge: activeStartup ? (activeStartup.badge || "OFERTA LIMITADA") : (existingCfg?.startup_offer_badge || "OFERTA LIMITADA"),
+      startup_offer_cooldown_h: activeStartup ? activeStartup.cooldown_h : (Number(existingCfg?.startup_offer_cooldown_h) || 12),
+      startup_offer_audience: activeStartup ? activeStartup.audience : (existingCfg?.startup_offer_audience || "free"),
+      startup_offer_title: activeStartup ? activeStartup.title : (existingCfg?.startup_offer_title || "Hazte Premium hoy"),
+      startup_offer_desc: activeStartup ? activeStartup.subtitle : (existingCfg?.startup_offer_desc || ""),
+      startup_offer_image: activeStartup ? activeStartup.image : "",
+      startup_offer_cta: activeStartup ? (activeStartup.cta || "Aprovechar oferta") : "Aprovechar oferta",
+      startup_offer_url: activeStartup ? activeStartup.url : "",
+      video_promo_title: activeVideo ? activeVideo.title : (existingCfg?.video_promo_title || "Disfruta esta película sin interrupciones"),
+      video_promo_sub: activeVideo ? activeVideo.subtitle : (existingCfg?.video_promo_sub || ""),
+      video_promo_image: activeVideo ? activeVideo.image : "",
+      video_promo_cta: activeVideo ? (activeVideo.cta || "Quitar anuncios ahora") : "Quitar anuncios ahora",
+      video_promo_url: activeVideo ? activeVideo.url : ""
+    };
+  };
+  // === FIN GESTOR DINÁMICO DE CAMPAÑAS ===
 
   window.monBumpSecNoticeVer = function () {
     const el = document.getElementById("monSecNoticeVer");

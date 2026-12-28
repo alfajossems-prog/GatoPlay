@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="styles.css">
 
   <link rel="stylesheet" href="css/cms-base.css?v=1798252581">
-  <link rel="stylesheet" href="css/cms-theme.css?v=1798428318">
+  <link rel="stylesheet" href="css/cms-theme.css?v=1798430856">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0A0B0E">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/gpp-192.png?v=1798252581">
@@ -529,113 +529,54 @@
       </div>
 
       <div id="agregarAnunciosWrap" style="display:none;">
-        <div class="admin-card">
-          <div class="admin-card-header">
-            <div class="admin-card-title">
-              <span>🎁 Ventana de Oferta al Iniciar App</span>
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <span>⏱️ Reglas en Reproductor y Offline</span>
+              </div>
+              <span class="ad-badge-info">SOLO PLAN GRATIS</span>
             </div>
-            <span style="font-size:11px;color:#38BDF8;font-weight:700;">SOLO PLAN GRATIS</span>
-          </div>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#E2E8F0;margin-bottom:12px;">
-            <input id="adStartupEnabled" type="checkbox"> Activar ventana emergente de oferta al abrir Gato Play
-          </label>
-          <div style="display:grid;grid-template-columns:1fr 110px;gap:10px;margin-bottom:10px;">
-            <div>
-              <label style="font-size:12px;opacity:.75;">Insignia superior</label>
-              <input id="adStartupBadge" type="text" class="admin-input" value="OFERTA LIMITADA" placeholder="OFERTA LIMITADA">
+            <label class="ad-check-row">
+              <input id="adVideoPromoEnabled" type="checkbox"> Activar anuncios propios durante la reproducción
+            </label>
+            <div class="ad-grid-2">
+              <div>
+                <label class="ad-field-label">Primer anuncio (min)</label>
+                <input id="adVideoPromoMin" type="number" min="1" max="120" class="admin-input" value="10" placeholder="10">
+              </div>
+              <div>
+                <label class="ad-field-label">Repetir cada (min · 0 = 1 vez)</label>
+                <input id="adVideoPromoRepeatMin" type="number" min="0" max="180" class="admin-input" value="20" placeholder="20">
+              </div>
             </div>
-            <div>
-              <label style="font-size:12px;opacity:.75;">Cada (horas)</label>
-              <input id="adStartupCooldownH" type="number" min="1" max="168" class="admin-input" value="12" placeholder="12">
-            </div>
+            <label class="ad-check-row ad-check-row-spaced">
+              <input id="adOfflineEnabled" type="checkbox" checked> Descargar anuncios junto a títulos offline
+            </label>
+            <p class="ad-helper-note">Los anuncios marcados para offline se descargan una sola vez en caché local y se muestran en cualquier título descargado si la cuenta no tiene membresía Estándar ni Premium.</p>
           </div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:12px;opacity:.75;">Título de la oferta</label>
-            <input id="adStartupTitle" type="text" class="admin-input" value="Hazte Premium hoy" placeholder="Ej: Promo de fin de semana">
-          </div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:12px;opacity:.75;">Descripción corta</label>
-            <textarea id="adStartupDesc" rows="2" class="admin-input" style="resize:vertical;" placeholder="Sin anuncios, Full HD 1080p y 20 descargas offline.">Sin anuncios, calidad Full HD 1080p y 20 descargas offline en 2 dispositivos.</textarea>
-          </div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:12px;opacity:.75;">Imagen / banner (opcional)</label>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input id="adStartupImage" type="url" class="admin-input" style="flex:1;min-width:0;" placeholder="https://.../banner.jpg" oninput="previewAdImg('adStartupImage','adStartupImgPrev')">
-              <input id="adStartupFile" type="file" accept="image/*" style="display:none;" onchange="uploadCmsAdImage(this,'adStartupImage','adStartupImgPrev','startup','adStartupUploadSt')">
-              <button type="button" onclick="document.getElementById('adStartupFile').click()" style="padding:10px 12px;border-radius:8px;border:1px solid #14748E;background:#0E5A6F;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">📤 Subir</button>
-            </div>
-            <div id="adStartupUploadSt" style="font-size:11.5px;color:#38BDF8;margin-top:4px;display:none;"></div>
-            <img id="adStartupImgPrev" src="" alt="" style="display:none;width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #232730;">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label style="font-size:12px;opacity:.75;">Texto del botón</label>
-              <input id="adStartupCta" type="text" class="admin-input" value="Aprovechar oferta" placeholder="Aprovechar oferta">
-            </div>
-            <div>
-              <label style="font-size:12px;opacity:.75;">Link (vacío = Telegram)</label>
-              <input id="adStartupUrl" type="url" class="admin-input" placeholder="Vacío = Telegram">
-            </div>
-          </div>
-          <div style="margin-top:10px;">
-            <label style="font-size:12px;opacity:.75;">Mostrar ventana inicial a</label>
-            <select id="adStartupAudience" class="admin-input">
-              <option value="free">Solo usuarios Gratis (Free)</option>
-              <option value="free_std">Gratis y Estándar (invitar a subir a Premium)</option>
-              <option value="all">Todos los usuarios</option>
-            </select>
-          </div>
-        </div>
 
-        <div class="admin-card">
-          <div class="admin-card-header">
-            <div class="admin-card-title">
-              <span>🎬 Anuncio de Ventas en Video</span>
+          <div class="admin-card">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <span>📢 Campañas de Anuncios</span>
+              </div>
+              <span id="adCampCountBadge" class="ad-badge-info">0 campañas</span>
             </div>
-            <span style="font-size:11px;color:#38BDF8;font-weight:700;">1 POR VIDEO · GRATIS</span>
+            <div class="ad-add-bar">
+              <select id="adNewTypeSelect" class="admin-input ad-type-select">
+                <option value="video_spot">🎬 Video Spot (BurstCloud / MP4)</option>
+                <option value="video_card">🖼️ Video · Tarjeta con Imagen</option>
+                <option value="banner">📌 Banner en App (Catálogo / Ficha)</option>
+                <option value="startup">🎁 Ventana al Iniciar App</option>
+              </select>
+              <button type="button" class="ad-btn-add" onclick="adCampAdd()">+ Agregar</button>
+            </div>
+            <div id="adCampaignsList" class="ad-camp-list"></div>
           </div>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#E2E8F0;margin-bottom:12px;">
-            <input id="adVideoPromoEnabled" type="checkbox"> Mostrar anuncio propio de Premium durante la reproducción
-          </label>
-          <div style="display:grid;grid-template-columns:120px 1fr;gap:10px;margin-bottom:10px;">
-            <div>
-              <label style="font-size:12px;opacity:.75;">Minuto</label>
-              <input id="adVideoPromoMin" type="number" min="1" max="120" class="admin-input" value="15" placeholder="15">
-            </div>
-            <div>
-              <label style="font-size:12px;opacity:.75;">Titular en reproductor</label>
-              <input id="adVideoPromoTitle" type="text" class="admin-input" value="Disfruta esta película sin interrupciones" placeholder="Disfruta sin anuncios">
-            </div>
-          </div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:12px;opacity:.75;">Subtítulo (se acompaña del precio en vivo)</label>
-            <input id="adVideoPromoSub" type="text" class="admin-input" value="Elimina todos los anuncios y activa Full HD + descargas offline." placeholder="Elimina todos los anuncios...">
-          </div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:12px;opacity:.75;">Imagen en reproductor (opcional)</label>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input id="adVideoPromoImage" type="url" class="admin-input" style="flex:1;min-width:0;" placeholder="https://.../anuncio-video.jpg" oninput="previewAdImg('adVideoPromoImage','adVideoImgPrev')">
-              <input id="adVideoFile" type="file" accept="image/*" style="display:none;" onchange="uploadCmsAdImage(this,'adVideoPromoImage','adVideoImgPrev','video','adVideoUploadSt')">
-              <button type="button" onclick="document.getElementById('adVideoFile').click()" style="padding:10px 12px;border-radius:8px;border:1px solid #14748E;background:#0E5A6F;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;">📤 Subir</button>
-            </div>
-            <div id="adVideoUploadSt" style="font-size:11.5px;color:#38BDF8;margin-top:4px;display:none;"></div>
-            <img id="adVideoImgPrev" src="" alt="" style="display:none;width:100%;max-height:110px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #232730;">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label style="font-size:12px;opacity:.75;">Texto del botón</label>
-              <input id="adVideoPromoCta" type="text" class="admin-input" value="Quitar anuncios ahora" placeholder="Quitar anuncios ahora">
-            </div>
-            <div>
-              <label style="font-size:12px;opacity:.75;">Link (vacío = Telegram)</label>
-              <input id="adVideoPromoUrl" type="url" class="admin-input" placeholder="Vacío = Telegram">
-            </div>
-          </div>
-        </div>
 
-        <button id="btnSaveAdCampaigns" type="button" onclick="monSaveConfig()" style="width:100%;padding:13px;border-radius:12px;border:none;background:#14748E;color:#fff;font-size:14px;font-weight:800;letter-spacing:.02em;cursor:pointer;margin-bottom:18px;">GUARDAR CAMPAÑAS DE ANUNCIOS EN LA NUBE</button>
-        <div id="adCampaignSaveStatus" style="font-size:12px;text-align:center;color:#38BDF8;min-height:18px;margin-top:-10px;margin-bottom:14px;"></div>
-      </div>
+          <button id="btnSaveAdCampaigns" type="button" class="ad-btn-save-cloud" onclick="monSaveConfig()">GUARDAR CAMPAÑAS DE ANUNCIOS EN LA NUBE</button>
+          <div id="adCampaignSaveStatus" class="ad-save-status"></div>
+        </div>
     </section>
 <section id="page-catalogo" class="cms-page active"><div class="admin-card">
             <div class="admin-card-header">
@@ -1454,7 +1395,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1798252581"></script>
-<script src="js/cms-monetization.js?v=1798252581"></script>
+<script src="js/cms-monetization.js?v=1798430856"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1798252581"></script>
