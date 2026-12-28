@@ -1556,7 +1556,8 @@ function collectServerInputs(defaultQuality, targetContainerId) {
         }
 
         let __kaStateMap = null;
-        let __kaCatalogFilter = "all";
+        let __kaStatusFilter = "all";
+        let __kaHostFilter = "all";
         let __kaLoadingPromise = null;
 
         async function loadKeepAliveStateAdmin() {
@@ -1597,14 +1598,23 @@ function collectServerInputs(defaultQuality, targetContainerId) {
             return __kaLoadingPromise;
         }
 
-        function setKaCatalogFilter(mode) {
-            __kaCatalogFilter = String(mode || "all");
-            document.querySelectorAll("#kaFilterBar .ka-filter-btn").forEach(btn => {
-                btn.classList.toggle("is-active", btn.dataset.kaFilter === __kaCatalogFilter);
+        function setKaStatusFilter(mode) {
+            __kaStatusFilter = String(mode || "all");
+            document.querySelectorAll("#kaFilterBar [data-ka-status]").forEach(btn => {
+                btn.classList.toggle("is-active", btn.dataset.kaStatus === __kaStatusFilter);
             });
             renderAdminList();
         }
-        window.setKaCatalogFilter = setKaCatalogFilter;
+        window.setKaStatusFilter = setKaStatusFilter;
+
+        function toggleKaHostFilter(hostKey) {
+            __kaHostFilter = (__kaHostFilter === hostKey) ? "all" : String(hostKey || "all");
+            document.querySelectorAll("#kaFilterBar [data-ka-host]").forEach(btn => {
+                btn.classList.toggle("is-active", btn.dataset.kaHost === __kaHostFilter);
+            });
+            renderAdminList();
+        }
+        window.toggleKaHostFilter = toggleKaHostFilter;
 
         function _collectItemServerUrls(item) {
             const urls = [];
@@ -1622,39 +1632,73 @@ function collectServerInputs(defaultQuality, targetContainerId) {
 
         function _evaluateItemKeepAlive(item) {
             const urls = _collectItemServerUrls(item);
-            const managed = urls.filter(u => /pixeldrain\.com|streamtape\.|voe\./i.test(u));
-            const hasPd = managed.some(u => /pixeldrain\.com/i.test(u));
-            const hasSt = managed.some(u => /streamtape\./i.test(u));
-            const hasVoe = managed.some(u => /voe\./i.test(u));
-            if (!managed.length) {
-                return { state: "none", label: "KA: sin PD/ST/VOE", cls: "ka-health-none", hasPd, hasSt, hasVoe };
-            }
-            if (!__kaStateMap) {
-                return { state: "loading", label: "KA: cargando...", cls: "ka-health-none", hasPd, hasSt, hasVoe };
-            }
+            const defs = [
+                { key: "pd", letter: "P", name: "Pixeldrain", re: /pixeldrain\.com/i, managed: true },
+                { key: "bc", letter: "B", name: "BurstCloud", re: /burstcloud\./i, managed: false },
+                { key: "st", letter: "S", name: "Streamtape", re: /streamtape\./i, managed: true },
+                { key: "voe", letter: "V", name: "VOE", re: /voe\./i, managed: true }
+            ];
             const nowSec = Date.now() / 1000;
-            let deadCount = 0, maxAgeDays = -1, checkedCount = 0;
-            for (const u of managed) {
-                const rec = __kaStateMap[u];
-                if (!rec) continue;
-                checkedCount++;
-                if (String(rec.last_status || "") === "NOT_FOUND") deadCount++;
-                const lastOk = Number(rec.last_ok || 0);
-                if (lastOk > 0) {
-                    const ageDays = Math.floor((nowSec - lastOk) / 86400);
-                    if (ageDays > maxAgeDays) maxAgeDays = ageDays;
+            const hosts = {};
+            let anyWarn = false, anyDead = false;
+
+            for (const d of defs) {
+                const matched = urls.filter(u => d.re.test(u));
+                if (!matched.length) {
+                    hosts[d.key] = { present: false, status: "none", letter: d.letter, name: d.name, tip: "" };
+                    continue;
                 }
+                let dead = 0, warn = 0, ok = 0, maxAge = -1;
+                if (__kaStateMap) {
+                    for (const u of matched) {
+                        const rec = __kaStateMap[u];
+                        if (!rec) continue;
+                        const st = String(rec.last_status || "");
+                        if (st === "NOT_FOUND") {
+                            dead++;
+                            continue;
+                        }
+                        if (st.startsWith("ERR:")) warn++;
+                        const lastOk = Number(rec.last_ok || 0);
+                        if (lastOk > 0) {
+                            const age = Math.floor((nowSec - lastOk) / 86400);
+                            if (age > maxAge) maxAge = age;
+                            if (age >= 35) warn++;
+                            else ok++;
+                        }
+                    }
+                }
+                let status = "idle";
+                let tip = `${d.name}: pendiente de revisión`;
+                if (dead > 0) {
+                    status = "dead";
+                    tip = `${d.name}: no disponible (404)`;
+                    anyDead = true;
+                } else if (warn > 0) {
+                    status = "expiring";
+                    tip = maxAge >= 35 ? `${d.name}: por caducar (${maxAge}d)` : `${d.name}: requiere atención`;
+                    anyWarn = true;
+                } else if (ok > 0) {
+                    status = "ok";
+                    tip = `${d.name}: activo (${maxAge}d)`;
+                } else if (!d.managed) {
+                    status = "ok";
+                    tip = `${d.name}: enlace activo`;
+                }
+                hosts[d.key] = { present: true, status, letter: d.letter, name: d.name, tip };
             }
-            if (deadCount > 0) {
-                return { state: "dead", label: `KA: ${deadCount} caído(s) 404`, cls: "ka-health-dead", hasPd, hasSt, hasVoe };
-            }
-            if (checkedCount === 0 || maxAgeDays < 0) {
-                return { state: "unchecked", label: "KA: sin revisar", cls: "ka-health-none", hasPd, hasSt, hasVoe };
-            }
-            if (maxAgeDays >= 40) {
-                return { state: "expiring", label: `KA: por caducar (${maxAgeDays}d)`, cls: "ka-health-warn", hasPd, hasSt, hasVoe };
-            }
-            return { state: "ok", label: `KA: OK (${maxAgeDays}d)`, cls: "ka-health-ok", hasPd, hasSt, hasVoe };
+            return { hosts, anyWarn, anyDead };
+        }
+
+        function _renderKaDotsHtml(ka) {
+            const order = ["pd", "bc", "st", "voe"];
+            const clsMap = { ok: "ka-dot-ok", expiring: "ka-dot-warn", dead: "ka-dot-dead", idle: "ka-dot-idle" };
+            const dots = order
+                .map(k => ka.hosts[k])
+                .filter(h => h && h.present)
+                .map(h => `<span class="ka-dot ${clsMap[h.status] || 'ka-dot-idle'}" title="${escapeAttr(h.tip)}">${h.letter}</span>`)
+                .join("");
+            return dots ? `<span class="ka-dots-wrap">${dots}</span>` : "";
         }
 
         function renderAdminList() {
@@ -1666,21 +1710,28 @@ function collectServerInputs(defaultQuality, targetContainerId) {
 
             const evaluated = allItems.map(item => ({ item, ka: _evaluateItemKeepAlive(item) }));
             const summaryEl = document.getElementById("kaCatalogSummary");
-            if (summaryEl && __kaStateMap) {
-                const cDead = evaluated.filter(x => x.ka.state === "dead").length;
-                const cExp = evaluated.filter(x => x.ka.state === "expiring").length;
-                const cUnch = evaluated.filter(x => x.ka.state === "unchecked").length;
-                summaryEl.style.display = "block";
-                summaryEl.textContent = `Control Keep-Alive: ${cExp} por caducar (>40d) • ${cDead} caídos (404) • ${cUnch} sin revisar`;
+            if (summaryEl) {
+                if (__kaStateMap) {
+                    const cExp = evaluated.filter(x => x.ka.anyWarn).length;
+                    const cDead = evaluated.filter(x => x.ka.anyDead).length;
+                    const cPd = evaluated.filter(x => x.ka.hosts.pd.present).length;
+                    const cBc = evaluated.filter(x => x.ka.hosts.bc.present).length;
+                    summaryEl.textContent = `Por caducar: ${cExp} · Caducados: ${cDead} · Pixel: ${cPd} · Burst: ${cBc}`;
+                } else {
+                    summaryEl.textContent = "";
+                }
             }
 
             const filtered = evaluated.filter(({ item, ka }) => {
-                if (__kaCatalogFilter === "expiring" && ka.state !== "expiring") return false;
-                if (__kaCatalogFilter === "dead" && ka.state !== "dead") return false;
-                if (__kaCatalogFilter === "unchecked" && ka.state !== "unchecked") return false;
-                if (__kaCatalogFilter === "pd" && !ka.hasPd) return false;
-                if (__kaCatalogFilter === "st" && !ka.hasSt) return false;
-                if (__kaCatalogFilter === "voe" && !ka.hasVoe) return false;
+                if (__kaHostFilter !== "all") {
+                    const h = ka.hosts[__kaHostFilter];
+                    if (!h || !h.present) return false;
+                    if (__kaStatusFilter === "expiring" && h.status !== "expiring") return false;
+                    if (__kaStatusFilter === "dead" && h.status !== "dead") return false;
+                } else {
+                    if (__kaStatusFilter === "expiring" && !ka.anyWarn) return false;
+                    if (__kaStatusFilter === "dead" && !ka.anyDead) return false;
+                }
                 if (!filterQ) return true;
                 const haystack = [
                     item.title, item.original_title, item.year,
@@ -1692,7 +1743,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
 
             const box = document.getElementById("adminCatalogList");
             if (!filtered.length) {
-                box.innerHTML = `<p style="font-size:12.5px; color:var(--text-dim); text-align:center; padding:14px 0;">${filterQ || __kaCatalogFilter !== "all" ? 'No coinciden títulos con el filtro actual.' : 'Tu catálogo está vacío. Busca una película arriba para empezar.'}</p>`;
+                box.innerHTML = `<p style="font-size:12.5px; color:var(--text-dim); text-align:center; padding:14px 0;">${filterQ || __kaStatusFilter !== "all" || __kaHostFilter !== "all" ? 'No coinciden títulos con el filtro actual.' : 'Tu catálogo está vacío. Busca una película arriba para empezar.'}</p>`;
                 return;
             }
 
@@ -1710,7 +1761,6 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                     delete clone.updatedAt; delete clone.updatedBy;
                     window.__gatoItemHashes[key] = JSON.stringify(clone);
                 }
-                const hostsBadge = [ka.hasPd ? "PD" : "", ka.hasSt ? "ST" : "", ka.hasVoe ? "VOE" : ""].filter(Boolean).join("/");
                 return `
                     <div class="saved-item-row ${isHidden ? 'is-hidden-item' : ''}">
                         <div class="saved-item-left">
@@ -1720,8 +1770,10 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                                     <h4>${escapeAttr(item.title)}</h4>
                                     <span class="gato-status-pill ${isHidden ? 'gato-status-hid' : 'gato-status-vis'}">${isHidden ? '● Oculta' : '● Visible'}</span>
                                 </div>
-                                <p style="margin:0;font-size:12px;color:#94A3B8;">${escapeAttr(item.year || '2026')} • ${linksCount}</p>
-                                <div class="ka-health-tag ${ka.cls}">${escapeAttr(ka.label)}${hostsBadge ? ` • ${hostsBadge}` : ''}</div>
+                                <div class="ka-meta-row">
+                                    <span class="ka-meta-text">${escapeAttr(item.year || '2026')} • ${linksCount}</span>
+                                    ${_renderKaDotsHtml(ka)}
+                                </div>
                                 <div class="gato-audit-grid">
                                     <div class="gato-audit-line"><span>Subida por:</span> ${renderAdminBadge(createdBy)}</div>
                                     <div class="gato-audit-line"><span>Última act:</span> <b style="color:#CBD5E1;">${updatedAt}</b> <span>•</span> ${renderAdminBadge(updatedBy)}</div>
