@@ -1549,9 +1549,112 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                 }
             }
 
+            loadKeepAliveStateAdmin().finally(() => renderAdminList());
             renderAdminList();
             updateApiKeysStatusUI();
             syncHeroConfigUI();
+        }
+
+        let __kaStateMap = null;
+        let __kaCatalogFilter = "all";
+        let __kaLoadingPromise = null;
+
+        async function loadKeepAliveStateAdmin() {
+            if (__kaLoadingPromise) return __kaLoadingPromise;
+            __kaLoadingPromise = (async () => {
+                const { owner } = inferGithubRepoFromUrl();
+                const ghToken = (localStorage.getItem("gh_token") || "").trim();
+                const ts = Date.now();
+                const urls = [
+                    `https://api.github.com/repos/${owner}/gatoplay-db/contents/keepalive_state.json?t=${ts}`,
+                    `https://raw.githubusercontent.com/${owner}/gatoplay-db/main/keepalive_state.json?t=${ts}`
+                ];
+                for (const u of urls) {
+                    try {
+                        const headers = {};
+                        if (u.includes("api.github.com")) {
+                            headers["Accept"] = "application/vnd.github.raw+json";
+                            if (ghToken) headers["Authorization"] = `token ${ghToken}`;
+                        }
+                        const r = await fetch(u, { cache: "no-store", headers });
+                        if (!r.ok) continue;
+                        let data = await r.json();
+                        if (data && data.content && data.encoding === "base64") {
+                            data = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, "")))));
+                        }
+                        const rawUrls = (data && typeof data === "object" && data.urls && typeof data.urls === "object")
+                            ? data.urls
+                            : (data && typeof data === "object" ? data : {});
+                        const map = {};
+                        for (const [k, v] of Object.entries(rawUrls)) {
+                            if (String(k).startsWith("http") && v && typeof v === "object") map[String(k)] = v;
+                        }
+                        __kaStateMap = map;
+                        break;
+                    } catch (e) {}
+                }
+            })().finally(() => { __kaLoadingPromise = null; });
+            return __kaLoadingPromise;
+        }
+
+        function setKaCatalogFilter(mode) {
+            __kaCatalogFilter = String(mode || "all");
+            document.querySelectorAll("#kaFilterBar .ka-filter-btn").forEach(btn => {
+                btn.classList.toggle("is-active", btn.dataset.kaFilter === __kaCatalogFilter);
+            });
+            renderAdminList();
+        }
+        window.setKaCatalogFilter = setKaCatalogFilter;
+
+        function _collectItemServerUrls(item) {
+            const urls = [];
+            const pushSrv = (s) => {
+                if (!s) return;
+                const u = typeof s === "string" ? s : (s.url || s.link || "");
+                if (u && /^https?:\/\//i.test(String(u).trim())) urls.push(String(u).trim());
+            };
+            (item.servers || []).forEach(pushSrv);
+            (item.seasons || []).forEach(sea => {
+                (sea.episodes || []).forEach(ep => (ep.servers || []).forEach(pushSrv));
+            });
+            return urls;
+        }
+
+        function _evaluateItemKeepAlive(item) {
+            const urls = _collectItemServerUrls(item);
+            const managed = urls.filter(u => /pixeldrain\.com|streamtape\.|voe\./i.test(u));
+            const hasPd = managed.some(u => /pixeldrain\.com/i.test(u));
+            const hasSt = managed.some(u => /streamtape\./i.test(u));
+            const hasVoe = managed.some(u => /voe\./i.test(u));
+            if (!managed.length) {
+                return { state: "none", label: "KA: sin PD/ST/VOE", cls: "ka-health-none", hasPd, hasSt, hasVoe };
+            }
+            if (!__kaStateMap) {
+                return { state: "loading", label: "KA: cargando...", cls: "ka-health-none", hasPd, hasSt, hasVoe };
+            }
+            const nowSec = Date.now() / 1000;
+            let deadCount = 0, maxAgeDays = -1, checkedCount = 0;
+            for (const u of managed) {
+                const rec = __kaStateMap[u];
+                if (!rec) continue;
+                checkedCount++;
+                if (String(rec.last_status || "") === "NOT_FOUND") deadCount++;
+                const lastOk = Number(rec.last_ok || 0);
+                if (lastOk > 0) {
+                    const ageDays = Math.floor((nowSec - lastOk) / 86400);
+                    if (ageDays > maxAgeDays) maxAgeDays = ageDays;
+                }
+            }
+            if (deadCount > 0) {
+                return { state: "dead", label: `KA: ${deadCount} caído(s) 404`, cls: "ka-health-dead", hasPd, hasSt, hasVoe };
+            }
+            if (checkedCount === 0 || maxAgeDays < 0) {
+                return { state: "unchecked", label: "KA: sin revisar", cls: "ka-health-none", hasPd, hasSt, hasVoe };
+            }
+            if (maxAgeDays >= 40) {
+                return { state: "expiring", label: `KA: por caducar (${maxAgeDays}d)`, cls: "ka-health-warn", hasPd, hasSt, hasVoe };
+            }
+            return { state: "ok", label: `KA: OK (${maxAgeDays}d)`, cls: "ka-health-ok", hasPd, hasSt, hasVoe };
         }
 
         function renderAdminList() {
@@ -1560,24 +1663,40 @@ function collectServerInputs(defaultQuality, targetContainerId) {
 
             const normCms = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
             const filterQ = normCms(document.getElementById("savedCatalogSearch").value || "");
-            const filtered = filterQ
-                ? allItems.filter(i => {
-                    const haystack = [
-                        i.title, i.original_title, i.year,
-                        ...(Array.isArray(i.alt_titles) ? i.alt_titles : []),
-                        ...(Array.isArray(i.cast) ? i.cast : [])
-                    ].map(normCms).join(" ");
-                    return haystack.includes(filterQ);
-                })
-                : allItems;
+
+            const evaluated = allItems.map(item => ({ item, ka: _evaluateItemKeepAlive(item) }));
+            const summaryEl = document.getElementById("kaCatalogSummary");
+            if (summaryEl && __kaStateMap) {
+                const cDead = evaluated.filter(x => x.ka.state === "dead").length;
+                const cExp = evaluated.filter(x => x.ka.state === "expiring").length;
+                const cUnch = evaluated.filter(x => x.ka.state === "unchecked").length;
+                summaryEl.style.display = "block";
+                summaryEl.textContent = `Control Keep-Alive: ${cExp} por caducar (>40d) • ${cDead} caídos (404) • ${cUnch} sin revisar`;
+            }
+
+            const filtered = evaluated.filter(({ item, ka }) => {
+                if (__kaCatalogFilter === "expiring" && ka.state !== "expiring") return false;
+                if (__kaCatalogFilter === "dead" && ka.state !== "dead") return false;
+                if (__kaCatalogFilter === "unchecked" && ka.state !== "unchecked") return false;
+                if (__kaCatalogFilter === "pd" && !ka.hasPd) return false;
+                if (__kaCatalogFilter === "st" && !ka.hasSt) return false;
+                if (__kaCatalogFilter === "voe" && !ka.hasVoe) return false;
+                if (!filterQ) return true;
+                const haystack = [
+                    item.title, item.original_title, item.year,
+                    ...(Array.isArray(item.alt_titles) ? item.alt_titles : []),
+                    ...(Array.isArray(item.cast) ? item.cast : [])
+                ].map(normCms).join(" ");
+                return haystack.includes(filterQ);
+            });
 
             const box = document.getElementById("adminCatalogList");
             if (!filtered.length) {
-                box.innerHTML = `<p style="font-size:12.5px; color:var(--text-dim); text-align:center; padding:14px 0;">${filterQ ? 'No coinciden títulos con tu búsqueda.' : 'Tu catálogo está vacío. Busca una película arriba para empezar.'}</p>`;
+                box.innerHTML = `<p style="font-size:12.5px; color:var(--text-dim); text-align:center; padding:14px 0;">${filterQ || __kaCatalogFilter !== "all" ? 'No coinciden títulos con el filtro actual.' : 'Tu catálogo está vacío. Busca una película arriba para empezar.'}</p>`;
                 return;
             }
 
-                        box.innerHTML = filtered.map(item => {
+            box.innerHTML = filtered.map(({ item, ka }) => {
                 const linksCount = item.type === "series"
                     ? `${(item.seasons || []).length} temp.`
                     : `${(item.servers || []).length} enlaces`;
@@ -1587,10 +1706,11 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                 const updatedAt = formatGatoDate(item.updatedAt);
                 const key = String(item.id || item.title);
                 if (!window.__gatoItemHashes[key]) {
-                  const clone = Object.assign({}, item);
-                  delete clone.updatedAt; delete clone.updatedBy;
-                  window.__gatoItemHashes[key] = JSON.stringify(clone);
+                    const clone = Object.assign({}, item);
+                    delete clone.updatedAt; delete clone.updatedBy;
+                    window.__gatoItemHashes[key] = JSON.stringify(clone);
                 }
+                const hostsBadge = [ka.hasPd ? "PD" : "", ka.hasSt ? "ST" : "", ka.hasVoe ? "VOE" : ""].filter(Boolean).join("/");
                 return `
                     <div class="saved-item-row ${isHidden ? 'is-hidden-item' : ''}">
                         <div class="saved-item-left">
@@ -1601,6 +1721,7 @@ function collectServerInputs(defaultQuality, targetContainerId) {
                                     <span class="gato-status-pill ${isHidden ? 'gato-status-hid' : 'gato-status-vis'}">${isHidden ? '● Oculta' : '● Visible'}</span>
                                 </div>
                                 <p style="margin:0;font-size:12px;color:#94A3B8;">${escapeAttr(item.year || '2026')} • ${linksCount}</p>
+                                <div class="ka-health-tag ${ka.cls}">${escapeAttr(ka.label)}${hostsBadge ? ` • ${hostsBadge}` : ''}</div>
                                 <div class="gato-audit-grid">
                                     <div class="gato-audit-line"><span>Subida por:</span> ${renderAdminBadge(createdBy)}</div>
                                     <div class="gato-audit-line"><span>Última act:</span> <b style="color:#CBD5E1;">${updatedAt}</b> <span>•</span> ${renderAdminBadge(updatedBy)}</div>
