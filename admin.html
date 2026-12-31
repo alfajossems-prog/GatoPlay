@@ -1251,6 +1251,20 @@ if ("serviceWorker" in navigator) {
         <label style="display:flex;align-items:center;gap:6px;"><input id="monMidroll" type="checkbox"> Mid-roll durante video</label>
         <label style="display:flex;align-items:center;gap:6px;"><input id="monRewardedDownload" type="checkbox"> Rewarded para descargas</label>
       </div>
+                <div style="margin-top:12px;padding-top:12px;border-top:1px solid #232730;display:grid;grid-template-columns:1fr;gap:10px;">
+                  <div>
+                    <label style="font-size:12px;opacity:.75;">Smartlink al Reproducir (URL en la nube — usa el Cooldown mínimo)</label>
+                    <input id="monPlaySmartlinkUrl" type="text" placeholder="https://..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+                  </div>
+                  <div>
+                    <label style="font-size:12px;opacity:.75;">Smartlink al Descargar (URL en la nube — sin cooldown)</label>
+                    <input id="monDownloadSmartlinkUrl" type="text" placeholder="https://..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+                  </div>
+                  <div>
+                    <label style="font-size:12px;opacity:.75;">Banner en Pausa 300x250 (URL en tu dominio)</label>
+                    <input id="monPauseBannerUrl" type="text" placeholder="https://gatoplay.icu/pause-ad.html" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
+                  </div>
+                </div>
     </div>
 
     <div style="background:#0A0B0E;border:1px solid #232730;border-radius:10px;padding:14px;margin-bottom:16px;">
@@ -1395,7 +1409,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1798252581"></script>
-<script src="js/cms-monetization.js?v=1798430856"></script>
+<script src="js/cms-monetization.js?v=20261230184916"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1798252581"></script>

@@ -79,6 +79,9 @@
         document.getElementById("monMidrollMin").value = d.midroll_interval_min ?? 35;
         document.getElementById("monCooldownMin").value = d.cooldown_min ?? 10;
         document.getElementById("monRewardedDownload").checked = !!d.rewarded_for_download;
+    const playSlEl = document.getElementById("monPlaySmartlinkUrl"); if (playSlEl) playSlEl.value = d.play_smartlink_url || "";
+    const dlSlEl = document.getElementById("monDownloadSmartlinkUrl"); if (dlSlEl) dlSlEl.value = d.download_smartlink_url || "";
+    const pauseBannerEl = document.getElementById("monPauseBannerUrl"); if (pauseBannerEl) pauseBannerEl.value = (d.pause_banner_url !== undefined && d.pause_banner_url !== null) ? d.pause_banner_url : "https://gatoplay.icu/pause-ad.html";
         document.getElementById("monPremiumEnabled").checked = !!d.premium_enabled;
         const pfaEl = document.getElementById("monPremiumForAll"); if (pfaEl) pfaEl.checked = !!d.premium_for_all;
         window.__lastMonExtractors = d.extractors || null;
@@ -157,6 +160,9 @@
         midroll_interval_min: Math.max(1, parseInt(document.getElementById("monMidrollMin").value, 10) || 35),
         cooldown_min: Math.max(1, parseInt(document.getElementById("monCooldownMin").value, 10) || 10),
         rewarded_for_download: document.getElementById("monRewardedDownload").checked,
+        play_smartlink_url: (document.getElementById("monPlaySmartlinkUrl")?.value || "").trim(),
+        download_smartlink_url: (document.getElementById("monDownloadSmartlinkUrl")?.value || "").trim(),
+        pause_banner_url: (document.getElementById("monPauseBannerUrl")?.value || "").trim(),
         premium_enabled: document.getElementById("monPremiumEnabled").checked,
         premium_for_all: !!document.getElementById("monPremiumForAll")?.checked,
         premium_price_text: document.getElementById("monPremiumPrice").value.trim() || "$49 MXN / mes",
