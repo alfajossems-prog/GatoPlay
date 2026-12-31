@@ -82,6 +82,20 @@
     const playSlEl = document.getElementById("monPlaySmartlinkUrl"); if (playSlEl) playSlEl.value = d.play_smartlink_url || "";
     const dlSlEl = document.getElementById("monDownloadSmartlinkUrl"); if (dlSlEl) dlSlEl.value = d.download_smartlink_url || "";
     const pauseBannerEl = document.getElementById("monPauseBannerUrl"); if (pauseBannerEl) pauseBannerEl.value = (d.pause_banner_url !== undefined && d.pause_banner_url !== null) ? d.pause_banner_url : "https://gatoplay.icu/pause-ad.html";
+    const setSlField = (id, key, defVal) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = (d[key] !== undefined && d[key] !== null) ? String(d[key]) : defVal;
+    };
+    setSlField("monPlaySlBadge", "play_smartlink_badge", "REPRODUCCIÓN GRATIS");
+    setSlField("monPlaySlTitle", "play_smartlink_title", "Iniciar reproducción");
+    setSlField("monPlaySlDesc", "play_smartlink_desc", "Abre el anuncio patrocinado y vuelve a GatoPlay para ver cualquier título durante los próximos {min} minutos sin volver a verlo.");
+    setSlField("monPlaySlBtn", "play_smartlink_btn", "Ver anuncio y reproducir");
+    setSlField("monDlSlBadge", "download_smartlink_badge", "DESCARGA GRATIS");
+    setSlField("monDlSlTitle", "download_smartlink_title", "Desbloquear descarga");
+    setSlField("monDlSlDesc", "download_smartlink_desc", "Abre el anuncio patrocinado y vuelve a GatoPlay para iniciar tu descarga automáticamente.");
+    setSlField("monDlSlBtn", "download_smartlink_btn", "Ver anuncio y descargar");
+    setSlField("monSlCancel", "smartlink_cancel_text", "Cancelar");
         document.getElementById("monPremiumEnabled").checked = !!d.premium_enabled;
         const pfaEl = document.getElementById("monPremiumForAll"); if (pfaEl) pfaEl.checked = !!d.premium_for_all;
         window.__lastMonExtractors = d.extractors || null;
@@ -163,6 +177,15 @@
         play_smartlink_url: (document.getElementById("monPlaySmartlinkUrl")?.value || "").trim(),
         download_smartlink_url: (document.getElementById("monDownloadSmartlinkUrl")?.value || "").trim(),
         pause_banner_url: (document.getElementById("monPauseBannerUrl")?.value || "").trim(),
+        play_smartlink_badge: (document.getElementById("monPlaySlBadge")?.value ?? "").trim(),
+        play_smartlink_title: (document.getElementById("monPlaySlTitle")?.value ?? "").trim(),
+        play_smartlink_desc: (document.getElementById("monPlaySlDesc")?.value ?? "").trim(),
+        play_smartlink_btn: (document.getElementById("monPlaySlBtn")?.value ?? "").trim(),
+        download_smartlink_badge: (document.getElementById("monDlSlBadge")?.value ?? "").trim(),
+        download_smartlink_title: (document.getElementById("monDlSlTitle")?.value ?? "").trim(),
+        download_smartlink_desc: (document.getElementById("monDlSlDesc")?.value ?? "").trim(),
+        download_smartlink_btn: (document.getElementById("monDlSlBtn")?.value ?? "").trim(),
+        smartlink_cancel_text: (document.getElementById("monSlCancel")?.value ?? "").trim(),
         premium_enabled: document.getElementById("monPremiumEnabled").checked,
         premium_for_all: !!document.getElementById("monPremiumForAll")?.checked,
         premium_price_text: document.getElementById("monPremiumPrice").value.trim() || "$49 MXN / mes",

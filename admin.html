@@ -1264,6 +1264,53 @@ if ("serviceWorker" in navigator) {
                     <label style="font-size:12px;opacity:.75;">Banner en Pausa 300x250 (URL en tu dominio)</label>
                     <input id="monPauseBannerUrl" type="text" placeholder="https://gatoplay.icu/pause-ad.html" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #232730;background:#121418;color:#fff;">
                   </div>
+                  <div style="margin-top:6px;padding:12px;border-radius:10px;border:1px solid #232730;background:#121418;display:grid;gap:10px;">
+                    <div style="font-size:12px;font-weight:700;color:#38BDF8;text-transform:uppercase;letter-spacing:.05em;">Textos de ventana Smartlink (deja vacío cualquier campo para ocultarlo)</div>
+                    <div style="font-size:11px;opacity:.72;margin-top:-6px;">En la descripción de reproducción puedes usar <code>{min}</code> para insertar los minutos de cooldown.</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                      <div>
+                        <label style="font-size:11px;opacity:.75;">Reproducir: Etiqueta superior</label>
+                        <input id="monPlaySlBadge" type="text" placeholder="(vacío = oculto)" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+                      </div>
+                      <div>
+                        <label style="font-size:11px;opacity:.75;">Reproducir: Título</label>
+                        <input id="monPlaySlTitle" type="text" placeholder="(vacío = oculto)" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+                      </div>
+                    </div>
+                    <div>
+                      <label style="font-size:11px;opacity:.75;">Reproducir: Descripción</label>
+                      <textarea id="monPlaySlDesc" rows="2" placeholder="(vacío = oculto)" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;resize:vertical;"></textarea>
+                    </div>
+                    <div>
+                      <label style="font-size:11px;opacity:.75;">Reproducir: Texto del botón principal</label>
+                      <input id="monPlaySlBtn" type="text" placeholder="Ej: Ver anuncio y reproducir" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+                    </div>
+                    <div style="height:1px;background:#232730;margin:2px 0;"></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                      <div>
+                        <label style="font-size:11px;opacity:.75;">Descargar: Etiqueta superior</label>
+                        <input id="monDlSlBadge" type="text" placeholder="(vacío = oculto)" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+                      </div>
+                      <div>
+                        <label style="font-size:11px;opacity:.75;">Descargar: Título</label>
+                        <input id="monDlSlTitle" type="text" placeholder="(vacío = oculto)" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+                      </div>
+                    </div>
+                    <div>
+                      <label style="font-size:11px;opacity:.75;">Descargar: Descripción</label>
+                      <textarea id="monDlSlDesc" rows="2" placeholder="(vacío = oculto)" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;resize:vertical;"></textarea>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                      <div>
+                        <label style="font-size:11px;opacity:.75;">Descargar: Botón principal</label>
+                        <input id="monDlSlBtn" type="text" placeholder="Ej: Ver anuncio y descargar" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+                      </div>
+                      <div>
+                        <label style="font-size:11px;opacity:.75;">Botón cancelar (ambas)</label>
+                        <input id="monSlCancel" type="text" placeholder="(vacío = oculto)" style="width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #232730;background:#0A0B0E;color:#fff;">
+                      </div>
+                    </div>
+                  </div>
                 </div>
     </div>
 
@@ -1409,7 +1456,7 @@ if (window.genresLoadAll) window.genresLoadAll();
   }
 </script>
 <script src="js/cms-genres.js?v=1798252581"></script>
-<script src="js/cms-monetization.js?v=20261230184916"></script>
+<script src="js/cms-monetization.js?v=20261230225629"></script>
 <!-- GATO_MONETIZATION_END -->
 
 <script src="js/cms-extractors.js?v=1798252581"></script>
